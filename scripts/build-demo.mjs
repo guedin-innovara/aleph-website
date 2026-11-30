@@ -88,6 +88,21 @@ for (const file of (await walk(join(out, 'assets'))).filter((f) => f.endsWith('.
 await writeFile(join(out, 'img/logo.svg'), LOGO);
 await writeFile(join(out, 'favicon.svg'), FAVICON);
 
+// Artifact entry page: the host wraps the page in its own document, so strip the skeleton
+// and re-apply the body class from a script
+const home = await readFile(join(out, 'index.html'), 'utf8');
+const bodyClass = home.match(/<body[^>]*class="([^"]*)"/)?.[1] || '';
+await writeFile(
+  join(out, '_main.html'),
+  home
+    .replace(/<!doctype html>\s*/i, '')
+    .replace(/<\/?html[^>]*>\s*/gi, '')
+    .replace(/<\/?head>\s*/gi, '')
+    .replace(/<body[^>]*>/i, `<script>document.body.classList.add(${JSON.stringify(bodyClass)})</script>`)
+    .replace(/<\/body>\s*/i, '')
+    .replace(/<title>[^<]*<\/title>/, `<title>${NAME} Prototype</title>`)
+);
+
 // Report anything brand-related that survived
 const leftovers = [];
 for (const f of await walk(out)) {
