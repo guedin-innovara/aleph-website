@@ -175,6 +175,8 @@
 .nav-panel__list a .icon { opacity: 0.6; transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base); }
 .nav-panel__list a:hover .icon { transform: translate(3px, -3px); opacity: 1; }
 .nav-panel__list a[aria-current="page"] { color: var(--color-teal); }
+.nav-panel__text { display: grid; gap: 2px; }
+.nav-panel__text small { font-family: var(--font-body); font-size: var(--text-xs); color: var(--color-text-inverse-2); letter-spacing: 0; }
 .nav-panel__foot { margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap; }
 
 /* Small screens: solid header instead of a live blur (cheaper to scroll on low-end phones) */
@@ -200,9 +202,10 @@
 }
 .header-journeys a:hover { background: rgb(42 43 46 / 0.06); }
 .header-journeys a[aria-current="page"] { color: var(--color-brand); }
+/* Desktop: the two main journeys are always visible, over the hero too (ref. Melius top nav) */
 @media (min-width: 1100px) {
-  .site-header.is-solid .header-journeys { display: flex; animation: journeys-in var(--dur-menu) var(--ease-out); }
-  .site-header.is-solid .page-label { display: none; }
+  .header-journeys { display: flex; }
+  .site-header .page-label { display: none; }
+  .page-home .site-header:not(.is-solid) .header-journeys a:hover { background: rgb(255 255 255 / 0.14); }
+  .menu-open .header-journeys { visibility: hidden; }
 }
-@keyframes journeys-in { from { opacity: 0; transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .site-header.is-solid .header-journeys { animation: none; } }

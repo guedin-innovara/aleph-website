@@ -112,7 +112,7 @@ const io = new IntersectionObserver(
 document.querySelectorAll('.reveal').forEach((el, i) => {
   // Stagger siblings inside the same grid
   const siblings = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
-  el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 4) * 70}ms`;
+  el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 2) * 70}ms`; // stagger capped at 3 items
   io.observe(el);
 });
 

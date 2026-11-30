@@ -73,8 +73,8 @@ ul, ol { padding: 0; list-style: none; }
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-3xl);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 .section-caption {
   font-size: var(--text-xs);
@@ -98,8 +98,8 @@ ul, ol { padding: 0; list-style: none; }
 /* Reveal on scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  transform: translateY(12px);
+  transition: opacity 600ms var(--ease-out), transform 500ms var(--ease-out);
 }
 .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

@@ -20,10 +20,12 @@ export const render = () =>
         </div>
         <div class="container hero__content" data-hero-content>
           <h1 class="hero__title" id="hero-title">No one alone.<br />No one forgotten.</h1>
+          <div class="hero__aside">
           <p class="hero__lede">Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
           <div class="hero__ctas">
             <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
             <a class="btn btn--ghost" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+          </div>
           </div>
         </div>
       </div>
@@ -260,6 +262,18 @@ export const render = () =>
             </div>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA (ref. Pryzm): end the journey on the two main actions -->
+    <section class="closing paper" aria-labelledby="closing-title">
+      <div class="container closing__inner reveal">
+        <h2 class="closing__title" id="closing-title">No one alone.<br />No one forgotten.</h2>
+        <p class="closing__lede">Whether you need support or want to give it, start here.</p>
+        <div class="closing__ctas">
+          <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
+          <a class="btn btn--outline" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+        </div>
       </div>
     </section>
 `,

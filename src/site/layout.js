@@ -4,10 +4,11 @@
 const arrow = '<svg class="icon"><use href="#i-arrow"/></svg>';
 export const chev = '<svg class="chev"><use href="#i-chev"/></svg>';
 
+// [href, label, short description (from approved Figma copy; omitted where none exists)]
 const NAV = [
   ['/', 'Home'],
-  ['/i-need-help/', 'I Need Help'],
-  ['/i-want-to-help/', 'I Want to Help'],
+  ['/i-need-help/', 'I Need Help', 'Find support for your situation.'],
+  ['/i-want-to-help/', 'I Want to Help', 'Giving, volunteering and support for our programs.'],
   ['/resources/', 'Resources for Chaplains &amp; Officials'],
   ['/about/', 'About Aleph'],
   ['/news/', 'In the News'],
@@ -76,8 +77,8 @@ const navPanel = (current) => `
   <nav class="nav-panel" id="nav-panel" aria-label="Main" data-nav-panel>
     <ul class="nav-panel__list">
 ${NAV.map(
-  ([href, text]) =>
-    `      <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${text} ${arrow}</a></li>`
+  ([href, text, desc]) =>
+    `      <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}><span class="nav-panel__text">${text}${desc ? `<small>${desc}</small>` : ''}</span> ${arrow}</a></li>`
 ).join('\n')}
     </ul>
     <div class="nav-panel__foot">
