@@ -1,0 +1,154 @@
+<title>Aleph Redesign Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+  /* Layout: studio review sheet — sticky page index on the left, one page proposal at a time on the right */
+  :root {
+    --bg: #f3f2ef;
+    --surface: #ffffff;
+    --ink: #1d1f23;
+    --muted: #5d6168;
+    --line: #dcdad4;
+    --accent: #3b5a80;
+    --note-bg: #fbf1d9;
+    --note-ink: #5a4310;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-ui: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16171a; --surface: #1f2024; --ink: #ecebe7; --muted: #a3a6ad; --line: #34363c;
+      --accent: #9bb6d8; --note-bg: #3a3017; --note-ink: #f2dca6; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16171a; --surface: #1f2024; --ink: #ecebe7; --muted: #a3a6ad; --line: #34363c;
+    --accent: #9bb6d8; --note-bg: #3a3017; --note-ink: #f2dca6; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.55; }
+  .wrap {
+    max-width: 1440px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 64px;
+  }
+  .notice {
+    display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+    padding: 12px 16px; border-radius: 10px; background: var(--note-bg); color: var(--note-ink); font-size: 14px;
+  }
+  .notice strong { font-weight: 600; }
+  header.top { display: grid; gap: 8px; padding-block: 36px 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { margin: 0; max-width: 62ch; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; padding-top: 28px; }
+  nav.index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: grid; gap: 2px; }
+  nav.index a {
+    display: grid; gap: 1px; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none;
+    border: 1px solid transparent; transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+  nav.index a small { color: var(--muted); font-size: 12px; }
+  nav.index a:hover { background: var(--surface); }
+  nav.index a[aria-current="true"] { background: var(--surface); border-color: var(--line); }
+  nav.index a:focus-visible, .toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
+  h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.05; }
+  .summary { margin: 6px 0 0; max-width: 64ch; color: var(--muted); }
+  .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .toggle button {
+    font: inherit; font-size: 13px; font-weight: 500; border: 0; background: none; color: var(--muted);
+    min-height: 36px; padding: 0 16px; border-radius: 999px; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .stage { display: grid; justify-items: center; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .frame { width: 100%; max-width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -16px rgb(0 0 0 / 0.25); }
+  .frame.mobile { width: 390px; border-radius: 24px; border: 6px solid var(--ink); }
+  .frame img { display: block; width: 100%; height: auto; }
+  .changes { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 70ch; }
+  .changes li { padding-left: 18px; position: relative; color: var(--muted); }
+  .changes li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--accent); }
+  .changes b { color: var(--ink); font-weight: 600; }
+  footer.meta { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 20px; }
+    nav.index { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 4px; }
+    .stage { padding: 10px; }
+    .frame.mobile { width: min(390px, 100%); border-width: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <p class="notice" role="note"><strong>Design proposal · visual prototype.</strong> Screenshots of a work-in-progress redesign by Innovara Studios. This is not the official Aleph Institute website; nothing on this page is interactive.</p>
+
+  <header class="top">
+    <span class="eyebrow">Website 2.0 · review · Nov 30, 2026</span>
+    <h1>Aleph Institute website redesign</h1>
+    <p class="lede">Faithful build of the Figma "Website 2.0" screens, plus accessibility, performance and layout refinements. Pick a page on the left; switch between desktop (1440 px) and mobile (375 px).</p>
+  </header>
+
+  <div class="layout">
+    <nav class="index" aria-label="Pages" id="index"></nav>
+    <main id="view" aria-live="polite"></main>
+  </div>
+
+  <footer class="meta">Prepared by Innovara Studios. Copy marked "pending" in the screenshots is awaiting confirmation from Aleph; prices, forms and checkout are placeholders.</footer>
+</div>
+
+<script>
+  const PAGES = [
+    { id: 'home', name: 'Home', sub: 'Landing page', summary: 'Split hero, journey cards, mission, impact and departments band, stories, initiatives, news and a closing call to action.',
+      changes: ['<b>Hero</b> headline and actions split on one baseline so the photo breathes', '<b>Our Departments</b> photo stays pinned while the list scrolls', '<b>Closing band</b> ends the page on both main journeys', '<b>One card rule</b> for radii, borders and hover across the site'] },
+    { id: 'need-help', name: 'I Need Help', sub: 'Just arrested (default)', summary: 'Support hub: six situations under one set of tabs, each with its own address.',
+      changes: ['<b>Compact hero on mobile</b> so the situations are visible without scrolling', '<b>Request support</b> opens a side drawer; only the chosen contact channel is required', 'Coral buttons use navy text for readable contrast'] },
+    { id: 'family-support', name: 'Family Support', sub: 'Situation with explorer', summary: 'Three-step path plus the Support explorer: a vertical list of programs with a detail card.',
+      changes: ['Explorer works with arrow keys; on mobile it becomes a horizontal row'] },
+    { id: 'reentry', name: 'Reentry & Reintegration', sub: 'Situation with timeline', summary: 'Six-month preparation timeline laid out as a diagonal staircase, then support options.',
+      changes: ['Timeline note marked as illustrative until Aleph confirms timings'] },
+    { id: 'want-to-help', name: 'I Want to Help', sub: 'Sponsor a need + gift', summary: 'Giving catalogue with category filters. The “Your Gift” panel appears beside the catalogue once something is added (shown with sample items).',
+      changes: ['Totals are calculated correctly and show the unit price', 'Removing a line offers Undo for 5 seconds', 'On mobile the gift opens as a bottom sheet from a summary bar'] },
+    { id: 'volunteer', name: 'Volunteer', sub: 'Ways to get involved', summary: 'Volunteer options with the “Let’s Make a Difference Together” form in a side drawer.',
+      changes: ['Form asks for the option of interest first'] },
+  ];
+  let size = 'desktop';
+  try { size = localStorage.getItem('review-size') || 'desktop'; } catch (e) {}
+
+  const index = document.getElementById('index');
+  const view = document.getElementById('view');
+  index.innerHTML = PAGES.map(p => `<a href="#${p.id}" data-id="${p.id}"><span>${p.name}</span><small>${p.sub}</small></a>`).join('');
+
+  function render() {
+    const id = (location.hash || '#home').slice(1);
+    const page = PAGES.find(p => p.id === id) || PAGES[0];
+    index.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', String(a.dataset.id === page.id)));
+    view.innerHTML = `
+      <section aria-labelledby="page-title">
+        <div class="page-head">
+          <div>
+            <h2 id="page-title">${page.name}</h2>
+            <p class="summary">${page.summary}</p>
+          </div>
+          <div class="toggle" role="group" aria-label="Screen size">
+            <button type="button" data-size="desktop" aria-pressed="${size === 'desktop'}">Desktop</button>
+            <button type="button" data-size="mobile" aria-pressed="${size === 'mobile'}">Mobile</button>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="frame ${size}">
+            <img src="shots/${page.id}-${size}.jpg" alt="${page.name} page, ${size} layout (full-page screenshot)" decoding="async">
+          </div>
+        </div>
+        <ul class="changes">${page.changes.map(c => `<li>${c}</li>`).join('')}</ul>
+      </section>`;
+    view.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+      size = b.dataset.size;
+      try { localStorage.setItem('review-size', size); } catch (e) {}
+      render();
+    }));
+  }
+  window.addEventListener('hashchange', () => { render(); window.scrollTo({ top: 0 }); });
+  render();
+</script>

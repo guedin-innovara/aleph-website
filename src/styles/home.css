@@ -8,6 +8,9 @@
   background: var(--color-bg);
 }
 
+/* Reduced motion: no settle animation, so the hero must not reserve extra scroll for it */
+@media (prefers-reduced-motion: reduce) { .hero { --hero-travel: 0px; } }
+
 /* Hero → Home, driven by the scroll position itself (no JS per frame). Browsers without
    scroll-driven animations fall back to the rAF handler in main.js. */
 @supports (animation-timeline: scroll()) {
@@ -540,3 +543,6 @@
   .site-footer__grid { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
   .site-footer__legal { flex-direction: column; }
 }
+
+/* After the mobile override, so reduced motion always wins */
+@media (prefers-reduced-motion: reduce) { .hero { --hero-travel: 0px; } }
