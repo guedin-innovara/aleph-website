@@ -97,6 +97,9 @@ Peso actual de las imágenes: **5.3 MB**. Todas son JPEG o PNG, en un solo tama�
     - Home en móvil: unos **319 KB** de imágenes, frente a 2.3 MB de originales.
     - `tefillin.png` pasa de 556 KB a 20–32 KB.
     - `wash.jpg` pasa de 380 KB a 28 KB.
+  - Las fuentes se sirven desde el propio sitio (Manrope y Hedvig variables, sin peticiones a Google), con fuentes de respaldo de métricas ajustadas para que el texto no salte al cargar.
+  - El hero de la Home se anima con CSS ligado al scroll (`animation-timeline`), con el JS anterior como respaldo. En móvil, el recorrido extra baja del 30 % al 15 % de la pantalla.
+  - El header ya no usa `backdrop-filter` en móvil.
 
 ## Lo que propongo hacer primero
 

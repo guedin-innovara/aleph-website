@@ -1,3 +1,20 @@
+/* Metric-matched fallbacks (computed with @capsizecss) so text doesn't jump when the web fonts swap in */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("ArialMT");
+  ascent-override: 103.3095%;
+  descent-override: 29.074%;
+  line-gap-override: 0%;
+  size-adjust: 103.1851%;
+}
+@font-face {
+  font-family: "Hedvig Letters Serif Fallback";
+  src: local("Georgia");
+  ascent-override: 98.4235%;
+  descent-override: 30.878%;
+  size-adjust: 103.6337%;
+}
+
 /* Design tokens — mirrored from Figma "Website 2.0" variables (file UcPcleuJ6z6aoZaRmbTB5R). */
 :root {
   /* Color — brand */
@@ -28,8 +45,8 @@
   --color-placeholder: #d9dcd6;
 
   /* Type families */
-  --font-display: "Hedvig Letters Serif", "Iowan Old Style", Georgia, serif;
-  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Hedvig Letters Serif Variable", "Hedvig Letters Serif Fallback", Georgia, serif;
+  --font-body: "Manrope Variable", "Manrope Fallback", Arial, sans-serif;
 
   /* Type scale (fluid between 375px and 1440px) */
   --text-xs: 0.8125rem;                                /* 13 — accessibility floor (Figma used 10–12) */

@@ -2,9 +2,35 @@
 /* The section is taller than the viewport; its sticky inner frame lets the photo
    settle into an inset card as you scroll (code version of the Figma Smart Animate). */
 .hero {
+  --hero-travel: 50svh; /* extra scroll the sticky hero consumes (section height - 100svh) */
   position: relative;
-  height: 150svh;
+  height: calc(100svh + var(--hero-travel));
   background: var(--color-bg);
+}
+
+/* Hero → Home, driven by the scroll position itself (no JS per frame). Browsers without
+   scroll-driven animations fall back to the rAF handler in main.js. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__media,
+    .hero__content {
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); /* easeOutCubic, same curve as the JS fallback */
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--hero-travel);
+    }
+    .hero__media { animation-name: hero-settle; }
+    .hero__content { animation-name: hero-lift; animation-timing-function: linear; } /* copy fades on raw progress, as in the JS fallback */
+  }
+}
+@keyframes hero-settle {
+  from { clip-path: inset(0 round 0); transform: scale(1.06); }
+  to { clip-path: inset(min(4vw, 48px) round 32px); transform: scale(1); }
+}
+@keyframes hero-lift {
+  70% { opacity: 0; }
+  to { transform: translateY(-48px); opacity: 0; }
 }
 .hero__sticky {
   position: sticky;
@@ -431,7 +457,7 @@
   .site-header__bar { height: 72px; }
   .logo { height: 40px; }
   .page-label { display: none; }
-  .hero { height: 130svh; }
+  .hero { --hero-travel: 15svh; }
   .hero__media img { object-position: 78% 30%; }
   .hero__lede { margin-top: var(--space-4); }
   .hero__ctas .btn--primary, .hero__ctas .btn--ghost { min-height: 52px; font-size: var(--text-md); }

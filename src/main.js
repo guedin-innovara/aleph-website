@@ -1,3 +1,6 @@
+// Self-hosted fonts (no third-party request). Variable Manrope + Hedvig with its optical-size axis.
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/hedvig-letters-serif/opsz.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -41,7 +44,7 @@ function onScroll() {
 
     // Hero → Home: the full-bleed photo settles into an inset rounded frame while the copy lifts away.
     // Replaces the Figma prototype's hover trigger, which has no equivalent on touch.
-    if (hero && !reduceMotion.matches) {
+    if (hero && !reduceMotion.matches && !CSS.supports('animation-timeline: scroll()')) {
       const p = heroProgress();
       const eased = 1 - Math.pow(1 - p, 3);
       const inset = eased * Math.min(window.innerWidth * 0.04, 48);
