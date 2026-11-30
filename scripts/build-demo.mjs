@@ -1,0 +1,99 @@
+// De-branded, self-contained build for sharing as a design prototype ("Nonprofit Demo").
+// Removes every "Aleph" mention, swaps the logo and favicon for a generic mark, adds a
+// "design prototype" banner, and makes every link and asset path relative.
+// The real site (dist/) is untouched. Usage: node scripts/build-demo.mjs
+import { execFileSync } from 'node:child_process';
+import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { dirname, join, relative, resolve, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, 'dist-demo');
+const NAME = 'Nonprofit Demo';
+
+execFileSync('npx', ['vite', 'build', '--base', './', '--outDir', 'dist-demo', '--emptyOutDir'], { cwd: root, stdio: 'inherit' });
+
+async function walk(dir) {
+  const files = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const f = join(dir, e.name);
+    if (e.isDirectory()) files.push(...(await walk(f)));
+    else files.push(f);
+  }
+  return files;
+}
+
+// Order matters: longest phrases first
+const debrand = (t) =>
+  t
+    .replaceAll('The Aleph Institute', NAME)
+    .replaceAll('Aleph Institute', NAME)
+    .replaceAll('Aleph’s', `${NAME}’s`)
+    .replaceAll("Aleph's", `${NAME}'s`)
+    .replaceAll('Aleph Angels', 'Angels')
+    .replaceAll('Aleph Military', 'Military Program')
+    .replaceAll('Aleph', NAME)
+    .replaceAll('aleph-cart', 'demo-cart')
+    .replaceAll('aleph<small>Institute</small>', 'Nonprofit<small>Demo</small>');
+
+// Generic mark: rounded square with an abstract open-hands shape (no brand reference)
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="168" height="50" viewBox="0 0 168 50" role="img" aria-label="${NAME}"><rect width="168" height="50" rx="10" fill="#fff"/><rect x="5" y="5" width="40" height="40" rx="9" fill="#375B83"/><path d="M14.5 28.5c3.5 5 7 7 10.5 7s7-2 10.5-7M25 13v11M19.5 18.5l5.5 5.5 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="55" y="23" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2A2B2E">Nonprofit</text><text x="55" y="40" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#2A2B2E">Demo</text></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="12" fill="#375B83"/><path d="M13 30c4 6 9 9 12 9s8-3 12-9M25 11v14M18 18l7 7 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const BANNER = `
+<style>
+  .demo-banner { position: fixed; inset: 0 0 auto 0; z-index: 200; height: 28px; display: flex; align-items: center; justify-content: center; background: #2a2b2e; color: #fff; font: 600 11px/1 Arial, Helvetica, sans-serif; letter-spacing: 0.12em; }
+  body { padding-top: 28px; }
+  .site-header { top: 28px !important; }
+  .nav-panel { top: calc(28px + 16px) !important; }
+  .logo img { width: auto; }
+</style>
+<div class="demo-banner" role="note">PROTOTIPO DE DISEÑO - SOLO PARA REVISIÓN</div>`;
+
+// Inside the artifact the entry page has no stable "index.html" path, so Home also lives at home/index.html
+await mkdir(join(out, 'home'), { recursive: true });
+const rawHome = await readFile(join(out, 'index.html'), 'utf8');
+const up1 = (u) => (/^(#|https?:|data:|mailto:|\/|\.\.\/)/.test(u) ? u : '../' + u.replace(/^\.\//, ''));
+await writeFile(
+  join(out, 'home/index.html'),
+  rawHome
+    .replace(/\b(src|href)="([^"]*)"/g, (m, attr, u) => `${attr}="${up1(u)}"`)
+    .replace(/\b(srcset|imagesrcset)="([^"]*)"/g, (m, attr, list) =>
+      `${attr}="${list.split(',').map((part) => part.trim().replace(/^(\S+)/, (u) => up1(u))).join(', ')}"`)
+);
+const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
+const exists = (abs) => existsSync(abs) && true;
+
+for (const file of htmlFiles) {
+  const depth = relative(out, dirname(file)).split('/').filter(Boolean).length;
+  const up = depth ? '../'.repeat(depth) : './';
+  let html = debrand(await readFile(file, 'utf8'));
+
+  // Page links: "/x/" -> relative "…/x/index.html"; links to pages that don't exist in the prototype become "#"
+  html = html.replace(/href="\/([^"#]*)(#[^"]*)?"/g, (m, path, hash = '') => {
+    let target = path === '' ? 'home/index.html' : path.endsWith('/') ? `${path}index.html` : path;
+    if (!exists(join(out, target))) return hash ? `href="${hash}"` : 'href="#"';
+    return `href="${up}${target}${hash}"`;
+  });
+  html = html.replace(/ data-url="[^"]*"/g, ''); // no pushState paths inside the artifact frame
+  html = html.replace(/<form([^>]*?) method="post"/g, '<form$1'); // forms never submit anywhere
+  html = html.replace(/<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?/g, '');
+  html = html.replace(/(<body[^>]*>)/, `$1${BANNER}`);
+  await writeFile(file, html);
+}
+for (const file of (await walk(join(out, 'assets'))).filter((f) => f.endsWith('.js'))) {
+  await writeFile(file, debrand(await readFile(file, 'utf8')));
+}
+await writeFile(join(out, 'img/logo.svg'), LOGO);
+await writeFile(join(out, 'favicon.svg'), FAVICON);
+
+// Report anything brand-related that survived
+const leftovers = [];
+for (const f of await walk(out)) {
+  if (!/\.(html|js|css|svg)$/.test(f)) continue;
+  const t = await readFile(f, 'utf8');
+  const m = t.match(/aleph/gi);
+  if (m) leftovers.push(`${relative(out, f)}: ${m.length}`);
+}
+console.log(leftovers.length ? `[demo] brand mentions left:\n${leftovers.join('\n')}` : '[demo] no brand mentions left');
