@@ -31,7 +31,7 @@ export const render = () =>
     <section class="hero on-dark${HERO_VIDEO.lg ? ' hero--video' : ''}" data-hero aria-labelledby="hero-title">
       <div class="hero__sticky">
         <div class="hero__media media" data-hero-media>
-          <img src="/img/hero.jpg" alt="A father in a kippah embracing his young son outdoors in warm evening light" width="2880" height="1900" fetchpriority="high" sizes="100vw" />
+          <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
           ${heroVideo()}
         </div>
         <div class="hero__veil" data-hero-veil aria-hidden="true"></div>

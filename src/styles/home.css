@@ -7,7 +7,7 @@
 /* Set on the page, not the section, so the overlapping next section can read the travel too */
 .page-home {
   --hero-travel: 150svh; /* extra scroll the sticky stage consumes (section height - 100svh) */
-  --hero-focus: 72% 44%; /* where the camera pushes in: the embrace */
+  --hero-focus: 70% 36%; /* where the camera pushes in: the boy's face */
 }
 .hero {
   position: relative;
@@ -86,7 +86,7 @@
     linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 60%);
 }
 .hero__media img,
-.hero__video { object-position: 65% 30%; }
+.hero__video { object-position: 60% 30%; }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Top scrim so the header (logo, journeys, menu) stays legible over bright sky */
 .hero__media::before {
@@ -536,8 +536,8 @@
   .site-header__bar { height: 72px; }
   .logo { height: 40px; }
   .page-label { display: none; }
-  .page-home { --hero-travel: 90svh; --hero-focus: 62% 42%; }
-  .hero__media img, .hero__video { object-position: 78% 30%; }
+  .page-home { --hero-travel: 90svh; --hero-focus: 50% 36%; }
+  .hero__media img, .hero__video { object-position: 79% 30%; }
   .hero__lede { margin-top: var(--space-4); }
   .hero__ctas .btn--primary, .hero__ctas .btn--ghost { min-height: 52px; font-size: var(--text-md); }
 
