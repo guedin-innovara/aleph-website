@@ -97,12 +97,10 @@ export const render = () =>
           <h2 class="section-title" id="mission-title">Our mission</h2>
           <p class="section-caption">Standing beside people in life’s hardest moments.</p>
         </header>
-        <div class="mission__grid">
-          <div class="mission__media media reveal"><img src="/img/mission.jpg" alt="Aleph rabbi speaking at a podium" loading="lazy" width="320" height="400" sizes="230px" /></div>
-          <div class="mission__body reveal">
-            <p class="lead"><strong>For over 40 years, Aleph has been a constant presence in courtrooms,</strong> prisons, military bases, and kitchen tables — walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
-            <a class="btn btn--primary btn--sm" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
+        <!-- Statement with photos set between the words (ref. Flim inline tiles) -->
+        <p class="mission__statement reveal"><strong>For over 40 years, Aleph has been a constant presence in courtrooms, prisons <span class="inline-photo" style="--pos: 40% 45%"><img src="/img/departments.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>, military bases <span class="inline-photo" style="--pos: 50% 42%"><img src="/img/init-military.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>, and kitchen tables <span class="inline-photo" style="--pos: 48% 30%"><img src="/img/story-2.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span></strong> — walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
+        <div class="mission__foot">
+          <a class="btn btn--primary btn--sm reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
           <figure class="mission__quote reveal">
             <svg class="mission__quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
             <blockquote>Aleph showed up when we felt completely alone. They gave us hope</blockquote>
@@ -114,22 +112,24 @@ export const render = () =>
 
     <!-- IMPACT + DEPARTMENTS (dark band) -->
     <div class="dark-band on-dark">
+      <!-- Split chapter (ref. Flim): edge-to-edge halves, a monumental photo circle opposite the story -->
       <section class="impact" aria-labelledby="impact-title">
-        <div class="container impact__grid">
+        <div class="impact__stage">
+          <div class="impact__circle media reveal"><img src="/img/our-story.jpg" alt="An Aleph rabbi speaking with a man through prison bars, in an early archival photograph" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 80vw, 560px" /></div>
+        </div>
+        <div class="impact__body">
+          <header class="section-head reveal">
+            <h2 class="section-title impact__title" id="impact-title">Our impact</h2>
+            <p class="section-caption">Every number represents a life touched.</p>
+          </header>
+          <p class="lead reveal"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
           <dl class="stats">
             <div class="stat reveal"><dt>Serving communities since</dt><dd data-count="1981" data-plain>1981</dd></div>
             <div class="stat reveal"><dt>Staff members</dt><dd data-count="75" data-suffix="+">75+</dd></div>
             <div class="stat reveal"><dt>Serving communities since</dt><dd data-count="500">500</dd></div>
             <div class="stat reveal"><dt>Countries reached through international advocacy</dt><dd data-count="40" data-suffix="+">40+</dd></div>
           </dl>
-          <div class="impact__body reveal">
-            <header class="section-head">
-              <h2 class="section-title" id="impact-title">Our impact</h2>
-              <p class="section-caption">Every number represents a life touched.</p>
-            </header>
-            <p class="lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
-            <a class="btn btn--primary btn--sm" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
+          <a class="btn btn--primary btn--sm reveal" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
         </div>
       </section>
 

@@ -47,6 +47,7 @@
   /* Type families */
   --font-display: "Hedvig Letters Serif Variable", "Hedvig Letters Serif Fallback", Georgia, serif;
   --font-body: "Manrope Variable", "Manrope Fallback", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* labels only (ref. Flim) */
 
   /* Type scale (fluid between 375px and 1440px) */
   --text-xs: 0.8125rem;                                /* 13 — accessibility floor (Figma used 10–12) */

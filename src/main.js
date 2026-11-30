@@ -1,6 +1,7 @@
 // Self-hosted fonts (no third-party request). Variable Manrope + Hedvig with its optical-size axis.
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/hedvig-letters-serif/opsz.css';
+import '@fontsource/ibm-plex-mono/latin-400.css'; // labels only
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

@@ -110,3 +110,19 @@ ul, ol { padding: 0; list-style: none; }
 [data-scroll-fade].fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
 [data-scroll-fade].fade-start { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
 [data-scroll-fade].fade-start.fade-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+
+/* Label recipe (ref. Flim): small mono capitals for metadata only — stat labels, dates,
+   attributions, footer group titles. Never for body copy, captions in sentences or buttons. */
+.stat dt,
+.news-item__date,
+.mission__quote figcaption,
+.story__quote figcaption,
+.donate-band__eyebrow,
+.site-footer__col h2 {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

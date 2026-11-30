@@ -125,6 +125,11 @@ const footer = () => `
         <li><a href="/contact">Contact</a></li>
       </ul>
     </div>
+    <!-- Monumental sign-off (ref. Flim): the name set in the display serif across the full width,
+         its lower edge cut by the page. textLength fits any name to the width. -->
+    <div class="container site-footer__sign" aria-hidden="true">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="xMidYMin meet"><text x="0" y="122" textLength="1000" lengthAdjust="spacing">Aleph Institute</text></svg>
+    </div>
   </footer>`;
 
 // Share image per section. Set SITE_URL when building for production so og:image is absolute
