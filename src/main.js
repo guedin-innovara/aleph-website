@@ -141,6 +141,96 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
   io.observe(el);
 });
 
+/* ---------- Scroll progress: [data-progress] sections get --p (0–1) and step hooks ----------
+   "pin":     progress over the section's own extra height while its sticky inner stays put
+              (falls back to a pass-through reading when the section is not taller than the screen)
+   "read":    from the element's top at 85% of the screen to its bottom at 45% (word highlight)
+   "through": the whole pass, from entering at the bottom to leaving at the top
+   One rAF write per frame; under reduced motion everything is shown in its settled state. */
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const progressEls = [...document.querySelectorAll('[data-progress]')];
+
+function setupProgress(el) {
+  const mode = el.dataset.progress;
+  if (mode === 'read') {
+    const ws = [...el.querySelectorAll('.w')];
+    let lit = -1;
+    el.onProgress = (p) => {
+      const n = Math.round(p * ws.length);
+      if (n === lit) return;
+      ws.forEach((w, i) => w.classList.toggle('is-lit', i < n));
+      lit = n;
+    };
+  }
+  if (mode === 'pin' && el.dataset.steps) {
+    const steps = Number(el.dataset.steps);
+    const photos = [...el.querySelectorAll('.impact__photo')];
+    const stats = [...el.querySelectorAll('.stat')];
+    const counted = new Set();
+    let current = -1;
+    el.onProgress = (p) => {
+      // First 20% opens the circle; the rest is shared evenly between the figures
+      const i = Math.min(steps - 1, Math.max(0, Math.floor(((p - 0.2) / 0.75) * steps)));
+      if (i === current) return;
+      current = i;
+      photos.forEach((ph, k) => ph.classList.toggle('is-active', k === i));
+      stats.forEach((st, k) => {
+        st.classList.toggle('is-active', k === i);
+        st.classList.toggle('is-done', k < i);
+        const dd = st.querySelector('[data-count]');
+        if (k <= i && dd && !counted.has(k)) { counted.add(k); countUp(dd); }
+      });
+    };
+  }
+}
+
+function progressOf(el, r, vh) {
+  const mode = el.dataset.progress;
+  if (mode === 'pin') {
+    // Pinned only where CSS makes the inner sticky (wide screens); otherwise read it as it passes
+    const travel = r.height - vh;
+    if (travel > 1 && el.pinned) return -r.top / travel;
+    return (vh * 0.8 - r.top) / Math.max(r.height, 1);
+  }
+  if (mode === 'read') return (vh * 0.85 - r.top) / (vh * 0.4 + r.height);
+  return (vh - r.top) / (vh + r.height);
+}
+
+let progressTicking = false;
+function updateProgress() {
+  progressTicking = false;
+  const vh = window.innerHeight;
+  if (!updateProgress.measured) {
+    progressEls.forEach((el) => {
+      const inner = el.firstElementChild;
+      el.pinned = el.dataset.progress === 'pin' && inner && getComputedStyle(inner).position === 'sticky';
+    });
+    updateProgress.measured = true;
+  }
+  for (const el of progressEls) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+    const p = clamp01(progressOf(el, r, vh));
+    el.style.setProperty('--p', p.toFixed(4));
+    el.onProgress?.(p);
+  }
+}
+progressEls.forEach(setupProgress);
+if (reduceMotion.matches) {
+  progressEls.forEach((el) => {
+    el.style.setProperty('--p', el.dataset.progress === 'through' ? '0.5' : '1');
+    el.querySelectorAll('.w').forEach((w) => w.classList.add('is-lit'));
+    el.querySelectorAll('.stat').forEach((st) => st.classList.add('is-done'));
+  });
+} else if (progressEls.length) {
+  const requestProgress = () => {
+    if (!progressTicking) { progressTicking = true; requestAnimationFrame(updateProgress); }
+  };
+  window.addEventListener('scroll', requestProgress, { passive: true });
+  window.addEventListener('resize', () => { updateProgress.measured = false; requestProgress(); });
+  updateProgress();
+}
+
 /* ---------- Stories carousel: scroll-snap + dots ---------- */
 const track = document.querySelector('[data-carousel]');
 const dots = document.querySelector('[data-carousel-dots]');

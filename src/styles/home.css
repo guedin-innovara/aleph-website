@@ -197,17 +197,23 @@
 .start-card .link { margin-top: var(--space-3); font-size: var(--text-md); font-weight: 400; }
 
 /* ================= MISSION ================= */
+/* The statement fills the measure and is "read" by the scroll: each word turns from a faint
+   ghost to ink as it is reached, and the photos set between the words spring in. */
 .mission { padding-bottom: var(--space-section); }
 .mission__statement {
-  max-width: 30ch;
+  max-width: 34ch;
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: var(--color-text-3);
+  font-size: var(--text-4xl);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   text-wrap: pretty;
 }
-.mission__statement strong { font-weight: 400; color: var(--color-text); }
+.mission__statement .w {
+  color: color-mix(in srgb, var(--color-text) 16%, transparent);
+  transition: color 240ms var(--ease-out);
+}
+.mission__statement .w.is-lit { color: var(--color-text); }
+.mission__rest .w.is-lit { color: var(--color-text-3); }
 /* Small rounded photo set into the line, like a word of its own */
 .inline-photo {
   display: inline-block;
@@ -218,79 +224,134 @@
   border-radius: 999px;
   overflow: hidden;
   background: var(--color-placeholder);
+  transform: scale(0.2);
+  opacity: 0;
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease-out;
 }
+.inline-photo.is-lit { transform: scale(1); opacity: 1; }
 .inline-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transform: scale(var(--zoom, 1.6)); transform-origin: var(--pos, 50% 50%); } /* crop past the painted edges */
-.mission__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: var(--space-8);
-  margin-top: var(--space-8);
-}
-.lead { font-size: clamp(var(--text-md), 0.9rem + 0.4vw, var(--text-lg)); line-height: 1.55; color: var(--color-text-2); }
-.lead strong { color: var(--color-text); font-weight: 600; }
-.on-dark .lead { color: var(--color-text-inverse-2); }
-.on-dark .lead strong { color: #fff; }
 
-.mission__quote {
-  grid-area: quote;
+/* Quote and action share the 12-column measure: action left, testimonial on the right half */
+.mission__foot {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: end;
-  gap: var(--space-5);
+  column-gap: var(--space-5);
+  row-gap: var(--space-8);
+  margin-top: var(--space-9);
 }
-.mission__quote-mark { width: 40px; height: 30px; color: var(--color-placeholder); align-self: start; }
+.mission__foot > .btn { grid-column: 1 / span 4; justify-self: start; }
+.mission__quote {
+  grid-column: 7 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-line);
+}
+.mission__quote-mark { width: 40px; height: 30px; color: var(--color-coral); }
 .mission__quote blockquote {
-  font-size: var(--text-lg);
-  line-height: 1.4;
-  color: var(--color-text-3);
-  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  color: var(--color-text);
+  text-wrap: balance;
 }
-.mission__quote figcaption {
-  font-size: var(--text-xs);
-  color: var(--color-text-3);
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-}
-.mission__quote figcaption::before { content: ""; width: clamp(40px, 10vw, 180px); height: 1px; background: var(--color-line); }
+.mission__quote figcaption { grid-column: 2; color: var(--color-text-3); }
 
 /* ================= DARK BAND: IMPACT + DEPARTMENTS ================= */
 .dark-band { background: var(--color-surface-dark); color: #fff; }
-/* Split chapter (ref. Flim): two edge-to-edge halves — brand-blue stage with a monumental
-   photo circle, and the story with its numbers on the dark band */
-.impact {
+/* Pinned split chapter (ref. Flim). On wide screens the section is three screens tall and its
+   inner stays pinned: the photo circle opens from a dot (first 20% of the travel), a ring traces
+   the progress, and each figure takes its turn with its own photo crossfading into the circle. */
+.impact { position: relative; height: 300svh; }
+.impact__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: min(900px, 100svh);
+  overflow: hidden;
 }
 .impact__stage {
+  position: relative;
   display: grid;
   place-items: center;
-  padding: var(--space-8) var(--space-6);
+  padding: var(--space-9) var(--space-6);
   background: var(--color-brand);
 }
 .impact__circle {
-  width: min(100%, 640px);
+  --open: clamp(0, calc(var(--p, 1) / 0.2), 1);
+  position: relative;
+  width: min(100%, 68svh, 560px);
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
   background: var(--color-surface-dark);
+  clip-path: circle(calc(6% + 44% * var(--open)) at 50% 50%);
 }
-.impact__circle img { object-position: 38% 45%; transform: scale(1.3); transform-origin: 45% 40%; filter: grayscale(1) contrast(1.05); } /* crop past the painted edges */
+.impact__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+  opacity: 0;
+  transform: scale(calc(1.14 - 0.1 * var(--p, 1)));
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.impact__photo.is-active { opacity: 1; }
+.impact__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.impact__ring circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 1));
+  opacity: 0.85;
+}
 .impact__body {
   display: grid;
   align-content: center;
   justify-items: start;
   gap: var(--space-6);
-  padding: var(--space-section) var(--gutter);
+  padding: var(--space-9) var(--gutter);
   max-width: calc(var(--container) / 2 + var(--gutter));
+  background: var(--color-surface-dark);
 }
 .impact__body .section-head { margin-bottom: 0; }
-.impact__title { font-size: var(--text-hero); line-height: 0.95; }
+.impact__title {
+  font-size: var(--text-hero);
+  line-height: 0.95;
+  transform: translateY(calc((1 - var(--open-title, clamp(0, calc(var(--p, 1) / 0.2), 1))) * 40px));
+  opacity: clamp(0.15, calc(var(--p, 1) / 0.2), 1);
+}
 .stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-6); width: 100%; }
-.stat { display: flex; flex-direction: column-reverse; padding-block: var(--space-4); border-bottom: 1px solid var(--color-line-inverse); }
+.stat {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-line-inverse);
+  opacity: 0.32;
+  transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat.is-active, .stat.is-done { opacity: 1; }
+.stat.is-active { transform: translateX(10px); }
+.stat::before { /* coral tick on the figure being told */
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  width: 2px;
+  background: var(--color-coral);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat.is-active::before { transform: scaleY(1); }
 .stat:nth-last-child(-n + 2) { border-bottom: 0; }
 .stat dd {
   margin: 0;
@@ -420,24 +481,57 @@
 .stories__dots button[aria-current="true"]::before { opacity: 0.85; width: 18px; }
 
 /* ================= OUR STORY ================= */
-.our-story { padding-block: var(--space-section); }
+/* The founding year drifts across behind the section as it passes; the archive photo opens
+   upward like a curtain and keeps a slow parallax inside its frame. */
+.our-story { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--space-section); }
+.our-story__grid { position: relative; z-index: 1; }
+.our-story__year {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(10rem, 34vw, 32rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--color-brand);
+  opacity: 0.08;
+  transform: translate(calc(-50% + (0.5 - var(--p, 0.5)) * 40vw), -50%);
+  pointer-events: none;
+}
 .our-story__grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 12fr);
-  gap: var(--space-8);
-  align-items: start;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-9);
+  align-items: center;
 }
-.our-story__media {
-  aspect-ratio: 1;
-  background: #cfcfcf;
-  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 60%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 60%, transparent 100%);
+.our-story__media { display: grid; gap: var(--space-3); }
+.our-story__frame {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-media, 16px);
+  overflow: hidden;
+  clip-path: inset(calc((1 - clamp(0, calc((var(--p, 0.5) - 0.15) * 3.5), 1)) * 100%) 0 0 0 round var(--radius-media, 16px));
 }
-.our-story__media img { filter: grayscale(1); }
-.our-story__body { display: grid; gap: var(--space-5); justify-items: start; max-width: 42rem; }
+.our-story__frame img {
+  filter: grayscale(1) contrast(1.05);
+  transform: translateY(calc((var(--p, 0.5) - 0.5) * -12%)) scale(1.3);
+  transform-origin: 45% 45%;
+}
+.our-story__media figcaption { color: var(--color-text-3); }
+.our-story__body { display: grid; gap: var(--space-6); justify-items: start; }
+.our-story__body .section-head { margin-bottom: 0; }
+.our-story__copy { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); color: var(--color-text-2); }
 .our-story__p1 { color: var(--color-text); }
-.our-story__p2 { color: var(--color-text-2); }
-.our-story__statement { font-size: var(--text-xl); line-height: 1.35; color: var(--color-text); }
+.our-story__statement {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--color-text-3);
+  text-wrap: pretty;
+}
+.our-story__statement em { font-style: normal; color: var(--color-text); }
 
 /* ================= INITIATIVES ================= */
 .initiatives { padding-block: var(--space-section); border-top: 1px solid var(--color-line); }
@@ -554,10 +648,12 @@
 
 /* ================= RESPONSIVE ================= */
 @media (max-width: 1024px) {
-  .impact { grid-template-columns: 1fr; min-height: 0; }
+  /* Not pinned below 1025px: the steps advance as the figures scroll past */
+  .impact { height: auto; }
+  .impact__sticky { position: static; height: auto; grid-template-columns: 1fr; }
   .impact__stage { padding-block: var(--space-9); }
   .impact__circle { width: min(78vw, 460px); }
-  .impact__body { max-width: none; }
+  .impact__body { max-width: none; padding-block: var(--space-section); }
   .start__grid { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; }
   .start-card__link { aspect-ratio: 16 / 11; }
   .initiatives__grid {
@@ -581,15 +677,19 @@
   .start-card__link { aspect-ratio: 4 / 3.4; }
   .start-card__text { padding: var(--space-5) var(--space-5) 0; }
 
+  .our-story__copy { grid-template-columns: 1fr; gap: var(--space-4); }
+  .mission__foot > .btn, .mission__quote { grid-column: 1 / -1; }
+  .mission__foot > .btn { order: 1; }
   .mission__quote { grid-template-columns: auto 1fr; }
   .mission__quote figcaption { grid-column: 2; }
 
   .departments__grid, .our-story__grid { grid-template-columns: 1fr; }
+  .our-story__grid { gap: var(--space-8); }
+  .our-story__media { max-width: 420px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
   .stat, .stat:first-child { padding-top: var(--space-4); }
   .stat:nth-last-child(2) { border-bottom: 0; }
   .departments__media { aspect-ratio: 16 / 10; }
-  .our-story__media { max-width: 320px; }
 
   .story { grid-template-columns: 1fr; flex-basis: min(320px, 82vw); }
   .story__quote { padding: 0 var(--space-3) var(--space-3); }
@@ -607,3 +707,9 @@
 
 /* After the mobile override, so reduced motion always wins */
 @media (prefers-reduced-motion: reduce) { .page-home { --hero-travel: 0px; } }
+/* Reduced motion: Impact is not pinned (no extra scroll), everything shows in its settled state */
+@media (prefers-reduced-motion: reduce) {
+  .impact { height: auto; }
+  .impact__sticky { position: static; height: auto; min-height: min(900px, 100svh); }
+  .stat.is-active { transform: none; }
+}

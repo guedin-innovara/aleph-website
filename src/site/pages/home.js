@@ -9,6 +9,19 @@ export const route = 'index.html';
    (and the same at scale=960:-2 for hero-sm.mp4, used up to 720 px wide). */
 const HERO_VIDEO = { lg: '', sm: '' };
 
+/* Split a phrase into word spans for the scroll "reading" highlight (Mission) */
+const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+const inlinePhoto = (src, pos) =>
+  `<span class="w w--photo inline-photo" style="--pos: ${pos}"><img src="/img/${src}" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>`;
+
+/* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
+const IMPACT = [
+  { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone' },
+  { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'need-help/family-explorer-angels.jpg', pos: '60% 40%', alt: 'An Aleph rabbi talking and laughing with men in prison uniforms' },
+  { dt: 'Serving communities since', dd: '500', attrs: 'data-count="500"', img: 'need-help/religious-advocacy-2.jpg', pos: '55% 50%', alt: 'Volunteers packing and handing out boxes of supplies' },
+  { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'need-help/international-1.jpg', pos: '35% 35%', alt: 'A man looking out of an airport window' },
+];
+
 const heroVideo = () =>
   HERO_VIDEO.lg
     ? `<video class="hero__video" data-hero-video muted playsinline preload="auto" poster="/img/hero.jpg" aria-hidden="true">
@@ -97,8 +110,8 @@ export const render = () =>
           <h2 class="section-title" id="mission-title">Our mission</h2>
           <p class="section-caption">Standing beside people in life’s hardest moments.</p>
         </header>
-        <!-- Statement with photos set between the words (ref. Flim inline tiles) -->
-        <p class="mission__statement reveal"><strong>For over 40 years, Aleph has been a constant presence in courtrooms, prisons <span class="inline-photo" style="--pos: 40% 45%"><img src="/img/departments.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>, military bases <span class="inline-photo" style="--pos: 50% 42%"><img src="/img/init-military.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>, and kitchen tables <span class="inline-photo" style="--pos: 48% 30%"><img src="/img/story-2.jpg" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span></strong> — walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
+        <!-- Statement read word by word as it scrolls past; photos set between the words pop in as they are reached (ref. Flim inline tiles) -->
+        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons')} ${inlinePhoto('departments.jpg', '40% 45%')}<span class="w">,</span> ${words('military bases')} ${inlinePhoto('init-military.jpg', '50% 42%')}<span class="w">,</span> ${words('and kitchen tables')} ${inlinePhoto('story-2.jpg', '48% 30%')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
         <div class="mission__foot">
           <a class="btn btn--primary btn--sm reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
           <figure class="mission__quote reveal">
@@ -112,24 +125,26 @@ export const render = () =>
 
     <!-- IMPACT + DEPARTMENTS (dark band) -->
     <div class="dark-band on-dark">
-      <!-- Split chapter (ref. Flim): edge-to-edge halves, a monumental photo circle opposite the story -->
-      <section class="impact" aria-labelledby="impact-title">
-        <div class="impact__stage">
-          <div class="impact__circle media reveal"><img src="/img/our-story.jpg" alt="An Aleph rabbi speaking with a man through prison bars, in an early archival photograph" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 80vw, 560px" /></div>
-        </div>
-        <div class="impact__body">
-          <header class="section-head reveal">
-            <h2 class="section-title impact__title" id="impact-title">Our impact</h2>
-            <p class="section-caption">Every number represents a life touched.</p>
-          </header>
-          <p class="lead reveal"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
-          <dl class="stats">
-            <div class="stat reveal"><dt>Serving communities since</dt><dd data-count="1981" data-plain>1981</dd></div>
-            <div class="stat reveal"><dt>Staff members</dt><dd data-count="75" data-suffix="+">75+</dd></div>
-            <div class="stat reveal"><dt>Serving communities since</dt><dd data-count="500">500</dd></div>
-            <div class="stat reveal"><dt>Countries reached through international advocacy</dt><dd data-count="40" data-suffix="+">40+</dd></div>
-          </dl>
-          <a class="btn btn--primary btn--sm reveal" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
+      <!-- Pinned split chapter (ref. Flim): the circle opens, then each figure takes its turn with its own photo -->
+      <section class="impact" data-progress="pin" data-steps="${IMPACT.length}" aria-labelledby="impact-title">
+        <div class="impact__sticky">
+          <div class="impact__stage">
+            <div class="impact__circle">
+              ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="960" height="960" sizes="(max-width: 1024px) 80vw, 600px" style="--pos: ${f.pos}" />`).join('\n              ')}
+              <svg class="impact__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1" /></svg>
+            </div>
+          </div>
+          <div class="impact__body">
+            <header class="section-head">
+              <h2 class="section-title impact__title" id="impact-title">Our impact</h2>
+              <p class="section-caption">Every number represents a life touched.</p>
+            </header>
+            <p class="lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
+            <dl class="stats">
+              ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
+            </dl>
+            <a class="btn btn--primary btn--sm" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
+          </div>
         </div>
       </section>
 
@@ -198,21 +213,25 @@ export const render = () =>
       <div class="stories__dots" data-carousel-dots role="group" aria-label="Choose story"></div>
     </section>
 
-    <!-- OUR STORY -->
-    <section class="our-story paper" aria-labelledby="story-title">
-      <div class="container">
-        <header class="section-head reveal">
-          <h2 class="section-title" id="story-title">Our story</h2>
-          <p class="section-caption">A commitment that began in 1981.</p>
-        </header>
-        <div class="our-story__grid">
-          <div class="our-story__media media reveal"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" loading="lazy" width="560" height="560" /></div>
-          <div class="our-story__body reveal">
+    <!-- OUR STORY: the founding year drifts across behind; the archive photo opens like a curtain and settles with parallax -->
+    <section class="our-story paper" data-progress="through" aria-labelledby="story-title">
+      <p class="our-story__year" aria-hidden="true">1981</p>
+      <div class="container our-story__grid">
+        <figure class="our-story__media">
+          <div class="our-story__frame media"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 90vw, 520px" /></div>
+          <figcaption>From the archive</figcaption>
+        </figure>
+        <div class="our-story__body">
+          <header class="section-head reveal">
+            <h2 class="section-title" id="story-title">Our story</h2>
+            <p class="section-caption">A commitment that began in 1981.</p>
+          </header>
+          <div class="our-story__copy reveal">
             <p class="our-story__p1">Aleph Institute was founded in response to the needs of Jews facing some of life’s most difficult circumstances.</p>
             <p class="our-story__p2">What began as a commitment to care for individuals and families has grown into a broader mission of support, connection, and advocacy.</p>
-            <p class="our-story__statement">Through every chapter, one principle has remained at the center: no Jew should have to face a difficult moment alone.</p>
-            <a class="link" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
           </div>
+          <p class="our-story__statement reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
+          <a class="link reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
         </div>
       </div>
     </section>
