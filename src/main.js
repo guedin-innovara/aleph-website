@@ -168,6 +168,12 @@ if (panelsWrap) {
     tabLinks.find((t) => t.dataset.tab === slug)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     document.title = next.dataset.url === '/i-need-help/' ? `I Need Help — ${baseTitle}` : `${next.dataset.title} — I Need Help — ${baseTitle}`;
     if (push) history.pushState({ slug }, '', next.dataset.url);
+    // If the tab row has scrolled under the header, bring it back so the new situation reads from its top
+    const nav = document.querySelector('.support-tabs');
+    const headerH = document.querySelector('[data-header]').offsetHeight;
+    if (nav && nav.getBoundingClientRect().top < headerH) {
+      window.scrollTo({ top: nav.getBoundingClientRect().top + window.scrollY - headerH - 8, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
 
     const swap = () => {
       if (current) { current.hidden = true; current.classList.remove('is-leaving'); }
@@ -320,4 +326,16 @@ document.querySelectorAll('[data-drawer]').forEach((drawer) => {
       submit.disabled = false;
     }
   });
+});
+
+/* ---------- Edge fades on horizontal scrollers (tabs, filters) ---------- */
+document.querySelectorAll('[data-scroll-fade]').forEach((el) => {
+  const update = () => {
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('fade-start', el.scrollLeft > 4);
+    el.classList.toggle('fade-end', max - el.scrollLeft > 4);
+  };
+  el.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  new ResizeObserver(update).observe(el);
+  update();
 });

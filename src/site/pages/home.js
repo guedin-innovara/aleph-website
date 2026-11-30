@@ -148,7 +148,6 @@ export const render = () =>
         <article class="story">
           <div class="story__media media">
             <img src="/img/story-1.jpg" alt="Joseph Smith speaking to camera" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <button class="story__play" type="button" aria-label="Play Joseph Smith’s story"><svg class="icon"><use href="#i-play"/></svg></button>
             <p class="story__name">Joseph Smith</p>
           </div>
           <figure class="story__quote">
@@ -159,7 +158,6 @@ export const render = () =>
         <article class="story">
           <div class="story__media media">
             <img src="/img/story-2.jpg" alt="Angel Barak speaking at a table" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <button class="story__play" type="button" aria-label="Play Angel Barak’s story"><svg class="icon"><use href="#i-play"/></svg></button>
             <p class="story__name">Angel Barak</p>
           </div>
           <figure class="story__quote">
@@ -170,7 +168,6 @@ export const render = () =>
         <article class="story">
           <div class="story__media media">
             <img src="/img/story-1.jpg" alt="Joseph Smith speaking to camera" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <button class="story__play" type="button" aria-label="Play story"><svg class="icon"><use href="#i-play"/></svg></button>
             <p class="story__name">Joseph Smith</p>
           </div>
           <figure class="story__quote">
@@ -244,26 +241,23 @@ export const render = () =>
           <li class="news-item reveal">
             <div class="news-item__media media"><img src="/img/news-1.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
             <div class="news-item__text">
-              <h3><a href="#">Surfside hosts largest Jewish military sympo…</a></h3>
+              <h3>Surfside hosts largest Jewish military sympo…</h3>
               <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
             </div>
-            <a class="link news-item__more" href="#" tabindex="-1" aria-hidden="true">View more <svg class="chev"><use href="#i-chev"/></svg></a>
           </li>
           <li class="news-item reveal">
             <div class="news-item__media media"><img src="/img/news-2.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
             <div class="news-item__text">
-              <h3><a href="#">Advocates, service members push for US…</a></h3>
+              <h3>Advocates, service members push for US…</h3>
               <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
             </div>
-            <a class="link news-item__more" href="#" tabindex="-1" aria-hidden="true">View more <svg class="chev"><use href="#i-chev"/></svg></a>
           </li>
           <li class="news-item reveal">
             <div class="news-item__media media"><img src="/img/news-3.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
             <div class="news-item__text">
-              <h3><a href="#">He Cried to His Mother in Prison: ‘I Also…</a></h3>
+              <h3>He Cried to His Mother in Prison: ‘I Also…</h3>
               <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
             </div>
-            <a class="link news-item__more" href="#" tabindex="-1" aria-hidden="true">View more <svg class="chev"><use href="#i-chev"/></svg></a>
           </li>
         </ul>
       </div>

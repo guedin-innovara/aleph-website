@@ -39,7 +39,7 @@
 .section-band__links a:hover { background: #2e4f75; }
 
 /* ================= DIRECTORY ================= */
-.directory { padding-block: var(--space-9) var(--space-section); }
+.directory { padding-block: var(--space-9) var(--space-section); scroll-margin-top: 40px; }
 .filters ul { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1) var(--space-6); padding: var(--space-1) var(--gutter); }
 .filters ul::-webkit-scrollbar { display: none; }
 .filters button {
@@ -145,6 +145,10 @@
 .gift-item__img { width: 72px; height: 56px; border-radius: 8px; object-fit: contain; }
 .gift-item__name { font-size: var(--text-md); font-weight: 700; }
 .gift-item__price { font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.gift-item__unit { font-size: var(--text-xs); color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.gift-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: 12px; background: #fdf3e7; font-size: var(--text-sm); animation: card-in var(--dur-menu) var(--ease-out); }
+.gift-undo button { min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-full); font-weight: 700; color: var(--color-brand); }
+.gift-undo button:hover { background: rgb(55 91 131 / 0.08); }
 .qty { display: inline-flex; align-items: center; gap: 2px; }
 .qty button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #fff; transition: background-color var(--dur-fast); }
 .qty button:hover { background: #e9ebee; }

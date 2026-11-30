@@ -77,7 +77,7 @@ const panel = (s, i, active) => `
 
 const tabs = (activeIdx) => `
         <nav class="support-tabs" aria-label="Situations">
-          <ul>
+          <ul data-scroll-fade>
 ${situations
   .map(
     (s, i) =>

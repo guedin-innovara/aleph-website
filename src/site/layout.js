@@ -47,10 +47,14 @@ const logo = () => `
         <span class="logo__fallback" aria-hidden="true">aleph<small>Institute</small></span>
       </a>`;
 
-const header = ({ label, cart }) => `
+const journey = (href, text, current) =>
+  `<a href="${href}"${current?.startsWith(href) ? ' aria-current="page"' : ''}>${text}</a>`;
+
+const header = ({ label, cart, current }) => `
   <header class="site-header" data-header>
     <div class="container site-header__bar">${logo()}
       <div class="site-header__actions">
+        <nav class="header-journeys" aria-label="Journeys">${journey('/i-need-help/', 'I Need Help', current)}${journey('/i-want-to-help/', 'I Want to Help', current)}</nav>
         <a class="btn btn--donate btn--sm" href="/donate">Donate</a>${
           cart
             ? `
@@ -157,7 +161,7 @@ ${
 ${sprite}
 
   <a class="skip-link" href="#main">Skip to content</a>
-${header({ label, cart })}
+${header({ label, cart, current })}
 ${navPanel(current)}
 
   <main id="main">${main}

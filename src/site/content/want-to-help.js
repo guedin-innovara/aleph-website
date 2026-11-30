@@ -41,7 +41,9 @@ export const cart = {
   empty: 'Your gift is empty. Add a need to start giving.',
   total: 'Total Gift',
   checkout: 'Continue to Checkout',
+  // Seasonal drive card: shown only while a campaign is live (spec: drives surface via pop-up/campaign template).
   campaign: {
+    active: false,
     title: 'Looking for a specific campaign?',
     body: 'Support our current seasonal drive and make an immediate impact.',
     cta: 'View Current Campaign',

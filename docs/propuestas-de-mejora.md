@@ -100,6 +100,14 @@ Peso actual de las imágenes: **5.3 MB**. Todas son JPEG o PNG, en un solo tama�
   - Las fuentes se sirven desde el propio sitio (Manrope y Hedvig variables, sin peticiones a Google), con fuentes de respaldo de métricas ajustadas para que el texto no salte al cargar.
   - El hero de la Home se anima con CSS ligado al scroll (`animation-timeline`), con el JS anterior como respaldo. En móvil, el recorrido extra baja del 30 % al 15 % de la pantalla.
   - El header ya no usa `backdrop-filter` en móvil.
+  - **Elementos que no hacían nada:**
+    - Quité los botones ▶ de Stories of light hasta que haya videos.
+    - Los titulares de las noticias ya no son enlaces y quité "View more" hasta que existan las URLs.
+    - La tarjeta de campaña solo aparece cuando hay una campaña activa (`campaign.active`).
+    - Todos los botones Donate llevan a `DONATE_URL`; si no está definida, al catálogo de I Want to Help.
+  - **Pestañas y filtros:** en móvil se difumina el borde que tiene más contenido, y al cambiar de situación las pestañas vuelven a quedar visibles.
+  - **Header de escritorio:** al bajar muestra "I Need Help" e "I Want to Help".
+  - **Carrito:** muestra el precio por unidad ("$36.00 each") y, al quitar una línea, ofrece "Undo" durante 5 s.
 
 ## Lo que propongo hacer primero
 

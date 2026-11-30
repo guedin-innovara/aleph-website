@@ -59,6 +59,7 @@ const cartPanel = () => `
             <a class="btn btn--submit gift__checkout" href="/donate/checkout/" data-checkout>${cart.checkout}</a>
             <p class="gift__note" data-checkout-note role="status"></p>
           </div>
+${cart.campaign.active ? `
           <a class="campaign-card" href="${cart.campaign.href}">
             <span class="campaign-card__icon">${icon('gift')}</span>
             <span class="campaign-card__text">
@@ -66,7 +67,7 @@ const cartPanel = () => `
               <span>${cart.campaign.body}</span>
               <span class="link">${cart.campaign.cta} ${chev}</span>
             </span>
-          </a>
+          </a>` : ''}
         </aside>
         <button type="button" class="gift-bar" data-gift-open aria-controls="cart" hidden>
           <span>${icon('cart')} <span data-gift-bar-count>0 items</span></span>
@@ -110,10 +111,10 @@ const sponsor = () =>
     main: `${hero_('<li aria-current="page">I Want to Help</li>')}
 ${sectionNav('sponsor')}
 
-    <section class="directory" aria-label="Sponsor a specific need" data-directory>
+    <section class="directory" id="needs" aria-label="Sponsor a specific need" data-directory>
       <div class="container">
         <nav class="filters" aria-label="Filter needs">
-          <ul>
+          <ul data-scroll-fade>
 ${categories
   .map(
     (c, i) =>

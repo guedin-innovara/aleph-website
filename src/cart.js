@@ -80,7 +80,7 @@ if (directory) {
         const p = catalog.get(i.id);
         return `<li class="gift-item" data-id="${i.id}">
           <img class="gift-item__img" src="${thumb(p.image)}" alt="" width="72" height="56" onerror="this.onerror=null;this.src='${p.image}'" />
-          <div><p class="gift-item__name">${p.title}</p><p class="gift-item__price">${fmt(p.price * i.qty)}</p></div>
+          <div><p class="gift-item__name">${p.title}</p><p class="gift-item__price">${fmt(p.price * i.qty)}</p><p class="gift-item__unit">${fmt(p.price)} each</p></div>
           <div class="qty" role="group" aria-label="Quantity for ${p.title}">
             <button type="button" data-qty="-1" aria-label="Remove one ${p.title}"><svg class="icon"><use href="#i-minus"/></svg></button>
             <output aria-live="polite">${i.qty}</output>
@@ -88,20 +88,29 @@ if (directory) {
           </div>
         </li>`;
       })
-      .join('');
+      .join('') +
+      (removed
+        ? `<li class="gift-undo" role="status">Removed ${catalog.get(removed.id).title}. <button type="button" data-undo>Undo</button></li>`
+        : '');
     const total = memory.reduce((s, i) => s + catalog.get(i.id).price * i.qty, 0);
     const n = count();
     totalEl.textContent = fmt(total);
     empty.hidden = n > 0;
-    split.classList.toggle('has-items', n > 0);
+    split.classList.toggle('has-items', n > 0 || !!removed); // keep the panel while Undo is offered
     bar.hidden = n === 0;
     bar.querySelector('[data-gift-bar-count]').textContent = `${n} item${n === 1 ? '' : 's'}`;
     bar.querySelector('[data-gift-bar-total]').textContent = fmt(total);
-    if (n === 0) closeSheet();
+    if (n === 0 && !removed) closeSheet();
   };
 
+  // Last line removed with "−": offered back for 5 s
+  let removed = null;
   const setQty = (id, qty) => {
     const at = memory.findIndex((i) => i.id === id);
+    if (qty <= 0 && at !== -1) {
+      clearTimeout(removed?.timer);
+      removed = { id, qty: memory[at].qty || 1, at, timer: setTimeout(() => { removed = null; render(); }, 5000) };
+    }
     const items = memory.filter((i) => i.id !== id);
     if (qty > 0) items.splice(at === -1 ? items.length : at, 0, { id, qty: Math.min(qty, 99) });
     writeCart(items);
@@ -119,12 +128,24 @@ if (directory) {
       add._t = setTimeout(() => add.classList.remove('is-added'), 1400);
       return;
     }
+    if (e.target.closest('[data-undo]') && removed) {
+      const { id, at, timer } = removed;
+      clearTimeout(timer);
+      removed = null;
+      const items = memory.filter((i) => i.id !== id);
+      items.splice(Math.min(at, items.length), 0, { id, qty: 1 });
+      writeCart(items);
+      render();
+      updatePill();
+      list.querySelector(`[data-id="${id}"] [data-qty="1"]`)?.focus();
+      return;
+    }
     const q = e.target.closest('[data-qty]');
     if (q) {
       const id = q.closest('[data-id]').dataset.id;
       setQty(id, qtyOf(id) + Number(q.dataset.qty));
       updatePill();
-      const again = list.querySelector(`[data-id="${id}"] [data-qty="${q.dataset.qty}"]`) || gift;
+      const again = list.querySelector(`[data-id="${id}"] [data-qty="${q.dataset.qty}"]`) || list.querySelector('[data-undo]') || gift;
       again.focus();
     }
   });
