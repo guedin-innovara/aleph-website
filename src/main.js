@@ -26,11 +26,30 @@ const header = document.querySelector('[data-header]');
 const hero = document.querySelector('[data-hero]');
 const heroMedia = document.querySelector('[data-hero-media]');
 const heroContent = document.querySelector('[data-hero-content]');
+const heroVeil = document.querySelector('[data-hero-veil]');
+const heroVideo = document.querySelector('[data-hero-video]');
+const scrollTimelines = CSS.supports('animation-timeline: scroll()');
 
+function heroTravel() {
+  return hero ? hero.offsetHeight - window.innerHeight : 0;
+}
 function heroProgress() {
   if (!hero) return 1;
-  const travel = hero.offsetHeight - window.innerHeight;
-  return Math.min(1, Math.max(0, window.scrollY / Math.max(travel, 1)));
+  return Math.min(1, Math.max(0, window.scrollY / Math.max(heroTravel(), 1)));
+}
+const phase = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
+
+/* Scroll-scrubbed hero video (when HERO_VIDEO is set): eases currentTime toward the scroll
+   position instead of jumping, so the camera move stays smooth on coarse wheel steps. */
+let videoTarget = 0;
+let videoRaf = 0;
+function scrubVideo() {
+  videoRaf = 0;
+  if (!heroVideo.duration) return;
+  const diff = videoTarget - heroVideo.currentTime;
+  if (Math.abs(diff) < 0.01) return;
+  heroVideo.currentTime += diff * 0.25;
+  videoRaf = requestAnimationFrame(scrubVideo);
 }
 
 let ticking = false;
@@ -39,25 +58,30 @@ function onScroll() {
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
-    const heroEnd = hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
+    const travel = heroTravel();
+    // Solid header once the scene has dissolved into the light (or after a still hero)
+    const heroEnd = travel > 0 ? travel * 0.35 : hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
     header.classList.toggle('is-solid', hero ? window.scrollY > heroEnd : window.scrollY > 40);
 
-    // Hero → Home: the full-bleed photo settles into an inset rounded frame while the copy lifts away.
-    // Replaces the Figma prototype's hover trigger, which has no equivalent on touch.
-    if (hero && !reduceMotion.matches && !CSS.supports('animation-timeline: scroll()')) {
-      const p = heroProgress();
-      const eased = 1 - Math.pow(1 - p, 3);
-      const inset = eased * Math.min(window.innerWidth * 0.04, 48);
-      const radius = eased * 32;
-      heroMedia.style.clipPath = `inset(${inset}px ${inset}px ${inset}px ${inset}px round ${radius}px)`;
-      heroMedia.style.transform = `scale(${1 + 0.06 * (1 - eased)})`;
-      heroContent.style.transform = `translateY(${-eased * 48}px)`;
-      heroContent.style.opacity = String(1 - Math.min(1, p * 1.4));
+    if (!hero || reduceMotion.matches) return;
+    const p = heroProgress();
+    if (heroVideo) {
+      videoTarget = p * (heroVideo.duration || 0);
+      if (!videoRaf) videoRaf = requestAnimationFrame(scrubVideo);
+    }
+    // Fallback for browsers without scroll-driven animations; same phases as home.css
+    if (!scrollTimelines) {
+      if (!heroVideo) heroMedia.style.transform = `scale(${1 + 0.5 * phase(p, 0, 0.55)})`;
+      const lift = phase(p, 0, 0.3);
+      heroContent.style.transform = `translateY(${-64 * lift}px)`;
+      heroContent.style.opacity = String(1 - lift);
+      heroVeil.style.opacity = String(phase(p, 0.3, 0.55));
     }
   });
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
+heroVideo?.addEventListener('loadedmetadata', onScroll);
 onScroll();
 
 /* ---------- Menu panel ---------- */

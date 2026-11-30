@@ -2,6 +2,21 @@ import { layout } from '../layout.js';
 
 export const route = 'index.html';
 
+/* Hero footage (optional). Leave empty to use the photo push-in. To switch to a Mercury-style
+   scroll-scrubbed video, drop the files in public/video/ and set the paths: a 5–8 s continuous
+   forward camera move, encoded all-intra so scrubbing is smooth, e.g.
+   ffmpeg -i in.mov -an -vf scale=1920:-2 -c:v libx264 -preset slow -crf 24 -g 1 -pix_fmt yuv420p -movflags +faststart hero-lg.mp4
+   (and the same at scale=960:-2 for hero-sm.mp4, used up to 720 px wide). */
+const HERO_VIDEO = { lg: '', sm: '' };
+
+const heroVideo = () =>
+  HERO_VIDEO.lg
+    ? `<video class="hero__video" data-hero-video muted playsinline preload="auto" poster="/img/hero.jpg" aria-hidden="true">
+            ${HERO_VIDEO.sm ? `<source src="${HERO_VIDEO.sm}" type="video/mp4" media="(max-width: 720px)" />` : ''}
+            <source src="${HERO_VIDEO.lg}" type="video/mp4" />
+          </video>`
+    : '';
+
 export const render = () =>
   layout({
     title: 'Aleph Institute — No one alone. No one forgotten.',
@@ -13,11 +28,13 @@ export const render = () =>
     preload: '/img/hero.jpg',
     main: `
     <!-- HERO (Figma: Hero - Homepage 1440×950) -->
-    <section class="hero on-dark" data-hero aria-labelledby="hero-title">
+    <section class="hero on-dark${HERO_VIDEO.lg ? ' hero--video' : ''}" data-hero aria-labelledby="hero-title">
       <div class="hero__sticky">
         <div class="hero__media media" data-hero-media>
           <img src="/img/hero.jpg" alt="A father in a kippah embracing his young son outdoors in warm evening light" width="2880" height="1900" fetchpriority="high" sizes="100vw" />
+          ${heroVideo()}
         </div>
+        <div class="hero__veil" data-hero-veil aria-hidden="true"></div>
         <div class="container hero__content" data-hero-content>
           <h1 class="hero__title" id="hero-title">No one alone.<br />No one forgotten.</h1>
           <div class="hero__aside">
