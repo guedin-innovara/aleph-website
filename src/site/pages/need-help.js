@@ -1,0 +1,157 @@
+import { layout, chev } from '../layout.js';
+import { icon, requestBtn as reqBtn, accordion as acc, collage, requestDrawer } from '../parts.js';
+import { hub, situations, requestForm } from '../content/need-help.js';
+
+// One template, one URL per situation. Every page carries all panels so the tabs can
+// switch in place (short fade + pushState); without JS the tabs are plain links.
+// In Figma there is no separate hub: /i-need-help/ is the "Just arrested" view.
+
+const BASE = '/i-need-help/';
+const urlFor = (s, i) => (i === 0 ? BASE : `${BASE}${s.slug}/`);
+const requestBtn = (s, label) => reqBtn(s.slug, label);
+
+const steps = (s) => `
+          <div class="steps${s.note ? ' steps--with-note' : ''}" style="--steps:${s.steps.length}">
+            <ol class="steps__list">
+${s.steps
+  .map(
+    (st, n) => `              <li class="step" style="--i:${n}">
+                <span class="step__n" aria-hidden="true">${st.n}</span>
+                <div><h3 class="step__title">${st.title}</h3><p class="step__body">${st.body}</p></div>
+              </li>`
+  )
+  .join('\n')}
+            </ol>${
+              s.note
+                ? `
+            <aside class="steps__note"><h3>${s.note.title}</h3><p>${s.note.body}</p></aside>`
+                : ''
+            }
+          </div>`;
+
+const accordion = (s) => acc(s.slug, s.items);
+
+const collageAndAccordion = (s) => `
+          <div class="situation__body">
+${collage(s.images, s.alts)}
+            <div class="situation__support">${accordion(s)}
+              ${requestBtn(s)}
+            </div>
+          </div>`;
+
+// Family Support: vertical option list + detail card (Figma "Support explorer")
+const explorer = (s) => `
+          <div class="explorer" data-explorer>
+            <div class="explorer__list" role="tablist" aria-label="${s.helpTitle}" aria-orientation="vertical">
+${s.explorer
+  .map(
+    (opt, n) => `              <button type="button" role="tab" class="explorer__tab" id="ex-${s.slug}-${n}-tab" aria-controls="ex-${s.slug}-${n}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}">${icon(opt.icon)}<span>${opt.title}</span></button>`
+  )
+  .join('\n')}
+            </div>
+            <div class="explorer__panels">
+${s.explorer
+  .map(
+    (opt, n) => `              <div class="explorer__panel" role="tabpanel" id="ex-${s.slug}-${n}" aria-labelledby="ex-${s.slug}-${n}-tab"${n === 0 ? '' : ' hidden'}>
+                <div class="explorer__media media"><img src="${opt.image}" alt="${opt.alt}" loading="lazy" width="972" height="286" sizes="(max-width: 720px) 100vw, 860px" /></div>
+                <h3 class="explorer__title">${opt.title}</h3>
+                <p class="explorer__body">${opt.body}</p>${
+                  opt.tags ? `\n                <ul class="explorer__tags">${opt.tags.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''
+                }
+                ${requestBtn(s)}
+              </div>`
+  )
+  .join('\n')}
+            </div>
+          </div>`;
+
+const panel = (s, i, active) => `
+        <article class="situation situation--${s.head}" id="situation-${s.slug}" data-situation="${s.slug}" data-url="${urlFor(s, i)}" data-title="${s.plainTitle}"${active ? '' : ' hidden'}>
+          <header class="situation__head">
+            <h2 class="situation__title">${s.title}</h2>
+            <p class="situation__intro">${s.intro}</p>
+          </header>${s.steps ? steps(s) : ''}${s.helpTitle ? `\n          <h3 class="situation__help">${s.helpTitle}</h3>` : ''}${
+  s.explorer ? explorer(s) : collageAndAccordion(s)
+}
+        </article>`;
+
+const tabs = (activeIdx) => `
+        <nav class="support-tabs" aria-label="Situations">
+          <ul>
+${situations
+  .map(
+    (s, i) =>
+      `            <li><a href="${urlFor(s, i)}" data-tab="${s.slug}"${i === activeIdx ? ' aria-current="page"' : ''}>${s.tab}</a></li>`
+  )
+  .join('\n')}
+          </ul>
+        </nav>`;
+
+const drawer = () =>
+  requestDrawer({
+    title: requestForm.title,
+    intro: requestForm.intro,
+    roles: requestForm.roles,
+    select: {
+      label: 'How can we help',
+      name: 'situation',
+      options: [...situations.map((s) => ({ value: s.slug, label: s.plainTitle })), { value: 'other', label: 'Something else' }],
+    },
+    submit: requestForm.submit,
+    privacy: requestForm.privacy,
+  });
+
+const render = (activeIdx) => {
+  const active = situations[activeIdx];
+  return layout({
+    title: activeIdx === 0 ? 'I Need Help — Aleph Institute' : `${active.plainTitle} — I Need Help — Aleph Institute`,
+    description: hub.lede,
+    bodyClass: 'page-need-help',
+    label: 'I Need Help',
+    current: '/i-need-help/',
+    cart: true,
+    preload: hub.image,
+    main: `
+    <section class="nh-hero" aria-labelledby="nh-title">
+      <div class="nh-hero__media media"><img src="${hub.image}" alt="A woman sitting by a sunlit window, looking outside" width="1122" height="1402" fetchpriority="high" sizes="100vw" /></div>
+      <div class="container nh-hero__content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="breadcrumb__back" href="/" aria-label="Back to Home"><svg class="chev"><use href="#i-chev-left"/></svg></a>
+          <ol><li><a href="/">Home</a></li><li aria-current="page">I Need Help</li></ol>
+        </nav>
+        <h1 class="nh-hero__title" id="nh-title">${hub.title}</h1>
+        <p class="nh-hero__lede">${hub.lede}</p>
+      </div>
+    </section>
+
+    <section class="support" id="support" aria-labelledby="support-title">
+      <div class="container">
+        <header class="support__head">
+          <h2 class="support__title" id="support-title">${hub.supportTitle}</h2>
+          <p class="section-caption">${hub.supportCaption}</p>
+          <a class="link support__quick" href="${hub.band.href}">Not sure where to begin? Contact us ${chev}</a>
+        </header>
+${tabs(activeIdx)}
+        <div class="support__panels" data-situations>
+${situations.map((s, i) => panel(s, i, i === activeIdx)).join('\n')}
+        </div>
+      </div>
+    </section>
+
+    <section class="container help-band-wrap" aria-labelledby="band-title">
+      <div class="help-band">
+        <h2 class="help-band__title" id="band-title">${hub.band.title}</h2>
+        <p class="help-band__text"><strong>${hub.band.strong}</strong> ${hub.band.text}</p>
+        <a class="btn btn--outline" href="${hub.band.href}">${hub.band.cta} ${chev}</a>
+      </div>
+    </section>
+${drawer()}
+`,
+  });
+};
+
+export const pages = () =>
+  situations.map((s, i) => ({
+    route: i === 0 ? 'i-need-help/index.html' : `i-need-help/${s.slug}/index.html`,
+    html: render(i),
+  }));

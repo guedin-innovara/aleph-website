@@ -1,0 +1,320 @@
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/components.css';
+import './styles/home.css';
+import './styles/need-help.css';
+import './styles/want-to-help.css';
+import './cart.js';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Image placeholders: hide broken images until Figma exports land ---------- */
+function markMissing(img) {
+  img.classList.add('is-missing');
+  img.closest('[data-logo]')?.classList.add('is-missing');
+}
+document.querySelectorAll('img').forEach((img) => {
+  if (img.complete && img.naturalWidth === 0) markMissing(img);
+  else img.addEventListener('error', () => markMissing(img), { once: true });
+});
+
+/* ---------- Header: transparent over the hero, solid afterwards ---------- */
+const header = document.querySelector('[data-header]');
+const hero = document.querySelector('[data-hero]');
+const heroMedia = document.querySelector('[data-hero-media]');
+const heroContent = document.querySelector('[data-hero-content]');
+
+function heroProgress() {
+  if (!hero) return 1;
+  const travel = hero.offsetHeight - window.innerHeight;
+  return Math.min(1, Math.max(0, window.scrollY / Math.max(travel, 1)));
+}
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const heroEnd = hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
+    header.classList.toggle('is-solid', hero ? window.scrollY > heroEnd : window.scrollY > 40);
+
+    // Hero → Home: the full-bleed photo settles into an inset rounded frame while the copy lifts away.
+    // Replaces the Figma prototype's hover trigger, which has no equivalent on touch.
+    if (hero && !reduceMotion.matches) {
+      const p = heroProgress();
+      const eased = 1 - Math.pow(1 - p, 3);
+      const inset = eased * Math.min(window.innerWidth * 0.04, 48);
+      const radius = eased * 32;
+      heroMedia.style.clipPath = `inset(${inset}px ${inset}px ${inset}px ${inset}px round ${radius}px)`;
+      heroMedia.style.transform = `scale(${1 + 0.06 * (1 - eased)})`;
+      heroContent.style.transform = `translateY(${-eased * 48}px)`;
+      heroContent.style.opacity = String(1 - Math.min(1, p * 1.4));
+    }
+  });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+
+/* ---------- Menu panel ---------- */
+const toggle = document.querySelector('[data-menu-toggle]');
+const panel = document.querySelector('[data-nav-panel]');
+
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.querySelector('.visually-hidden').textContent = open ? 'Close menu' : 'Open menu';
+  if (open) panel.querySelector('a')?.focus({ preventScroll: true });
+}
+toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+    setMenu(false);
+    toggle.focus();
+  }
+});
+document.addEventListener('click', (e) => {
+  if (!document.body.classList.contains('menu-open')) return;
+  if (!panel.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
+});
+
+/* ---------- Reveal on scroll + stat count-up ---------- */
+function countUp(el) {
+  const target = Number(el.dataset.count);
+  const suffix = el.dataset.suffix || '';
+  if (reduceMotion.matches || el.hasAttribute('data-plain')) return;
+  const start = performance.now();
+  const dur = 1100;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const v = Math.round(target * (1 - Math.pow(1 - t, 3)));
+    el.textContent = v + suffix;
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const io = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      entry.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(entry.target);
+    });
+  },
+  { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+);
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  // Stagger siblings inside the same grid
+  const siblings = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
+  el.style.transitionDelay = `${Math.min(siblings.indexOf(el), 4) * 70}ms`;
+  io.observe(el);
+});
+
+/* ---------- Stories carousel: scroll-snap + dots ---------- */
+const track = document.querySelector('[data-carousel]');
+const dots = document.querySelector('[data-carousel-dots]');
+if (track && dots) {
+  const slides = [...track.children];
+  slides.forEach((slide, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Story ${i + 1} of ${slides.length}`);
+    b.addEventListener('click', () => {
+      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).scrollPaddingInlineStart || 0), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    });
+    dots.append(b);
+  });
+  const updateDots = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const idx = maxScroll <= 0 ? 0 : Math.round((track.scrollLeft / maxScroll) * (slides.length - 1));
+    [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
+  updateDots();
+}
+
+/* ---------- Accordion: one item open at a time (Figma Card_3 variants) ---------- */
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('.acc-item__trigger');
+  if (!trigger) return;
+  const item = trigger.closest('.acc-item');
+  const willOpen = !item.classList.contains('is-open');
+  item.parentElement.querySelectorAll('.acc-item.is-open').forEach((other) => {
+    other.classList.remove('is-open');
+    other.querySelector('.acc-item__trigger').setAttribute('aria-expanded', 'false');
+  });
+  item.classList.toggle('is-open', willOpen);
+  trigger.setAttribute('aria-expanded', String(willOpen));
+});
+
+/* ---------- Situation tabs: swap in place with a short fade, keep real URLs ---------- */
+const panelsWrap = document.querySelector('[data-situations]');
+if (panelsWrap) {
+  const tabLinks = [...document.querySelectorAll('[data-tab]')];
+  const panels = new Map([...panelsWrap.querySelectorAll('[data-situation]')].map((p) => [p.dataset.situation, p]));
+  const baseTitle = 'Aleph Institute';
+
+  const show = (slug, { push = true } = {}) => {
+    const next = panels.get(slug);
+    const current = [...panels.values()].find((p) => !p.hidden);
+    if (!next || next === current) return;
+    tabLinks.forEach((t) => (t.dataset.tab === slug ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
+    tabLinks.find((t) => t.dataset.tab === slug)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    document.title = next.dataset.url === '/i-need-help/' ? `I Need Help — ${baseTitle}` : `${next.dataset.title} — I Need Help — ${baseTitle}`;
+    if (push) history.pushState({ slug }, '', next.dataset.url);
+
+    const swap = () => {
+      if (current) { current.hidden = true; current.classList.remove('is-leaving'); }
+      next.hidden = false;
+      if (reduceMotion.matches) return;
+      next.classList.add('is-entering');
+      requestAnimationFrame(() => requestAnimationFrame(() => next.classList.remove('is-entering')));
+    };
+    if (current && !reduceMotion.matches) {
+      current.classList.add('is-leaving');
+      setTimeout(swap, 180);
+    } else swap();
+  };
+
+  tabLinks.forEach((t) =>
+    t.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      show(t.dataset.tab);
+    })
+  );
+  window.addEventListener('popstate', () => {
+    const match = [...panels.values()].find((p) => p.dataset.url === location.pathname);
+    if (match) show(match.dataset.situation, { push: false });
+  });
+}
+
+/* ---------- Support explorer: vertical tabs with arrow-key support ---------- */
+document.querySelectorAll('[data-explorer]').forEach((ex) => {
+  const tabs = [...ex.querySelectorAll('[role="tab"]')];
+  const select = (tab, focus = false) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (e.key in keys) {
+        e.preventDefault();
+        select(tabs[(i + keys[e.key] + tabs.length) % tabs.length], true);
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        select(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true);
+      }
+    });
+  });
+});
+
+/* ---------- Request support drawer + form ---------- */
+// Submissions go to a configurable endpoint (VITE_REQUEST_ENDPOINT in .env); no CRM in this phase.
+document.querySelectorAll('[data-drawer]').forEach((drawer) => {
+  const form = drawer.querySelector('[data-request-form]');
+  const status = form.querySelector('[data-form-status]');
+  const submit = form.querySelector('[type="submit"]');
+  const endpoint = import.meta.env.VITE_REQUEST_ENDPOINT || '';
+  let opener = null;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-request]');
+    if (!btn || (btn.dataset.drawerTarget || 'request-drawer') !== drawer.id) return;
+    opener = btn;
+    const sel = form.querySelector('[data-request-select]');
+    if (sel && !sel.value && [...sel.options].some((o) => o.value === btn.dataset.request)) sel.value = btn.dataset.request;
+    drawer.showModal();
+  });
+  drawer.querySelector('[data-drawer-close]').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); }); // backdrop
+  drawer.addEventListener('close', () => opener?.focus());
+
+  const showError = (field, msg) => {
+    field.setAttribute('aria-invalid', 'true');
+    const wrap = field.closest('.field');
+    let err = wrap.querySelector('.field__error');
+    if (!err) {
+      err = document.createElement('p');
+      err.className = 'field__error';
+      err.id = `${field.id || field.name}-error`;
+      wrap.append(err);
+    }
+    err.textContent = msg;
+    field.setAttribute('aria-describedby', err.id);
+  };
+  const clearError = (field) => {
+    field.removeAttribute('aria-invalid');
+    field.closest('.field')?.querySelector('.field__error')?.remove();
+  };
+  // Only the preferred channel (phone or email) is required
+  const syncChannel = () => {
+    const pick = form.querySelector('[data-channel-pick]:checked')?.value || 'phone';
+    form.querySelectorAll('[data-channel]').forEach((wrap) => {
+      const on = wrap.dataset.channel === pick;
+      wrap.classList.toggle('is-required', on);
+      const input = wrap.querySelector('input');
+      input.required = on;
+      if (!on) clearError(input);
+    });
+  };
+  form.querySelectorAll('[data-channel-pick]').forEach((r) => r.addEventListener('change', syncChannel));
+  form.addEventListener('reset', () => setTimeout(syncChannel));
+  syncChannel();
+
+  form.addEventListener('input', (e) => clearError(e.target));
+  form.addEventListener('change', (e) => clearError(e.target));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.className = 'request-form__status field--full';
+    status.textContent = '';
+    let firstBad = null;
+    form.querySelectorAll('input:not([type="radio"]), select, textarea').forEach((f) => {
+      clearError(f);
+      if (!f.checkValidity()) {
+        showError(f, f.validity.valueMissing ? 'This field is required.' : f.type === 'email' ? 'Enter a valid email address.' : 'Check this field.');
+        firstBad ||= f;
+      }
+    });
+    if (firstBad) { firstBad.focus(); return; }
+    // Honeypot filled = bot: show success, send nothing
+    if (form.querySelector('[name="company"]').value) {
+      form.reset();
+      status.classList.add('is-success');
+      status.textContent = 'Thank you. Your request was received.';
+      return;
+    }
+
+    if (!endpoint) {
+      status.textContent = 'Request form is not connected yet: set VITE_REQUEST_ENDPOINT to enable submissions. Nothing was sent.';
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify((({ company, ...data }) => ({ form: form.dataset.formKind, ...data }))(Object.fromEntries(new FormData(form)))),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      status.classList.add('is-success');
+      status.textContent = 'Thank you. Your request was received and someone from Aleph will reach out.';
+    } catch {
+      status.textContent = 'We could not send your request. Please try again in a moment.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+});

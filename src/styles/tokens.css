@@ -1,0 +1,88 @@
+/* Design tokens — mirrored from Figma "Website 2.0" variables (file UcPcleuJ6z6aoZaRmbTB5R). */
+:root {
+  /* Color — brand */
+  --color-brand: #375b83;          /* brand/primary */
+  --color-brand-dark: #0d2148;     /* brand/dark */
+  --color-brand-hover: #2c4a6c;
+
+  /* Color — text */
+  --color-text: #2a2b2e;           /* text/primary */
+  --color-text-2: #67696c;         /* text/secondary */
+  --color-text-3: #67696c;         /* text/tertiary darkened: #73757A was 4.42:1 on paper */
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-2: rgb(255 255 255 / 0.72);
+
+  /* Color — accents */
+  --color-coral: #ff7374;
+  --color-sage: #90996f;
+  --color-teal: #85b9c0;
+
+  /* Color — surfaces */
+  --color-bg: #fbfaf7;             /* warm paper used behind the light sections */
+  --color-surface: #ffffff;
+  --color-surface-dark: #1b2333;   /* impact / departments band */
+  --color-surface-darkest: #222324; /* surface/dark */
+  --color-bg-subtle: rgb(223 225 227 / 0.2); /* background/subtle */
+  --color-line: rgb(42 43 46 / 0.14);
+  --color-line-inverse: rgb(255 255 255 / 0.22);
+  --color-placeholder: #d9dcd6;
+
+  /* Type families */
+  --font-display: "Hedvig Letters Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type scale (fluid between 375px and 1440px) */
+  --text-xs: 0.8125rem;                                /* 13 — accessibility floor (Figma used 10–12) */
+  --text-sm: 0.875rem;                                 /* 14 — body/sm */
+  --text-md: 1rem;                                     /* 16 — heading/sm */
+  --text-lg: 1.25rem;                                  /* 20 — body/md, heading/md */
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);   /* 24 — heading/lg */
+  --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);     /* 32 — body/lg */
+  --text-3xl: clamp(2.25rem, 1.7rem + 2.1vw, 3.25rem); /* 52 — display/md */
+  --text-4xl: clamp(2.5rem, 1.8rem + 3vw, 3.75rem);    /* 60 — display/lg */
+  --text-hero: clamp(2.75rem, 1.6rem + 4.9vw, 4.5rem); /* 72 */
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+
+  /* Spacing — Figma scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 16px;
+  --space-4: 20px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 76px;
+  /* Section rhythm (composed from the scale) */
+  --space-section: clamp(var(--space-9), 8vw, calc(var(--space-9) * 2));
+  --gutter: clamp(var(--space-3), 5.5vw, var(--space-9));
+  --container: 1288px;
+
+  /* Radius */
+  --radius-sm: 16px;
+  --radius-md: 32px;
+  --radius-lg: 48px;
+  --radius-xl: 76px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 200ms;
+  --dur-menu: 300ms;   /* Figma: Smart Animate 300ms ease-out */
+
+  --shadow-card: 0 1px 2px rgb(13 33 72 / 0.06), 0 12px 32px -12px rgb(13 33 72 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-menu: 0ms;
+  }
+}

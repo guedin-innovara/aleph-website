@@ -1,0 +1,178 @@
+/* ---------- Buttons (Figma: Btn_Primary, Btn_Secundary, Btn_Secundary_white, Btn) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2-5) var(--space-5);
+  border-radius: var(--radius-full);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn .chev { transition: transform var(--dur-base) var(--ease-out); }
+.btn:hover .chev { transform: translateX(3px); }
+
+.btn--primary { background: var(--color-brand); color: #fff; }
+.btn--primary:hover { background: var(--color-brand-hover); }
+
+.btn--sm { min-height: 36px; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); }
+
+.btn--ghost { padding-inline: var(--space-3); color: inherit; }
+.btn--ghost:hover { background: rgb(255 255 255 / 0.12); }
+
+.btn--donate { background: var(--color-coral); color: var(--color-brand-dark); font-weight: 700; }
+.btn--donate:hover { background: #ff8b8c; }
+
+/* Text link with chevron ("Find support >", "Read our story >") */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-brand);
+}
+.link .chev { transition: transform var(--dur-base) var(--ease-out); }
+.link:hover .chev { transform: translateX(3px); }
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.chev, .icon { width: 1em; height: 1em; flex: none; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  color: #fff;
+  transition: background-color var(--dur-menu) var(--ease-out), color var(--dur-menu) var(--ease-out),
+    box-shadow var(--dur-menu) var(--ease-out);
+}
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 88px;
+}
+.site-header.is-solid {
+  background: rgb(251 250 247 / 0.92);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  color: var(--color-text);
+  box-shadow: 0 1px 0 var(--color-line);
+}
+.site-header.is-solid .site-header__bar { height: 72px; }
+.site-header__bar { transition: height var(--dur-menu) var(--ease-out); }
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  transition: height var(--dur-menu) var(--ease-out);
+}
+.site-header.is-solid .logo { height: 40px; }
+.logo img { height: 100%; width: auto; }
+/* Placeholder wordmark until logo.svg is exported from Figma */
+.logo__fallback {
+  display: none;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--space-2-5);
+  background: #fff;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.logo__fallback small {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.logo.is-missing img { display: none; }
+.logo.is-missing .logo__fallback { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-label { font-size: var(--text-sm); }
+
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+.menu-toggle:hover { background: rgb(127 127 127 / 0.16); }
+.menu-toggle__lines { position: relative; width: 20px; height: 14px; }
+.menu-toggle__lines span {
+  position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; border-radius: 2px;
+  transition: transform var(--dur-menu) var(--ease-out), opacity var(--dur-fast) linear;
+}
+.menu-toggle__lines span:nth-child(1) { top: 0; }
+.menu-toggle__lines span:nth-child(2) { top: 6px; }
+.menu-toggle__lines span:nth-child(3) { top: 12px; }
+.menu-open .menu-toggle__lines span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-open .menu-toggle__lines span:nth-child(2) { opacity: 0; }
+.menu-open .menu-toggle__lines span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* Menu panel (Figma Nav_menu: Smart Animate 300ms ease-out) */
+.nav-panel {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 49;
+  width: min(420px, calc(100vw - var(--space-3) * 2));
+  max-height: calc(100svh - var(--space-3) * 2);
+  overflow: auto;
+  padding: calc(88px + var(--space-2)) var(--space-6) var(--space-6);
+  background: var(--color-brand-dark);
+  color: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 60px -20px rgb(13 33 72 / 0.5);
+  transform-origin: top right;
+  opacity: 0;
+  transform: scale(0.96) translateY(-8px);
+  visibility: hidden;
+  transition: opacity var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out),
+    visibility 0s linear var(--dur-menu);
+}
+.menu-open .nav-panel {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out), visibility 0s;
+}
+.menu-open .site-header { color: #fff; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.menu-open .site-header .logo { visibility: hidden; }
+.nav-panel__list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line-inverse);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+.nav-panel__list a .icon { opacity: 0.6; transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base); }
+.nav-panel__list a:hover .icon { transform: translate(3px, -3px); opacity: 1; }
+.nav-panel__list a[aria-current="page"] { color: var(--color-teal); }
+.nav-panel__foot { margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap; }
