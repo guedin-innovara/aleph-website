@@ -147,7 +147,7 @@ ${situations.map((s, i) => panel(s, i, i === activeIdx)).join('\n')}
         <div class="rail-layout__main help-band reveal">
           <h2 class="help-band__title" id="band-title">${hub.band.title}</h2>
           <p class="help-band__text"><strong>${hub.band.strong}</strong> ${hub.band.text}</p>
-          <a class="arrow-link" href="${hub.band.href}"><span>${hub.band.cta}</span><span class="arrow-link__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+          <a class="btn btn--primary" href="${hub.band.href}">${hub.band.cta} ${chev}</a>
         </div>
       </div>
     </section>

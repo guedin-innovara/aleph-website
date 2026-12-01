@@ -95,7 +95,7 @@ ${selectFirst ? '' : sel}
 
           <div class="hp" aria-hidden="true"><label for="${id}-company">Company</label><input id="${id}-company" name="company" tabindex="-1" autocomplete="off" /></div>
           <p class="request-form__status field--full" data-form-status role="status" aria-live="polite"></p>
-          <button type="submit" class="btn btn--submit field--full">${submit} ${icon('arrow-right')}</button>
+          <button type="submit" class="btn btn--primary field--full">${submit} ${chev}</button>
           <p class="request-form__privacy field--full">${icon('lock')} ${privacy}</p>
         </form>
       </div>

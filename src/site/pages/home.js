@@ -96,7 +96,7 @@ export const render = () =>
           <p class="hero__lede">Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
           <div class="hero__ctas">
             <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
-            <a class="btn btn--ghost" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--secondary" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
           </div>
           </div>
         </div>
@@ -146,7 +146,7 @@ export const render = () =>
         <!-- Statement read word by word as it scrolls past (ref. Flim) -->
         <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
         <div class="mission__foot">
-          <a class="btn btn--primary btn--sm reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
+          <a class="btn btn--primary reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
           <figure class="mission__quote reveal">
             <svg class="mission__quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
             <blockquote>Aleph showed up when we felt completely alone. They gave us hope</blockquote>
@@ -186,7 +186,7 @@ export const render = () =>
               ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
             </dl>
             <div class="impact__foot">
-              <a class="pill-btn" href="/about/impact/">See our work in action</a>
+              <a class="btn btn--secondary" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
             </div>
           </div>
         </div>
@@ -216,7 +216,7 @@ export const render = () =>
                 <div class="dept-row__inner">
                   <div class="dept-row__body">
                     <p class="dept-row__desc">${d.desc}</p>
-                    <a class="dept-row__link" href="${d.href}">Learn more <svg class="icon"><use href="#i-arrow"/></svg></a>
+                    <a class="btn btn--secondary btn--sm dept-row__link" href="${d.href}">Learn more <svg class="chev"><use href="#i-chev"/></svg></a>
                   </div>
                   <div class="dept-row__media media"><img src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 420px" style="--pos: ${d.pos}" /></div>
                 </div>
@@ -286,7 +286,7 @@ export const render = () =>
               <p class="our-story__since">A commitment that began in 1981</p>
               <p class="our-story__p1">Aleph Institute was founded in response to the needs of Jews facing some of life’s most difficult circumstances.</p>
               <p class="our-story__p2">What began as a commitment to care for individuals and families has grown into a broader mission of support, connection, and advocacy.</p>
-              <a class="pill-btn" href="/about/our-story/">Read our story</a>
+              <a class="btn btn--secondary" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
             </div>
           </div>
         </div>
@@ -306,13 +306,13 @@ export const render = () =>
       </div>
       <ol class="chapters">
         ${INITIATIVES.map((c, i) => `<li class="chapter" style="--from: ${c.from}; --i: ${i}">
-          <article class="chapter__stage" data-progress="through" aria-labelledby="init-${i}">
+          <article class="chapter__stage on-dark" data-progress="through" aria-labelledby="init-${i}">
             <header class="chapter__top">
               <h3 class="chapter__title" id="init-${i}">${c.title}</h3>
             </header>
             <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
             <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
-            <a class="chapter__btn" href="${c.href}">${c.cta}</a>
+            <a class="btn btn--primary chapter__btn" href="${c.href}">${c.cta} <svg class="chev"><use href="#i-chev"/></svg></a>
             <div class="chapter__media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 1040px" style="--pos: ${c.pos}; --zoom: ${c.zoom || 1}" /></div>
           </article>
         </li>`).join('\n        ')}

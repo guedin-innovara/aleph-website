@@ -33,7 +33,7 @@ const hero_ = (crumb) => `
         </nav>
         <h1 class="nh-hero__title wh-hero__title" id="wh-title">${hero.title}</h1>
         <p class="wh-hero__lede">${hero.lede}</p>
-        <a class="btn btn--primary btn--sm" href="/donate">${hero.cta} ${chev}</a>
+        <a class="btn btn--donate" href="/donate">${hero.cta} ${chev}</a>
       </div>
     </section>`;
 
@@ -43,7 +43,7 @@ const card = (n) => `
               <h3 class="need-card__title">${n.title}</h3>
               <p class="need-card__body">${n.body}</p>
               <p class="need-card__price">${money(n.price)}</p>
-              <button type="button" class="btn btn--card" data-add="${n.id}" aria-label="Add ${n.title} to your gift">
+              <button type="button" class="btn btn--secondary btn--sm btn--card" data-add="${n.id}" aria-label="Add ${n.title} to your gift">
                 <span class="btn--card__label">Add to Giving</span>
                 <span class="btn--card__done" aria-hidden="true">Added ${icon('check')}</span>
               </button>
@@ -59,7 +59,7 @@ const cartPanel = () => `
             <p class="gift__empty" data-gift-empty>${cart.empty}</p>
             <ul class="gift__list" data-gift-list></ul>
             <div class="gift__total"><span>${cart.total}</span><output data-gift-total>$0.00</output></div>
-            <a class="btn btn--submit gift__checkout" href="/donate/checkout/" data-checkout>${cart.checkout}</a>
+            <a class="btn btn--donate gift__checkout" href="/donate/checkout/" data-checkout>${cart.checkout}</a>
             <p class="gift__note" data-checkout-note role="status"></p>
           </div>
 ${cart.campaign.active ? `
@@ -85,7 +85,7 @@ const donate = () => `
           <p class="donate-band__eyebrow">${donateBand.eyebrow}</p>
           <h2 class="donate-band__title" id="donate-title">${donateBand.title}</h2>
           <p class="donate-band__body">${donateBand.body}</p>
-          <a class="btn btn--light" href="/donate">${donateBand.cta} ${chev}</a>
+          <a class="btn btn--donate" href="/donate">${donateBand.cta} ${chev}</a>
         </div>
         <div class="donate-band__list" data-accordion>
 ${donateBand.items

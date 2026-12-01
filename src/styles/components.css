@@ -1,35 +1,55 @@
-/* ---------- Buttons (Figma: Btn_Primary, Btn_Secundary, Btn_Secundary_white, Btn) ---------- */
+/* ---------- Buttons: one system ----------
+   Sizes:  default 48px, text-md · .btn--sm 40px, text-sm (header, cards, compact rows)
+   Types:  .btn--primary navy fill (the main action) · .btn--secondary hairline outline (everything
+           else) · .btn--donate coral, reserved for giving
+   On photos and colour (.on-dark ancestor) primary turns white with navy text and secondary turns a
+   white outline. Every button: pill, weight 600, trailing chevron that nudges on hover, presses in. */
 .btn {
+  --btn-h: 48px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-2-5) var(--space-5);
+  min-height: var(--btn-h);
+  padding: 0 var(--space-5);
+  border: 0;
   border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     background-color var(--dur-base) var(--ease-out),
     color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
+.btn--sm { --btn-h: 40px; padding-inline: var(--space-4); font-size: var(--text-sm); }
 .btn:active { transform: scale(0.97); }
-.btn .chev { transition: transform var(--dur-base) var(--ease-out); }
+.btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.btn .chev { width: 14px; height: 14px; margin-right: -2px; transition: transform var(--dur-base) var(--ease-out); }
 .btn:hover .chev { transform: translateX(3px); }
+.btn .icon { width: 18px; height: 18px; }
+.btn--sm .icon { width: 16px; height: 16px; }
 
 .btn--primary { background: var(--color-brand); color: #fff; }
 .btn--primary:hover { background: var(--color-brand-hover); }
-
-.btn--sm { min-height: 36px; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); }
-
-.btn--ghost { padding-inline: var(--space-3); color: inherit; }
-.btn--ghost:hover { background: rgb(255 255 255 / 0.12); }
-
-.btn--donate { background: var(--color-coral); color: var(--color-brand-dark); font-weight: 700; }
+.btn--secondary { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent); }
+.btn--secondary:hover { background: var(--color-text); color: #fff; box-shadow: inset 0 0 0 1px var(--color-text); }
+.btn--donate { background: var(--color-coral); color: var(--color-brand-dark); } /* navy on coral 5.99:1 */
 .btn--donate:hover { background: #ff8b8c; }
+
+.on-dark .btn--primary { background: #fff; color: var(--color-brand-dark); }
+.on-dark .btn--primary:hover { background: var(--color-shell); }
+.on-dark .btn--secondary { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+.on-dark .btn--secondary:hover { background: #fff; color: var(--color-brand-dark); box-shadow: inset 0 0 0 1px #fff; }
+.on-dark .btn:focus-visible { outline-color: #fff; }
+
 /* Header Donate: a heart that gives a soft double beat every few seconds, with a faint coral halo
    leaving the button on the same beat. Pauses on hover/focus; off under reduced motion. */
 .header-donate { position: relative; gap: var(--space-2); }
@@ -140,8 +160,8 @@
 .menu-toggle {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   transition: background-color var(--dur-base) var(--ease-out);
 }

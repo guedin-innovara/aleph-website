@@ -159,7 +159,7 @@ const footer = () => `
         <li><a href="/terms">Terms of Use</a></li>
         <li><a href="/contact">Contact</a></li>
       </ul>
-      <a class="site-footer__top" href="#main" data-to-top>Back to top <svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn--secondary btn--sm site-footer__top" href="#main" data-to-top>Back to top <svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
     <!-- Monumental sign-off (ref. Flim): the name set in the display serif across the full width,
          its lower edge cut by the page. textLength fits any name to the width. It rises into place
