@@ -128,3 +128,7 @@ ul, ol { padding: 0; list-style: none; }
 }
 
 main:focus { outline: none; } /* focus target for skip link / back to top, not interactive */
+
+/* Icon system: every outline icon keeps a 1.5px line at any rendered size (matches the menu bars
+   and accordion signs). Icons are drawn in layout.js. */
+symbol[stroke] * { vector-effect: non-scaling-stroke; }

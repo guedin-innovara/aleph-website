@@ -33,7 +33,7 @@
 /* Header Donate: a heart that gives a soft double beat every few seconds, with a faint coral halo
    leaving the button on the same beat. Pauses on hover/focus; off under reduced motion. */
 .header-donate { position: relative; gap: var(--space-2); }
-.header-donate__heart { width: 14px; height: 14px; transform-origin: 50% 60%; animation: donate-beat 3.2s var(--ease-out) infinite; }
+.header-donate__heart { width: 16px; height: 16px; transform-origin: 50% 60%; animation: donate-beat 3.2s var(--ease-out) infinite; }
 .header-donate::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow: 0 0 0 0 rgb(255 115 116 / 0.45);
