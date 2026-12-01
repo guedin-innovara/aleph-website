@@ -3,7 +3,7 @@
 // "design prototype" banner, and makes every link and asset path relative.
 // The real site (dist/) is untouched. Usage: node scripts/build-demo.mjs
 import { execFileSync } from 'node:child_process';
-import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +85,17 @@ for (const file of htmlFiles) {
 for (const file of (await walk(join(out, 'assets'))).filter((f) => f.endsWith('.js'))) {
   await writeFile(file, debrand(await readFile(file, 'utf8')));
 }
+// Public sharing of the artifact only accepts JPEG/PNG/GIF/WebP images, so drop every AVIF
+// source (the WebP and JPEG fallbacks already cover every image) and delete the .avif files
+for (const file of (await walk(out)).filter((f) => /\.(html|css)$/.test(f))) {
+  const t = await readFile(file, 'utf8');
+  const next = t
+    .replace(/<source type="image\/avif"[^>]*>\s*/g, '')
+    .replace(/<link rel="preload" as="image" type="image\/avif"[^>]*>\s*/g, '')
+    .replace(/url\([^)]*\.avif\) type\(["']image\/avif["']\),\s*/g, '');
+  if (next !== t) await writeFile(file, next);
+}
+for (const f of (await walk(out)).filter((f) => f.endsWith('.avif'))) await rm(f);
 await writeFile(join(out, 'img/logo.svg'), LOGO);
 await writeFile(join(out, 'favicon.svg'), FAVICON);
 
