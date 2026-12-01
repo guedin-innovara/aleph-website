@@ -30,6 +30,30 @@
 
 .btn--donate { background: var(--color-coral); color: var(--color-brand-dark); font-weight: 700; }
 .btn--donate:hover { background: #ff8b8c; }
+/* Header Donate: a heart that gives a soft double beat every few seconds, with a faint coral halo
+   leaving the button on the same beat. Pauses on hover/focus; off under reduced motion. */
+.header-donate { position: relative; gap: var(--space-2); }
+.header-donate__heart { width: 14px; height: 14px; transform-origin: 50% 60%; animation: donate-beat 3.2s var(--ease-out) infinite; }
+.header-donate::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 0 rgb(255 115 116 / 0.45);
+  animation: donate-halo 3.2s var(--ease-out) infinite;
+}
+.header-donate:hover .header-donate__heart, .header-donate:focus-visible .header-donate__heart { animation: none; transform: scale(1.15); }
+.header-donate:hover::after, .header-donate:focus-visible::after { animation: none; }
+@keyframes donate-beat {
+  0%, 18%, 100% { transform: scale(1); }
+  6% { transform: scale(1.22); }
+  10% { transform: scale(0.96); }
+  14% { transform: scale(1.14); }
+}
+@keyframes donate-halo {
+  0%, 4% { box-shadow: 0 0 0 0 rgb(255 115 116 / 0.45); }
+  30%, 100% { box-shadow: 0 0 0 10px rgb(255 115 116 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-donate__heart, .header-donate::after { animation: none; }
+}
 
 /* Text link with chevron ("Find support >", "Read our story >") */
 .link {

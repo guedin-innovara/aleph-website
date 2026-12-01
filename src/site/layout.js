@@ -23,6 +23,7 @@ const NAV = [
 
 const sprite = `
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.3c-.3 0-.6-.1-.8-.3C6.4 15.9 3 12.9 3 9.1 3 6.3 5.2 4 8 4c1.6 0 3.1.8 4 2.1C12.9 4.8 14.4 4 16 4c2.8 0 5 2.3 5 5.1 0 3.8-3.4 6.8-8.2 10.9-.2.2-.5.3-.8.3Z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chev-left" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -63,7 +64,7 @@ const header = ({ label, cart, current }) => `
     <div class="container site-header__bar">${logo()}
       <div class="site-header__actions">
         <nav class="header-journeys" aria-label="Journeys">${journey('/i-need-help/', 'I Need Help', current)}${journey('/i-want-to-help/', 'I Want to Help', current)}</nav>
-        <a class="btn btn--donate btn--sm" href="/donate">Donate</a>${
+        <a class="btn btn--donate btn--sm header-donate" href="/donate"><svg class="icon header-donate__heart" aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>${
           cart
             ? `
         <a class="cart-pill" href="/i-want-to-help/#cart" aria-label="Giving cart, 0 items" data-cart-pill>
