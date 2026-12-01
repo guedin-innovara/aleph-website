@@ -66,6 +66,8 @@
 .page-home .site-header:not(.is-solid) .header-donate {
   box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5), 0 2px 6px -1px rgb(0 0 0 / 0.25);
 }
+/* The menu's thin white bars get the same lift so they read over bright parts of the photo */
+.page-home .site-header:not(.is-solid) .menu-toggle__lines { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)); }
 @keyframes donate-beat {
   0%, 18%, 100% { transform: scale(1); }
   6% { transform: scale(1.22); }
@@ -280,15 +282,15 @@
    Once the hero has passed (header turns solid) the menu button grows in from zero width, pushing
    Donate left, and fades/scales in. Hidden, it also leaves the tab order. */
 .page-home .cart-pill { max-width: 120px; }
-.page-home .menu-toggle, .page-home .cart-pill {
+.page-home .cart-pill {
   transition: background-color var(--dur-base) var(--ease-out), width 300ms var(--ease-out), max-width 300ms var(--ease-out),
     padding 300ms var(--ease-out), margin 300ms var(--ease-out),
     opacity 250ms var(--ease-out) 80ms, transform 250ms var(--ease-out) 80ms, visibility 0s;
 }
-.page-home .site-header:not(.is-solid) .menu-toggle,
+/* Home hero: Donate and the menu are always there; the cart (when it has items) folds in after the hero */
 .page-home .site-header:not(.is-solid) .cart-pill {
   width: 0;
-  margin-left: calc(var(--space-3) * -1); /* cancels the actions gap so Donate sits flush right */
+  margin-left: calc(var(--space-3) * -1); /* cancels the actions gap */
   opacity: 0;
   transform: scale(0.6);
   visibility: hidden;
@@ -299,7 +301,6 @@
 /* The cart pill sizes to its content, so it folds through max-width rather than width */
 .page-home .site-header:not(.is-solid) .cart-pill { width: auto; max-width: 0; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .page-home .menu-toggle, .page-home .site-header:not(.is-solid) .menu-toggle,
   .page-home .cart-pill, .page-home .site-header:not(.is-solid) .cart-pill { transition: none; transform: none; }
 }
 
