@@ -39,8 +39,9 @@ const STORIES = [
   { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
 ];
 
-/* Initiatives: one colour chapter each. Military and Project 432 photos come from alephmilitary.org
-   (2025 symposium) and p432.org; AIW keeps a borrowed PLACEHOLDER photo, and its copy is still pending. */
+/* Initiatives: one colour chapter each. Photos from Aleph's own sites: Military from alephmilitary.org
+   (2025 symposium), Project 432 and AIW from aleph-institute.org. AIW's photo is a generic stand-in
+   (900px) until Aleph defines the initiative; its copy is still pending. */
 const INITIATIVES = [
   { title: 'Aleph Military', from: 'var(--color-brand)', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
     lead: 'Supporting Jewish service members and their families',
@@ -49,11 +50,11 @@ const INITIATIVES = [
   { title: 'Project 432', from: '#6b7350', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
     lead: 'Helping students, young professionals and businesses',
     rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
-    cta: 'Explore', href: '/initiatives/project-432/', img: 'init-432.jpg', pos: '50% 45%', alt: 'Students at their desks in a full study hall listening to a Project 432 talk' },
+    cta: 'Explore', href: '/initiatives/project-432/', img: 'init-432.jpg', pos: '50% 50%', alt: 'Students at their desks in a wood-panelled study hall listening to a Project 432 workshop' },
   { title: 'AIW', from: '#3a747d', cells: ['Details pending', 'Awaiting approved copy'],
     lead: 'Approved initiative description pending.',
     rest: '',
-    cta: 'View resources', href: '/initiatives/aiw/', img: 'need-help/reentry-2.jpg', pos: '50% 30%', alt: 'A man with a backpack looking up hopefully outdoors' },
+    cta: 'View resources', href: '/initiatives/aiw/', img: 'init-aiw.jpg', pos: '50% 50%', alt: 'Several hands stacked together in a show of support' },
 ];
 
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
