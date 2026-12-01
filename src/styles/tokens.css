@@ -30,7 +30,9 @@
   --color-text-inverse-2: rgb(255 255 255 / 0.72);
 
   /* Color — accents */
-  --color-coral: #ff7374;
+  --color-coral: #ff7374;          /* brand coral: accents (quote marks, rules) */
+  --color-coral-deep: #ce3b3c;     /* same hue, deeper: fills behind white text (white 4.9:1, AA) */
+  --color-coral-deeper: #b53334;   /* hover / pressed */
   --color-sage: #90996f;
   --color-teal: #85b9c0;
 
