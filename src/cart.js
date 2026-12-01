@@ -22,7 +22,7 @@ function writeCart(items) {
 }
 const count = () => memory.reduce((n, i) => n + i.qty, 0);
 // Small WebP variant from public/img/_opt (falls back to the original on error)
-const thumb = (src) => src.replace(/^\/img\/(.+)\.(jpe?g|png)$/i, '/img/_opt/$1-480.webp');
+const thumb = (src) => src.replace(/\/img\/(.+)\.(jpe?g|png)$/i, '/img/_opt/$1-480.webp') // keeps any base path in front;
 const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function updatePill(bump = false) {

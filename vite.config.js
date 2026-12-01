@@ -10,7 +10,7 @@ const generate = () => execFileSync(process.execPath, ['scripts/generate.mjs'], 
 // Every generated .html file outside node_modules/dist/src/figma-ref becomes a build entry.
 function htmlEntries(dir = root, out = {}) {
   for (const name of readdirSync(dir)) {
-    if (['node_modules', 'dist', 'dist-demo', 'src', 'figma-ref', 'public', 'scripts', 'review', 'docs', '.claude', '.git'].includes(name)) continue;
+    if (['node_modules', 'dist', 'dist-demo', 'dist-pages', 'src', 'figma-ref', 'public', 'scripts', 'review', 'docs', '.claude', '.git'].includes(name)) continue;
     const full = join(dir, name);
     if (statSync(full).isDirectory()) htmlEntries(full, out);
     else if (name.endsWith('.html')) out[relative(root, full).replace(/\.html$/, '').replace(/\//g, '_') || 'index'] = full;

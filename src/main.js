@@ -474,7 +474,7 @@ if (panelsWrap) {
     if (!next || next === current) return;
     tabLinks.forEach((t) => (t.dataset.tab === slug ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
     tabLinks.find((t) => t.dataset.tab === slug)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    document.title = next.dataset.url === '/i-need-help/' ? `I Need Help — ${baseTitle}` : `${next.dataset.title} — I Need Help — ${baseTitle}`;
+    document.title = next.dataset.url.endsWith('/i-need-help/') ? `I Need Help — ${baseTitle}` : `${next.dataset.title} — I Need Help — ${baseTitle}`;
     if (push) history.pushState({ slug }, '', next.dataset.url);
     // If the tab row has scrolled under the header, bring it back so the new situation reads from its top
     const nav = document.querySelector('.support-tabs');

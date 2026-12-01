@@ -15,3 +15,4 @@ dist
 # Design-review screenshots (regenerate with scripts/capture-review.mjs)
 /review/shots/
 /dist-demo/
+/dist-pages/
