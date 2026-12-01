@@ -31,8 +31,8 @@
 
   /* Color — accents */
   --color-coral: #ff7374;          /* brand coral: accents (quote marks, rules) */
-  --color-coral-deep: #ce3b3c;     /* same hue, deeper: fills behind white text (white 4.9:1, AA) */
-  --color-coral-deeper: #b53334;   /* hover / pressed */
+  --color-coral-deep: #ce484d;     /* the AA-passing tone closest to the logo coral: white 4.5:1 */
+  --color-coral-deeper: #b83f44;   /* hover / pressed */
   --color-sage: #90996f;
   --color-teal: #85b9c0;
 

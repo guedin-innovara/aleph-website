@@ -41,7 +41,7 @@
 .btn--primary:hover { background: var(--color-brand-hover); }
 .btn--secondary { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent); }
 .btn--secondary:hover { background: var(--color-text); color: #fff; box-shadow: inset 0 0 0 1px var(--color-text); }
-.btn--donate { background: var(--color-coral-deep); color: #fff; } /* white on deep coral 4.9:1 (AA) */
+.btn--donate { background: var(--color-coral-deep); color: #fff; } /* white on deep coral 4.5:1 (AA) */
 .btn--donate:hover { background: var(--color-coral-deeper); }
 
 .on-dark .btn--primary { background: #fff; color: var(--color-brand-dark); }
@@ -56,7 +56,7 @@
 .header-donate__heart { width: 16px; height: 16px; transform-origin: 50% 60%; animation: donate-beat 3.2s var(--ease-out) infinite; }
 .header-donate::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: 0 0 0 0 rgb(206 59 60 / 0.4);
+  box-shadow: 0 0 0 0 rgb(206 72 77 / 0.4);
   animation: donate-halo 3.2s var(--ease-out) infinite;
 }
 .header-donate:hover .header-donate__heart, .header-donate:focus-visible .header-donate__heart { animation: none; transform: scale(1.15); }
@@ -68,8 +68,8 @@
   14% { transform: scale(1.14); }
 }
 @keyframes donate-halo {
-  0%, 4% { box-shadow: 0 0 0 0 rgb(206 59 60 / 0.4); }
-  30%, 100% { box-shadow: 0 0 0 10px rgb(206 59 60 / 0); }
+  0%, 4% { box-shadow: 0 0 0 0 rgb(206 72 77 / 0.4); }
+  30%, 100% { box-shadow: 0 0 0 10px rgb(206 72 77 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .header-donate__heart, .header-donate::after { animation: none; }
