@@ -441,6 +441,16 @@ document.addEventListener('click', (e) => {
   trigger.setAttribute('aria-expanded', String(willOpen));
 });
 
+/* ---------- Profile drawers (Leadership): one <dialog> per person, opened from its card ---------- */
+document.querySelectorAll('[data-bio-open]').forEach((btn) => {
+  const dialog = document.getElementById(btn.dataset.bioOpen);
+  if (!dialog) return;
+  btn.addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('[data-bio-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // backdrop
+  dialog.addEventListener('close', () => btn.focus());
+});
+
 /* ---------- Copy to clipboard ([data-copy] next to a [data-copy-value]) ---------- */
 document.querySelectorAll('[data-copy]').forEach((btn) => {
   btn.addEventListener('click', async () => {
