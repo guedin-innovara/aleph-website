@@ -85,7 +85,7 @@ for (const file of htmlFiles) {
   html = html
     .replace(/href="tel:[^"]*"/g, 'href="#"')
     .replace('9540 Collins Avenue<br />Surfside, FL 33154', '100 Example Street<br />Anytown, USA')
-    .replace('305-864-5553', '(555) 010-0100')
+    .replaceAll('305-864-5553', '(555) 010-0100')
     .replace(/info@aleph-institute\.org/g, 'hello@example.org');
   html = html.replace(/<form([^>]*?) method="post"/g, '<form$1'); // forms never submit anywhere
   html = html.replace(/<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?/g, '');
