@@ -114,7 +114,7 @@ ul, ol { padding: 0; list-style: none; }
 /* Label recipe (ref. Flim): small mono capitals for metadata only — stat labels, dates,
    attributions, footer group titles. Never for body copy, captions in sentences or buttons. */
 .stat dt,
-.news-item__date,
+.news-row__date,
 .mission__quote figcaption,
 .deck-card__quote figcaption,
 .donate-band__eyebrow,
@@ -126,3 +126,5 @@ ul, ol { padding: 0; list-style: none; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+main:focus { outline: none; } /* focus target for skip link / back to top, not interactive */

@@ -319,36 +319,44 @@ export const render = () =>
       </ol>
     </section>
 
-    <!-- IN THE NEWS -->
+    <!-- IN THE NEWS (editorial rail like Initiatives): a press index. Each row's hairline draws in from
+         the left as it arrives; on hover a pale shell rises behind the row, the photo zooms and the
+         arrow turns to point ahead. Links go to a /news/ page that is still pending. -->
     <section class="news" aria-labelledby="news-title">
-      <div class="container news__grid">
-        <header class="news__head reveal">
-          <h2 class="section-title" id="news-title">In the News</h2>
-          <p class="section-caption">Verified coverage and publication links pending.</p>
-        </header>
-        <ul class="news__list">
-          <li class="news-item reveal">
-            <div class="news-item__media media"><img src="/img/news-1.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
-            <div class="news-item__text">
-              <h3>Surfside hosts largest Jewish military sympo…</h3>
-              <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
-            </div>
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Press</p></div>
+        <div class="rail-layout__main">
+          <header class="news__head reveal">
+            <h2 class="section-title" id="news-title">In the News</h2>
+            <p class="section-caption">Verified coverage and publication links pending.</p>
+          </header>
+          <ul class="news__list">
+          <li class="news-row reveal">
+            <a class="news-row__link" href="/news/">
+              <span class="news-row__date">Feb 18, 2026</span>
+              <h3 class="news-row__title">Surfside hosts largest Jewish military sympo…</h3>
+              <span class="news-row__media media"><img src="/img/news-1.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
+              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
           </li>
-          <li class="news-item reveal">
-            <div class="news-item__media media"><img src="/img/news-2.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
-            <div class="news-item__text">
-              <h3>Advocates, service members push for US…</h3>
-              <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
-            </div>
+          <li class="news-row reveal">
+            <a class="news-row__link" href="/news/">
+              <span class="news-row__date">Feb 18, 2026</span>
+              <h3 class="news-row__title">Advocates, service members push for US…</h3>
+              <span class="news-row__media media"><img src="/img/news-2.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
+              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
           </li>
-          <li class="news-item reveal">
-            <div class="news-item__media media"><img src="/img/news-3.jpg" alt="" loading="lazy" width="280" height="180" sizes="140px" /></div>
-            <div class="news-item__text">
-              <h3>He Cried to His Mother in Prison: ‘I Also…</h3>
-              <p class="news-item__date">February 18, 2026 · 9:41 AM EST</p>
-            </div>
+          <li class="news-row reveal">
+            <a class="news-row__link" href="/news/">
+              <span class="news-row__date">Feb 18, 2026</span>
+              <h3 class="news-row__title">He Cried to His Mother in Prison: ‘I Also…</h3>
+              <span class="news-row__media media"><img src="/img/news-3.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
+              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
           </li>
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
 

@@ -88,12 +88,12 @@ ${NAV.map(
   </nav>`;
 
 const footer = () => `
-  <footer class="site-footer">
+  <footer class="site-footer" data-progress="end">
     <div class="container site-footer__grid">
-      <div class="site-footer__brand">${logo()}
+      <div class="site-footer__brand reveal">${logo()}
         <p>One mission. Many paths to make a difference.</p>
       </div>
-      <nav aria-label="About Aleph" class="site-footer__col">
+      <nav aria-label="About Aleph" class="site-footer__col reveal">
         <h2>About Aleph</h2>
         <ul>
           <li><a href="/about/our-story/">Our Story &amp; Legacy</a></li>
@@ -102,7 +102,7 @@ const footer = () => `
           <li><a href="/about/financials/">Financial Transparency</a></li>
         </ul>
       </nav>
-      <nav aria-label="Get involved" class="site-footer__col">
+      <nav aria-label="Get involved" class="site-footer__col reveal">
         <h2>Get Involved</h2>
         <ul>
           <li><a href="/i-need-help/">I Need Help</a></li>
@@ -111,7 +111,7 @@ const footer = () => `
           <li><a href="/i-want-to-help/volunteer/">Volunteer</a></li>
         </ul>
       </nav>
-      <div class="site-footer__col">
+      <div class="site-footer__col reveal">
         <h2>Stay Connected</h2>
         <p>Contact details pending verification. Address, phone and email pending.</p>
         <p>Newsletter signup and social destinations pending approved URLs.</p>
@@ -124,9 +124,11 @@ const footer = () => `
         <li><a href="/terms">Terms of Use</a></li>
         <li><a href="/contact">Contact</a></li>
       </ul>
+      <a class="site-footer__top" href="#main" data-to-top>Back to top <svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
     <!-- Monumental sign-off (ref. Flim): the name set in the display serif across the full width,
-         its lower edge cut by the page. textLength fits any name to the width. -->
+         its lower edge cut by the page. textLength fits any name to the width. It rises into place
+         and its letter spacing settles as the page reaches its end (--p from the "end" progress mode). -->
     <div class="container site-footer__sign" aria-hidden="true">
       <svg viewBox="0 0 1000 100" preserveAspectRatio="xMidYMin meet"><text x="0" y="122" textLength="1000" lengthAdjust="spacing">Aleph Institute</text></svg>
     </div>
@@ -170,7 +172,7 @@ ${sprite}
 ${header({ label, cart, current })}
 ${navPanel(current)}
 
-  <main id="main">${main}
+  <main id="main" tabindex="-1">${main}
   </main>
 ${footer()}
 </body>

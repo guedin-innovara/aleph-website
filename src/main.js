@@ -146,6 +146,7 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
               (falls back to a pass-through reading when the section is not taller than the screen)
    "read":    from the element's top at 85% of the screen to its bottom at 45% (word highlight)
    "through": the whole pass, from entering at the bottom to leaving at the top
+   "end":     from entering at the bottom until its own bottom meets the screen's (page footer)
    One rAF write per frame; under reduced motion everything is shown in its settled state. */
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const progressEls = [...document.querySelectorAll('[data-progress]')];
@@ -236,6 +237,7 @@ function progressOf(el, r, vh) {
     return (vh * 0.8 - r.top) / Math.max(r.height, 1);
   }
   if (mode === 'read') return (vh * 0.85 - r.top) / (vh * 0.4 + r.height);
+  if (mode === 'end') return (vh - r.top) / Math.max(r.height, 1); // reaches 1 at the very bottom of the page
   return (vh - r.top) / (vh + r.height);
 }
 
@@ -612,3 +614,12 @@ document.querySelectorAll('[data-scroll-fade]').forEach((el) => {
   new ResizeObserver(update).observe(el);
   update();
 });
+
+/* ---------- Back to top (footer): smooth unless reduced motion; the link's #main target is the fallback ---------- */
+document.querySelectorAll('[data-to-top]').forEach((a) =>
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  })
+);
