@@ -1,8 +1,10 @@
 // Generates responsive AVIF + WebP variants for every JPG/PNG in public/img/ into public/img/_opt/.
 // Widths: 480, 960, 1600 (capped at the source width). Skips files whose variants are newer than the source.
+// Variants that no longer match a source (a replaced image with a different width, or a deleted
+// image) are removed, so srcsets never point at an old picture.
 // Usage: `npm run images` (also runs before `npm run build`).
 import sharp from 'sharp';
-import { readdir, stat, mkdir } from 'node:fs/promises';
+import { readdir, stat, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,12 +14,12 @@ const outDir = join(imgDir, '_opt');
 export const WIDTHS = [480, 960, 1600];
 const SKIP = [/^_opt\//, /^og-/]; // share images must stay JPEG for scrapers
 
-async function walk(dir) {
+async function walk(dir, match = /\.(jpe?g|png)$/i) {
   const out = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
+  for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...(await walk(full)));
-    else if (/\.(jpe?g|png)$/i.test(entry.name)) out.push(full);
+    if (entry.isDirectory()) out.push(...(await walk(full, match)));
+    else if (match.test(entry.name)) out.push(full);
   }
   return out;
 }
@@ -25,6 +27,7 @@ async function walk(dir) {
 const mtime = (p) => stat(p).then((s) => s.mtimeMs).catch(() => 0);
 
 let made = 0;
+const expected = new Set();
 let before = 0;
 let after = 0;
 for (const file of await walk(imgDir)) {
@@ -42,6 +45,7 @@ for (const file of await walk(imgDir)) {
       ['webp', { quality: 78, effort: 5 }],
     ]) {
       const out = join(outDir, `${base}-${w}.${fmt}`);
+      expected.add(out);
       if ((await mtime(out)) < srcTime) {
         await mkdir(dirname(out), { recursive: true });
         await sharp(file).resize({ width: w, withoutEnlargement: true })[fmt](opts).toFile(out);
@@ -52,5 +56,9 @@ for (const file of await walk(imgDir)) {
     }
   }
 }
+let removed = 0;
+for (const f of await walk(outDir, /\.(avif|webp)$/i)) {
+  if (!expected.has(f)) { await rm(f); removed++; }
+}
 const kb = (n) => `${Math.round(n / 1024)} KB`;
-console.log(`[images] ${made} variants written · originals ${kb(before)} → largest AVIF set ${kb(after)}`);
+console.log(`[images] ${made} variants written · ${removed} stale removed · originals ${kb(before)} → largest AVIF set ${kb(after)}`);
