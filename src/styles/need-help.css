@@ -425,7 +425,6 @@ html:has(.drawer[open]) { overflow: hidden; }
   .drawer__inner { padding: var(--space-3) var(--space-4) var(--space-7); }
   .request-form { grid-template-columns: 1fr; }
 
-  .page-need-help .page-label { display: none; }
   /* Compact hero so the situation tabs are reachable without scrolling (people in crisis) */
   .page-need-help .nh-hero { min-height: 0; padding: 150px 0 var(--space-5); }
   .page-need-help .nh-hero__media img {

@@ -137,7 +137,6 @@
 }
 
 /* Header while the hero is on screen: logo on a white tile, white controls */
-.site-header:not(.is-solid) .page-label { color: #fff; }
 
 /* ================= START ================= */
 .start { padding-block: var(--space-section); }
@@ -898,7 +897,6 @@
 @media (max-width: 720px) {
   .site-header__bar { height: 72px; }
   .logo { height: 40px; }
-  .page-label { display: none; }
   .page-home { --hero-travel: 90svh; --hero-focus: 50% 36%; }
   .hero__media img, .hero__video { object-position: 79% 30%; }
   .hero__lede { margin-top: var(--space-4); }

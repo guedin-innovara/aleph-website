@@ -244,7 +244,6 @@
   .donate-band { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .page-want-help .page-label { display: none; }
   /* Hero: photo becomes a band at the top that fades into the page; the text sits below it on the
      plain background instead of over the box (it was hard to read over the photo) */
   .wh-hero { min-height: 0; padding: 250px 0 var(--space-7); }

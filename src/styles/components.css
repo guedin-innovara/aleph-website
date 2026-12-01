@@ -155,7 +155,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-.page-label { font-size: var(--text-sm); }
 
 .menu-toggle {
   display: inline-grid;
@@ -262,22 +261,28 @@
 /* Home: over the hero the header carries only the logo and Donate, with Donate in the corner.
    Once the hero has passed (header turns solid) the menu button grows in from zero width, pushing
    Donate left, and fades/scales in. Hidden, it also leaves the tab order. */
-.page-home .menu-toggle {
-  transition: background-color var(--dur-base) var(--ease-out), width 300ms var(--ease-out), margin 300ms var(--ease-out),
+.page-home .cart-pill { max-width: 120px; }
+.page-home .menu-toggle, .page-home .cart-pill {
+  transition: background-color var(--dur-base) var(--ease-out), width 300ms var(--ease-out), max-width 300ms var(--ease-out),
+    padding 300ms var(--ease-out), margin 300ms var(--ease-out),
     opacity 250ms var(--ease-out) 80ms, transform 250ms var(--ease-out) 80ms, visibility 0s;
 }
-.page-home .site-header:not(.is-solid) .menu-toggle {
+.page-home .site-header:not(.is-solid) .menu-toggle,
+.page-home .site-header:not(.is-solid) .cart-pill {
   width: 0;
   margin-left: calc(var(--space-3) * -1); /* cancels the actions gap so Donate sits flush right */
   opacity: 0;
   transform: scale(0.6);
   visibility: hidden;
   overflow: hidden;
-  transition: width 300ms var(--ease-out), margin 300ms var(--ease-out), opacity 150ms var(--ease-out),
-    transform 150ms var(--ease-out), visibility 0s linear 300ms;
+  transition: width 300ms var(--ease-out), max-width 300ms var(--ease-out), padding 300ms var(--ease-out),
+    margin 300ms var(--ease-out), opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 0s linear 300ms;
 }
+/* The cart pill sizes to its content, so it folds through max-width rather than width */
+.page-home .site-header:not(.is-solid) .cart-pill { width: auto; max-width: 0; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .page-home .menu-toggle, .page-home .site-header:not(.is-solid) .menu-toggle { transition: none; transform: none; }
+  .page-home .menu-toggle, .page-home .site-header:not(.is-solid) .menu-toggle,
+  .page-home .cart-pill, .page-home .site-header:not(.is-solid) .cart-pill { transition: none; transform: none; }
 }
 
 /* Small screens: solid header instead of a live blur (cheaper to scroll on low-end phones) */
@@ -289,25 +294,4 @@
   }
 }
 
-/* Desktop: once the header turns solid, surface the two main journeys (sitemap spec) */
-.header-journeys { display: none; gap: var(--space-1); margin-right: var(--space-2); }
-.header-journeys a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-.header-journeys a:hover { background: rgb(42 43 46 / 0.06); }
-.header-journeys a[aria-current="page"] { color: var(--color-brand); }
-/* Desktop: the two main journeys are always visible, over the hero too (ref. Melius top nav) */
-@media (min-width: 1100px) {
-  .header-journeys { display: flex; }
-  .site-header .page-label { display: none; }
-  /* Home: the hero and the menu already carry both journeys, so the header never repeats them */
-  .page-home .header-journeys,
-  .menu-open .header-journeys { display: none; }
 }

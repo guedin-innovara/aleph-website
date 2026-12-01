@@ -7,6 +7,9 @@ export const chev = '<svg class="chev"><use href="#i-chev"/></svg>';
 // [href, label, short description (from approved Figma copy; omitted where none exists)]
 // Full-screen menu, grouped by intent. img: preview shown beside the list on wide screens
 const NAV = [
+  ['Start', [
+    ['/', 'Home', 'hero.jpg'],
+  ]],
   ['Get help', [
     ['/i-need-help/', 'I Need Help', 'start-help.jpg'],
     ['/resources/', 'Resources for Chaplains &amp; Officials', 'start-resources.jpg'],
@@ -65,23 +68,16 @@ const logo = () => `
         <span class="logo__fallback" aria-hidden="true">aleph<small>Institute</small></span>
       </a>`;
 
-const journey = (href, text, current) =>
-  `<a href="${href}"${current?.startsWith(href) ? ' aria-current="page"' : ''}>${text}</a>`;
-
-const header = ({ label, cart, current }) => `
+// Same header on every page: Donate, giving cart and menu. On the home hero only Donate shows;
+// the cart and menu slide in once the hero is passed (components.css).
+const header = () => `
   <header class="site-header" data-header>
     <div class="container site-header__bar">${logo()}
       <div class="site-header__actions">
-        <nav class="header-journeys" aria-label="Journeys">${journey('/i-need-help/', 'I Need Help', current)}${journey('/i-want-to-help/', 'I Want to Help', current)}</nav>
-        <a class="btn btn--donate btn--sm header-donate" href="/donate"><svg class="icon header-donate__heart" aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>${
-          cart
-            ? `
+        <a class="btn btn--donate btn--sm header-donate" href="/donate"><svg class="icon header-donate__heart" aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>
         <a class="cart-pill" href="/i-want-to-help/#cart" aria-label="Giving cart, 0 items" data-cart-pill>
           <svg class="icon"><use href="#i-cart"/></svg><span class="cart-pill__count" data-cart-count>0</span>
-        </a>`
-            : ''
-        }
-        <span class="page-label" aria-hidden="true">${label}</span>
+        </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" data-menu-toggle>
           <span class="visually-hidden">Open menu</span>
           <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -204,7 +200,7 @@ ${
 ${sprite}
 
   <a class="skip-link" href="#main">Skip to content</a>
-${header({ label, cart, current })}
+${header()}
 ${navPanel(current)}
 
   <main id="main" tabindex="-1">${main}
