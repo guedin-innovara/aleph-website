@@ -239,15 +239,22 @@
   .nav-panel__preview img, .nav-panel__preview img.is-active { transition: none; transform: scale(1.5); }
 }
 
-/* Home: over the hero the header carries only the logo and Donate. The menu button fades and
-   scales in once the hero has passed (header turns solid); its space is kept so Donate never jumps.
-   Hidden, it also leaves the tab order. */
-.page-home .menu-toggle { transition: background-color var(--dur-base) var(--ease-out), opacity 250ms var(--ease-out), transform 250ms var(--ease-out), visibility 0s; }
+/* Home: over the hero the header carries only the logo and Donate, with Donate in the corner.
+   Once the hero has passed (header turns solid) the menu button grows in from zero width, pushing
+   Donate left, and fades/scales in. Hidden, it also leaves the tab order. */
+.page-home .menu-toggle {
+  transition: background-color var(--dur-base) var(--ease-out), width 300ms var(--ease-out), margin 300ms var(--ease-out),
+    opacity 250ms var(--ease-out) 80ms, transform 250ms var(--ease-out) 80ms, visibility 0s;
+}
 .page-home .site-header:not(.is-solid) .menu-toggle {
+  width: 0;
+  margin-left: calc(var(--space-3) * -1); /* cancels the actions gap so Donate sits flush right */
   opacity: 0;
-  transform: scale(0.8);
+  transform: scale(0.6);
   visibility: hidden;
-  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
+  overflow: hidden;
+  transition: width 300ms var(--ease-out), margin 300ms var(--ease-out), opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out), visibility 0s linear 300ms;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-home .menu-toggle, .page-home .site-header:not(.is-solid) .menu-toggle { transition: none; transform: none; }
