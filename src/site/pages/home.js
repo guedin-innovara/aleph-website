@@ -13,10 +13,10 @@ const HERO_VIDEO = { lg: '', sm: '' };
 const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
 const IMPACT = [
-  { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone' },
-  { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'need-help/family-explorer-angels.jpg', pos: '60% 40%', alt: 'An Aleph rabbi talking and laughing with men in prison uniforms' },
-  { dt: 'Serving communities since', dd: '500', attrs: 'data-count="500"', img: 'need-help/religious-advocacy-2.jpg', pos: '55% 50%', alt: 'Volunteers packing and handing out boxes of supplies' },
-  { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'need-help/international-1.jpg', pos: '35% 35%', alt: 'A man looking out of an airport window' },
+  { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
+  { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'impact/impact-staff.jpg', pos: '62% 48%', alt: 'An Aleph rabbi in a black hat laughing with men in prison uniforms around a table' },
+  { dt: 'Serving communities since', dd: '500', attrs: 'data-count="500"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
+  { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'impact/impact-countries.jpg', pos: '56% 40%', alt: 'A man with a backpack looking out of an airport window toward the control tower' },
 ];
 
 const heroVideo = () =>
@@ -127,7 +127,7 @@ export const render = () =>
         <div class="impact__sticky">
           <div class="impact__stage">
             <div class="impact__circle">
-              ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="960" height="960" sizes="(max-width: 1024px) 80vw, 600px" style="--pos: ${f.pos}" />`).join('\n              ')}
+              ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="1600" height="1600" sizes="(max-width: 1024px) 80vw, 560px" style="--pos: ${f.pos}" />`).join('\n              ')}
               <svg class="impact__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1" /></svg>
             </div>
           </div>
