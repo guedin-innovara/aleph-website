@@ -75,6 +75,9 @@ export const volunteer = {
     { icon: 'box', title: 'Other Opportunities', body: 'Details for this option are pending confirmation from Aleph.', value: 'other' },
   ],
   cta: 'Request support',
+  // Aleph's live volunteer application (Salesforce). The drawer form below stays unused until the
+  // site's own form is connected to an endpoint.
+  applyUrl: 'https://forms.aleph-institute.org/volunteer',
   form: {
     title: 'Let’s Make a Difference Together.',
     intro: 'Tell us a little about yourself and how you’d like to get involved.',

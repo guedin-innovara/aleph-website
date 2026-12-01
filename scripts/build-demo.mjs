@@ -54,7 +54,7 @@ const BANNER = `
 // Inside the artifact the entry page has no stable "index.html" path, so Home also lives at home/index.html
 await mkdir(join(out, 'home'), { recursive: true });
 const rawHome = await readFile(join(out, 'index.html'), 'utf8');
-const up1 = (u) => (/^(#|https?:|data:|mailto:|\/|\.\.\/)/.test(u) ? u : '../' + u.replace(/^\.\//, ''));
+const up1 = (u) => (/^(#|https?:|data:|mailto:|tel:|\/|\.\.\/)/.test(u) ? u : '../' + u.replace(/^\.\//, ''));
 await writeFile(
   join(out, 'home/index.html'),
   rawHome
@@ -77,6 +77,14 @@ for (const file of htmlFiles) {
     return `href="${up}${target}${hash}"`;
   });
   html = html.replace(/ data-url="[^"]*"/g, ''); // no pushState paths inside the artifact frame
+  // The demo is de-branded: links to Aleph's own sites and socials go nowhere, and the real
+  // contact details in the footer become neutral placeholders
+  html = html.replace(/href="(?:https?:\/\/|mailto:)[^"]*(?:aleph|p432)[^"]*"/gi, 'href="#"');
+  html = html
+    .replace(/href="tel:[^"]*"/g, 'href="#"')
+    .replace('9540 Collins Avenue<br />Surfside, FL 33154', '100 Example Street<br />Anytown, USA')
+    .replace('305-864-5553', '(555) 010-0100')
+    .replace(/info@aleph-institute\.org/g, 'hello@example.org');
   html = html.replace(/<form([^>]*?) method="post"/g, '<form$1'); // forms never submit anywhere
   html = html.replace(/<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?/g, '');
   html = html.replace(/(<body[^>]*>)/, `$1${BANNER}`);

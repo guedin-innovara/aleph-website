@@ -846,6 +846,9 @@
 .site-footer__col ul { display: grid; gap: var(--space-1); }
 .site-footer__col a, .site-footer__col p { color: var(--color-text-2); font-size: var(--text-sm); }
 .site-footer__col p + p { margin-top: var(--space-2); }
+.site-footer__contact { display: grid; justify-items: start; gap: var(--space-1); font-style: normal; }
+.site-footer__contact p { margin-bottom: var(--space-1); }
+.site-footer__col .site-footer__social { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-4); }
 /* Links underline from the left on hover */
 .site-footer__col a, .site-footer__legal a {
   background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;

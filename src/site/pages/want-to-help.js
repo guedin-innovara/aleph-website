@@ -1,6 +1,6 @@
 import { layout, chev } from '../layout.js';
 import { hero, sections, categories, needs, cart, donateBand, volunteer } from '../content/want-to-help.js';
-import { accordion, collage, requestBtn, requestDrawer } from '../parts.js';
+import { accordion, collage } from '../parts.js';
 
 import { icon } from '../parts.js';
 const money = (n) => `$${n}`;
@@ -159,21 +159,12 @@ ${sectionNav('volunteer')}
         </header>
         <div class="situation__body">${collage(volunteer.images, volunteer.alts)}
           <div class="situation__support">${accordion('volunteer', volunteer.items)}
-            ${requestBtn('pen-pal', volunteer.cta, 'volunteer-drawer')}
+            <a class="btn btn--primary" href="${volunteer.applyUrl}">Apply to volunteer ${chev}</a>
           </div>
         </div>
       </article>
     </section>
 ${donate()}
-${requestDrawer({
-  id: 'volunteer-drawer',
-  title: volunteer.form.title,
-  intro: volunteer.form.intro,
-  select: { label: volunteer.form.selectLabel, name: 'interest', options: volunteer.items.map((i) => ({ value: i.value, label: i.title })) },
-  selectFirst: true,
-  submit: volunteer.form.submit,
-  privacy: volunteer.form.privacy,
-})}
 `,
   });
 

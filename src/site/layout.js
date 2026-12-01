@@ -118,6 +118,7 @@ ${links.map(([, , img], k) => `        <img src="/img/${img}" alt="" loading="la
   </nav>`;
 };
 
+// Stay Connected: national headquarters and general contact, from aleph-institute.org/contact-us
 const footer = () => `
   <footer class="site-footer" data-progress="end">
     <div class="container site-footer__grid">
@@ -144,8 +145,16 @@ const footer = () => `
       </nav>
       <div class="site-footer__col reveal">
         <h2>Stay Connected</h2>
-        <p>Contact details pending verification. Address, phone and email pending.</p>
-        <p>Newsletter signup and social destinations pending approved URLs.</p>
+        <address class="site-footer__contact">
+          <p>9540 Collins Avenue<br />Surfside, FL 33154</p>
+          <a href="tel:+13058645553">305-864-5553</a>
+          <a href="mailto:info@aleph-institute.org">info@aleph-institute.org</a>
+        </address>
+        <ul class="site-footer__social" aria-label="Aleph on social media">
+          <li><a href="https://www.facebook.com/alephinstitute">Facebook</a></li>
+          <li><a href="https://www.instagram.com/alephinstitute">Instagram</a></li>
+          <li><a href="https://www.linkedin.com/company/alephinstitute">LinkedIn</a></li>
+        </ul>
       </div>
     </div>
     <div class="container site-footer__legal">
