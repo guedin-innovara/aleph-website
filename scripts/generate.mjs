@@ -8,8 +8,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pagesDir = join(root, 'src/site/pages');
 const optDir = join(root, 'public/img/_opt');
-// Where every "Donate" button points. No gateway yet, so by default it opens the giving catalogue.
-const DONATE_URL = process.env.DONATE_URL || '/i-want-to-help/#needs';
+// Where every "Donate" button points: the Give hub (ways to give), unless DONATE_URL overrides it.
+const DONATE_URL = process.env.DONATE_URL || '/give/';
 
 // Wrap every <img src="/img/….jpg|png"> that has optimized variants in a <picture> with
 // AVIF + WebP srcsets. `sizes` comes from the img's own attribute, else a sensible default.

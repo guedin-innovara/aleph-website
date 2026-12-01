@@ -441,6 +441,17 @@ document.addEventListener('click', (e) => {
   trigger.setAttribute('aria-expanded', String(willOpen));
 });
 
+/* ---------- Copy to clipboard ([data-copy] next to a [data-copy-value]) ---------- */
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const value = btn.parentElement.querySelector('[data-copy-value]')?.textContent.trim();
+    try { await navigator.clipboard.writeText(value); } catch { return; }
+    btn.textContent = 'Copied';
+    btn.classList.add('is-done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 2000);
+  });
+});
+
 /* ---------- Sliding ink: one pill glides under the active tab or filter ([data-ink] lists) ---------- */
 document.querySelectorAll('[data-ink]').forEach((list) => {
   const ink = document.createElement('li');

@@ -16,7 +16,7 @@ const NAV = [
     ['https://alephmilitary.org/', 'Military members &amp; families', 'init-military.jpg', true],
   ]],
   ['Give', [
-    ['/donate', 'Donate', 'start-give.jpg'],
+    ['/give/', 'Donate', 'start-give.jpg'],
     ['/i-want-to-help/', 'Sponsor a need', 'want-to-help/hero-photo.jpg'],
     ['/i-want-to-help/volunteer/', 'Volunteer', 'want-to-help/volunteer-1.jpg'],
   ]],
