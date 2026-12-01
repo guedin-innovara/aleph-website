@@ -10,7 +10,7 @@ export const accordion = (id, items) => `
               <div class="accordion" data-accordion>
 ${items
   .map(
-    (it, n) => `                <div class="acc-item${n === 0 ? ' is-open' : ''}">
+    (it, n) => `                <div class="acc-item reveal${n === 0 ? ' is-open' : ''}">
                   <h3>
                     <button type="button" class="acc-item__trigger" aria-expanded="${n === 0}" aria-controls="acc-${id}-${n}" id="acc-${id}-${n}-btn">
                       ${icon(it.icon, 'acc-item__icon')}
@@ -28,8 +28,8 @@ ${items
 
 export const collage = (images, alts) => `
             <div class="collage">
-              <div class="collage__a media"><img src="${images[0]}" alt="${alts[0]}" loading="lazy" width="522" height="790" sizes="(max-width: 720px) 45vw, 270px" /></div>
-              <div class="collage__b media"><img src="${images[1]}" alt="${alts[1]}" loading="lazy" width="522" height="494" sizes="(max-width: 720px) 45vw, 270px" /></div>
+              <div class="collage__a media reveal reveal--curtain"><img src="${images[0]}" alt="${alts[0]}" loading="lazy" width="522" height="790" sizes="(max-width: 720px) 45vw, 270px" /></div>
+              <div class="collage__b media reveal reveal--curtain"><img src="${images[1]}" alt="${alts[1]}" loading="lazy" width="522" height="494" sizes="(max-width: 720px) 45vw, 270px" /></div>
             </div>`;
 
 const esc = (t) => t.replace(/&(?!amp;)/g, '&amp;');

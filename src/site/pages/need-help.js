@@ -15,7 +15,7 @@ const steps = (s) => `
             <ol class="steps__list">
 ${s.steps
   .map(
-    (st, n) => `              <li class="step" style="--i:${n}">
+    (st, n) => `              <li class="step reveal" style="--i:${n}">
                 <span class="step__n" aria-hidden="true">${st.n}</span>
                 <div><h3 class="step__title">${st.title}</h3><p class="step__body">${st.body}</p></div>
               </li>`
@@ -77,7 +77,7 @@ const panel = (s, i, active) => `
 
 const tabs = (activeIdx) => `
         <nav class="support-tabs" aria-label="Situations">
-          <ul data-scroll-fade>
+          <ul data-scroll-fade data-ink>
 ${situations
   .map(
     (s, i) =>
@@ -112,7 +112,7 @@ const render = (activeIdx) => {
     cart: true,
     preload: hub.image,
     main: `
-    <section class="nh-hero" aria-labelledby="nh-title">
+    <section class="nh-hero" data-progress="leave" aria-labelledby="nh-title">
       <div class="nh-hero__media media"><img src="${hub.image}" alt="A woman sitting by a sunlit window, looking outside" width="1122" height="1402" fetchpriority="high" sizes="100vw" /></div>
       <div class="container nh-hero__content">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -126,11 +126,14 @@ const render = (activeIdx) => {
 
     <section class="support" id="support" aria-labelledby="support-title">
       <div class="container">
-        <header class="support__head">
-          <h2 class="support__title" id="support-title">${hub.supportTitle}</h2>
-          <p class="section-caption">${hub.supportCaption}</p>
-          <a class="link support__quick" href="${hub.band.href}">Not sure where to begin? Contact us ${chev}</a>
-        </header>
+        <div class="rail-layout support__intro">
+          <div class="rail-layout__rail"><p class="rail-label reveal">Support</p></div>
+          <header class="rail-layout__main support__head reveal">
+            <h2 class="support__title" id="support-title">${hub.supportTitle}</h2>
+            <p class="section-caption">${hub.supportCaption}</p>
+            <a class="link support__quick" href="${hub.band.href}">Not sure where to begin? Contact us ${chev}</a>
+          </header>
+        </div>
 ${tabs(activeIdx)}
         <div class="support__panels" data-situations>
 ${situations.map((s, i) => panel(s, i, i === activeIdx)).join('\n')}
@@ -138,11 +141,14 @@ ${situations.map((s, i) => panel(s, i, i === activeIdx)).join('\n')}
       </div>
     </section>
 
-    <section class="container help-band-wrap" aria-labelledby="band-title">
-      <div class="help-band">
-        <h2 class="help-band__title" id="band-title">${hub.band.title}</h2>
-        <p class="help-band__text"><strong>${hub.band.strong}</strong> ${hub.band.text}</p>
-        <a class="btn btn--outline" href="${hub.band.href}">${hub.band.cta} ${chev}</a>
+    <section class="help-band-wrap" aria-labelledby="band-title">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Contact</p></div>
+        <div class="rail-layout__main help-band reveal">
+          <h2 class="help-band__title" id="band-title">${hub.band.title}</h2>
+          <p class="help-band__text"><strong>${hub.band.strong}</strong> ${hub.band.text}</p>
+          <a class="arrow-link" href="${hub.band.href}"><span>${hub.band.cta}</span><span class="arrow-link__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+        </div>
       </div>
     </section>
 ${drawer()}

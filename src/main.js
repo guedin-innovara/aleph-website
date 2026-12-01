@@ -157,6 +157,7 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
    "read":    from the element's top at 85% of the screen to its bottom at 45% (word highlight)
    "through": the whole pass, from entering at the bottom to leaving at the top
    "end":     from entering at the bottom until its own bottom meets the screen's (page footer)
+   "leave":   from resting at the top of the page until scrolled out (inner-page heroes)
    One rAF write per frame; under reduced motion everything is shown in its settled state. */
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const progressEls = [...document.querySelectorAll('[data-progress]')];
@@ -248,6 +249,7 @@ function progressOf(el, r, vh) {
   }
   if (mode === 'read') return (vh * 0.85 - r.top) / (vh * 0.4 + r.height);
   if (mode === 'end') return (vh - r.top) / Math.max(r.height, 1); // reaches 1 at the very bottom of the page
+  if (mode === 'leave') return -r.top / Math.max(r.height, 1); // 0 at rest at the top of the page, 1 once scrolled past (inner heroes)
   return (vh - r.top) / (vh + r.height);
 }
 
@@ -274,7 +276,7 @@ function updateProgress() {
 progressEls.forEach(setupProgress);
 if (reduceMotion.matches) {
   progressEls.forEach((el) => {
-    el.style.setProperty('--p', el.dataset.progress === 'through' ? '0.5' : '1');
+    el.style.setProperty('--p', { through: '0.5', leave: '0' }[el.dataset.progress] ?? '1');
     el.querySelectorAll('.w').forEach((w) => w.classList.add('is-lit'));
     el.querySelectorAll('.stat').forEach((st) => st.classList.add('is-done'));
   });
@@ -436,6 +438,27 @@ document.addEventListener('click', (e) => {
   });
   item.classList.toggle('is-open', willOpen);
   trigger.setAttribute('aria-expanded', String(willOpen));
+});
+
+/* ---------- Sliding ink: one pill glides under the active tab or filter ([data-ink] lists) ---------- */
+document.querySelectorAll('[data-ink]').forEach((list) => {
+  const ink = document.createElement('li');
+  ink.className = 'ink';
+  ink.setAttribute('aria-hidden', 'true');
+  list.append(ink);
+  const place = () => {
+    const a = list.querySelector('[aria-current="page"], [aria-pressed="true"]');
+    if (!a || !a.offsetWidth) return;
+    ink.style.width = `${a.offsetWidth}px`;
+    ink.style.height = `${a.offsetHeight}px`;
+    const li = a.closest('li'); // items are positioned (to sit above the ink), so offsets add up from the list
+    ink.style.transform = `translate(${li.offsetLeft + a.offsetLeft}px, ${li.offsetTop + a.offsetTop}px)`;
+  };
+  place();
+  requestAnimationFrame(() => ink.classList.add('is-ready')); // no slide on first paint
+  new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed'] });
+  window.addEventListener('resize', place);
+  document.fonts?.ready.then(place);
 });
 
 /* ---------- Situation tabs: swap in place with a short fade, keep real URLs ---------- */

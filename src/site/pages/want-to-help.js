@@ -8,21 +8,24 @@ const money = (n) => `$${n}`;
 const sectionNav = (current) => {
   const cur = sections.find((s) => s.slug === current);
   return `
-    <nav class="section-band on-dark" aria-label="Ways to help">
-      <div class="container section-band__inner">
-        <h2 class="section-band__title">${cur.label}</h2>
-        <ul class="section-band__links">
+    <nav class="section-band" aria-label="Ways to help">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Ways to help</p></div>
+        <div class="rail-layout__main section-band__main reveal">
+          <h2 class="section-band__title">${cur.label}</h2>
+          <ul class="section-band__links">
 ${sections
   .filter((s) => s.slug !== current)
-  .map((s) => `          <li><a href="${s.href}">${s.label}</a></li>`)
+  .map((s) => `            <li><a href="${s.href}">${s.label} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>`)
   .join('\n')}
-        </ul>
+          </ul>
+        </div>
       </div>
     </nav>`;
 };
 
 const hero_ = (crumb) => `
-    <section class="nh-hero wh-hero" aria-labelledby="wh-title">
+    <section class="nh-hero wh-hero" data-progress="leave" aria-labelledby="wh-title">
       <div class="nh-hero__media media"><img src="${hero.image}" alt="Hands holding a donation box filled with food and a knitted scarf" width="1440" height="690" fetchpriority="high" sizes="100vw" /></div>
       <div class="container nh-hero__content">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -35,7 +38,7 @@ const hero_ = (crumb) => `
     </section>`;
 
 const card = (n) => `
-            <li class="need-card" data-need="${n.id}" data-cat="${n.cat}" data-title="${n.title}" data-price="${n.price}" data-image="${n.image}">
+            <li class="need-card reveal" data-need="${n.id}" data-cat="${n.cat}" data-title="${n.title}" data-price="${n.price}" data-image="${n.image}">
               <div class="need-card__media media"><img src="${n.image}" alt="" loading="lazy" width="420" height="260" sizes="(max-width: 720px) 50vw, 300px" /></div>
               <h3 class="need-card__title">${n.title}</h3>
               <p class="need-card__body">${n.body}</p>
@@ -78,7 +81,7 @@ ${cart.campaign.active ? `
 const donate = () => `
     <section class="container donate-wrap" aria-labelledby="donate-title">
       <div class="donate-band on-dark">
-        <div class="donate-band__intro">
+        <div class="donate-band__intro reveal">
           <p class="donate-band__eyebrow">${donateBand.eyebrow}</p>
           <h2 class="donate-band__title" id="donate-title">${donateBand.title}</h2>
           <p class="donate-band__body">${donateBand.body}</p>
@@ -87,8 +90,8 @@ const donate = () => `
         <div class="donate-band__list" data-accordion>
 ${donateBand.items
   .map(
-    (it, n) => `          <div class="acc-item">
-            <h3><button type="button" class="acc-item__trigger" aria-expanded="false" aria-controls="donate-${n}" id="donate-${n}-btn"><span>${it.title}</span><span class="acc-item__sign" aria-hidden="true"></span></button></h3>
+    (it, n) => `          <div class="acc-item reveal">
+            <h3><button type="button" class="acc-item__trigger" aria-expanded="false" aria-controls="donate-${n}" id="donate-${n}-btn"><span class="donate-band__num" aria-hidden="true">0${n + 1}</span><span>${it.title}</span><span class="acc-item__sign" aria-hidden="true"></span></button></h3>
             <div class="acc-item__panel" id="donate-${n}" role="region" aria-labelledby="donate-${n}-btn">
               <div class="acc-item__inner"><p>${it.body} <a class="donate-band__go" href="${it.href}">Explore ${chev}</a></p></div>
             </div>
@@ -114,7 +117,7 @@ ${sectionNav('sponsor')}
     <section class="directory" id="needs" aria-label="Sponsor a specific need" data-directory>
       <div class="container">
         <nav class="filters" aria-label="Filter needs">
-          <ul data-scroll-fade>
+          <ul data-scroll-fade data-ink>
 ${categories
   .map(
     (c, i) =>
