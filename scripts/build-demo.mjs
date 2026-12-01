@@ -81,7 +81,7 @@ for (const file of htmlFiles) {
   html = html.replace(/ data-url="[^"]*"/g, ''); // no pushState paths inside the artifact frame
   // The demo is de-branded: links to Aleph's own sites and socials go nowhere, and the real
   // contact details in the footer become neutral placeholders
-  html = html.replace(/href="(?:https?:\/\/|mailto:)[^"]*(?:aleph|p432)[^"]*"/gi, 'href="#"');
+  html = html.replace(/href="(?:https?:\/\/|mailto:)[^"]*(?:aleph|p432|paypal|ojc|donorsfund)[^"]*"/gi, 'href="#"');
   html = html
     .replace(/href="tel:[^"]*"/g, 'href="#"')
     .replace('9540 Collins Avenue<br />Surfside, FL 33154', '100 Example Street<br />Anytown, USA')
