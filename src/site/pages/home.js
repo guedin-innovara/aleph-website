@@ -263,25 +263,32 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- OUR STORY: the founding year drifts across behind; the archive photo opens like a curtain and settles with parallax -->
+    <!-- OUR STORY (ref. Fourmula editorial rail): label rail with a 1981 → Today timeline that fills as the
+         section passes; the principle leads as the headline, then the archive photo (curtain + parallax) and copy -->
     <section class="our-story paper" data-progress="through" aria-labelledby="story-title">
-      <p class="our-story__year" aria-hidden="true">1981</p>
-      <div class="container our-story__grid">
-        <figure class="our-story__media">
-          <div class="our-story__frame media"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 90vw, 520px" /></div>
-          <figcaption>From the archive</figcaption>
-        </figure>
-        <div class="our-story__body">
-          <header class="section-head reveal">
-            <h2 class="section-title" id="story-title">Our story</h2>
-            <p class="section-caption">A commitment that began in 1981.</p>
-          </header>
-          <div class="our-story__copy reveal">
-            <p class="our-story__p1">Aleph Institute was founded in response to the needs of Jews facing some of life’s most difficult circumstances.</p>
-            <p class="our-story__p2">What began as a commitment to care for individuals and families has grown into a broader mission of support, connection, and advocacy.</p>
+      <div class="container rail-layout">
+        <div class="rail-layout__rail our-story__rail">
+          <h2 class="rail-label reveal" id="story-title">Our story</h2>
+          <div class="our-story__line" aria-hidden="true">
+            <span class="our-story__mark">1981</span>
+            <span class="our-story__track"><span class="our-story__fill"></span></span>
+            <span class="our-story__mark">Today</span>
           </div>
+        </div>
+        <div class="rail-layout__main our-story__main">
           <p class="our-story__statement reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
-          <a class="link reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
+          <div class="our-story__grid">
+            <figure class="our-story__media">
+              <div class="our-story__frame media"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 90vw, 480px" /></div>
+              <figcaption>From the archive</figcaption>
+            </figure>
+            <div class="our-story__copy reveal">
+              <p class="our-story__since">A commitment that began in 1981</p>
+              <p class="our-story__p1">Aleph Institute was founded in response to the needs of Jews facing some of life’s most difficult circumstances.</p>
+              <p class="our-story__p2">What began as a commitment to care for individuals and families has grown into a broader mission of support, connection, and advocacy.</p>
+              <a class="pill-btn" href="/about/our-story/">Read our story</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -345,14 +352,27 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- CLOSING CTA (ref. Pryzm): end the journey on the two main actions -->
+    <!-- CLOSING CTA: the hero's promise returns as a left-aligned headline, then the two main journeys as
+         large path tiles (navy for help, pale shell for giving) -->
     <section class="closing paper" aria-labelledby="closing-title">
-      <div class="container closing__inner reveal">
-        <h2 class="closing__title" id="closing-title">No one alone.<br />No one forgotten.</h2>
-        <p class="closing__lede">Whether you need support or want to give it, start here.</p>
-        <div class="closing__ctas">
-          <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
-          <a class="btn btn--outline" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+      <div class="container">
+        <div class="closing__head">
+          <h2 class="closing__title reveal" id="closing-title">No one alone.<br />No one forgotten.</h2>
+          <p class="closing__lede reveal">Whether you need support or want to give it, start here.</p>
+        </div>
+        <div class="closing__paths">
+          <a class="closing-path closing-path--help reveal" href="/i-need-help/">
+            <span class="closing-path__label">For you or a loved one</span>
+            <span class="closing-path__title">I Need Help</span>
+            <span class="closing-path__desc">Find support for your situation. Every request is handled with care and confidentiality.</span>
+            <span class="closing-path__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="closing-path closing-path--give reveal" href="/i-want-to-help/">
+            <span class="closing-path__label">Give, sponsor or volunteer</span>
+            <span class="closing-path__title">I want to Help</span>
+            <span class="closing-path__desc">Make meaningful moments possible through giving, volunteering and support for our programs.</span>
+            <span class="closing-path__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+          </a>
         </div>
       </div>
     </section>
