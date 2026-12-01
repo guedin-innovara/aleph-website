@@ -15,7 +15,7 @@ export const hub = {
     strong: 'We can help you find the right direction.',
     text: 'Contact options pending verification and approval.',
     cta: 'Contact us',
-    href: '/contact',
+    href: '/contact/',
   },
 };
 
