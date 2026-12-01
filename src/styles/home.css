@@ -443,7 +443,7 @@
 .stat dt { display: flex; gap: var(--space-2); align-items: baseline; margin-top: var(--space-2); color: var(--color-text-3); max-width: 30ch; }
 .stat dt::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--color-text); transform: translateY(-1px); }
 
-/* Actions: near-black pill + black capsule readout with a progress bar (ref. the navigation capsule) */
+/* Action: near-black pill */
 .impact__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .pill-btn {
   display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4);
@@ -453,22 +453,6 @@
 .pill-btn:hover { background: #fff; color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-line); }
 .pill-btn:active { transform: scale(0.97); }
 .pill-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
-.impact__count {
-  display: none;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 40px;
-  padding: 0 var(--space-3) 0 var(--space-4);
-  border-radius: 999px;
-  background: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  color: rgb(255 255 255 / 0.55);
-}
-.impact__count span { color: #fff; }
-.impact__count-bar { position: relative; width: 56px; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
-.impact__count-bar::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--p, 1)); }
 
 /* Pinned (wide screens, motion allowed): the figures share one slot. --e comes from the scroll:
    -1 waiting below · 0 settled · 1 gone up. Same curve as the photo crossfade, so they move 1:1. */
@@ -486,7 +470,6 @@
 }
 .impact.is-pinned .stat dd { font-size: clamp(5rem, 2rem + 7vw, 9.5rem); line-height: 0.9; }
 .impact.is-pinned .stat dt { margin-top: var(--space-4); max-width: 26ch; }
-.impact.is-pinned .impact__count { display: inline-flex; }
 
 /* ================= DEPARTMENTS: expanding index ================= */
 .departments { position: relative; padding-block: var(--space-section); }
@@ -622,6 +605,19 @@
 .deck-card.is-hidden { opacity: 0; } /* fourth card and beyond wait behind */
 .deck-card__media { aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; }
 .deck-card__media img { object-position: 50% 30%; pointer-events: none; }
+.deck-card__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: var(--color-surface-dark); }
+.deck-card__play {
+  position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 1;
+  display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 50%;
+  background: #fff; color: var(--color-text); cursor: pointer;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.deck-card__play .icon { width: 22px; height: 22px; margin-left: 3px; }
+.deck-card__play:hover { transform: scale(1.06); background: var(--color-text); color: #fff; }
+.deck-card__play:active { transform: scale(0.95); }
+.deck-card__play:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+.deck-card.is-playing .deck-card__play { opacity: 0; pointer-events: none; }
 .deck-card__quote blockquote { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.12; letter-spacing: -0.02em; color: var(--color-text); text-wrap: pretty; }
 .deck-card__quote blockquote::before { content: "“"; }
 .deck-card__quote blockquote::after { content: "”"; }
@@ -744,7 +740,6 @@
 }
 .chapter__top { grid-area: top; display: flex; justify-content: space-between; align-items: start; gap: var(--space-6); }
 .chapter__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1; letter-spacing: -0.03em; }
-.chapter__num { font-family: var(--font-display); font-size: clamp(4rem, 2rem + 6vw, 7.5rem); line-height: 0.85; letter-spacing: -0.04em; color: rgb(255 255 255 / 0.9); }
 .chapter__cells { grid-area: cells; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / 0.2); }
 .chapter__cells li {
   display: flex; align-items: center; gap: var(--space-3);

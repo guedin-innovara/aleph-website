@@ -339,6 +339,7 @@ if (deck) {
   };
   const advance = (dir = 1) => {
     if (cards.length < 2) return;
+    stopVideos();
     if (dir > 0) {
       const top = cards[0];
       if (reduceMotion.matches) { cards = [...cards.slice(1), top]; layout(); return; }
@@ -362,6 +363,18 @@ if (deck) {
       layout();
     }
   };
+  // Video stories: play inline with controls; pause whenever the card leaves the top
+  const stopVideos = () => deck.querySelectorAll('.deck-card__video').forEach((v) => { v.pause(); v.closest('.deck-card').classList.remove('is-playing'); });
+  deck.querySelectorAll('.deck-card__play').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.deck-card');
+      const video = card.querySelector('video');
+      video.controls = true;
+      card.classList.add('is-playing');
+      video.play();
+      video.focus();
+    });
+  });
   deck.querySelector('[data-deck-next]')?.addEventListener('click', () => advance(1));
   deck.querySelector('[data-deck-prev]')?.addEventListener('click', () => advance(-1));
   deck.addEventListener('keydown', (e) => {
@@ -373,7 +386,7 @@ if (deck) {
   let startX = 0, dragging = null;
   deck.addEventListener('pointerdown', (e) => {
     const card = e.target.closest('.deck-card.is-top');
-    if (!card || e.button !== 0) return;
+    if (!card || e.button !== 0 || e.target.closest('button, video')) return;
     dragging = card;
     startX = e.clientX;
     card.setPointerCapture(e.pointerId);

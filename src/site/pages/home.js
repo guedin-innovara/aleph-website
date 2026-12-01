@@ -31,10 +31,12 @@ const DEPTS = [
 ];
 
 /* Stories of light. PLACEHOLDER testimonials carried over from the design file — replace with real,
-   approved stories (name or initials, photo with consent, one line of context). */
+   approved stories (name or initials, photo with consent, one line of context).
+   Video: set `video` to an MP4 in public/video/ (the photo becomes its poster and a play button
+   appears); add `captions` (a .vtt file) so the story is accessible without sound. */
 const STORIES = [
-  { name: 'Joseph Smith', img: 'story-1.jpg', alt: 'Joseph Smith speaking to camera', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '' },
-  { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '' },
+  { name: 'Joseph Smith', img: 'story-1.jpg', alt: 'Joseph Smith speaking to camera', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
+  { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
 ];
 
 /* Initiatives: one colour chapter each. PLACEHOLDER photos for Project 432 and AIW (borrowed from
@@ -185,7 +187,6 @@ export const render = () =>
             </dl>
             <div class="impact__foot">
               <a class="pill-btn" href="/about/impact/">See our work in action</a>
-              <p class="impact__count" aria-hidden="true"><span data-impact-index>01</span> / ${String(IMPACT.length).padStart(2, '0')}<i class="impact__count-bar"></i></p>
             </div>
           </div>
         </div>
@@ -241,7 +242,12 @@ export const render = () =>
         <div class="deck reveal" data-deck aria-roledescription="carousel" aria-label="Stories of light">
           <div class="deck__stack">
             ${STORIES.map((st, i) => `<article class="deck-card" aria-roledescription="slide" aria-label="${st.name}" data-name="${st.name}">
-              <div class="deck-card__media media"><img src="/img/${st.img}" alt="${st.alt}" loading="lazy" width="440" height="560" sizes="(max-width: 900px) 80vw, 420px" draggable="false" /></div>
+              <div class="deck-card__media media">${st.video
+                ? `<video class="deck-card__video" preload="none" playsinline poster="/img/${st.img}" aria-label="${st.alt}">
+                  <source src="${st.video}" type="video/mp4" />${st.captions ? `<track kind="captions" src="${st.captions}" srclang="en" label="English" default />` : ''}
+                </video>
+                <button class="deck-card__play" type="button" aria-label="Play ${st.name}’s story"><svg class="icon"><use href="#i-play"/></svg></button>`
+                : `<img src="/img/${st.img}" alt="${st.alt}" loading="lazy" width="440" height="560" sizes="(max-width: 900px) 80vw, 420px" draggable="false" />`}</div>
               <figure class="deck-card__quote">
                 <blockquote>${st.quote}</blockquote>
                 <figcaption>${st.name}${st.context ? ` · ${st.context}` : ''}</figcaption>
@@ -296,7 +302,6 @@ export const render = () =>
           <article class="chapter__stage" data-progress="through" aria-labelledby="init-${i}">
             <header class="chapter__top">
               <h3 class="chapter__title" id="init-${i}">${c.title}</h3>
-              <span class="chapter__num" aria-hidden="true">0${i + 1}</span>
             </header>
             <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
             <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
