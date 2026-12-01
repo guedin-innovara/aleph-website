@@ -18,6 +18,23 @@ const START = [
   { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
 ];
 
+/* Initiatives: one colour chapter each. PLACEHOLDER photos for Project 432 and AIW (borrowed from
+   other pages) until Aleph supplies their own; AIW copy is still pending approval. */
+const INITIATIVES = [
+  { title: 'Aleph Military', from: 'var(--color-brand)', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
+    lead: 'Supporting Jewish service members and their families',
+    rest: 'with religious and educational resources, from recruitment and deployment through life as a veteran.',
+    cta: 'Find support', href: '/initiatives/military/', img: 'init-military.jpg', pos: '50% 42%', zoom: 1.25, alt: 'Jewish service members in uniform smiling together' },
+  { title: 'Project 432', from: '#6b7350', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
+    lead: 'Helping students, young professionals and businesses',
+    rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
+    cta: 'Explore', href: '/initiatives/project-432/', img: 'story-1.jpg', pos: '50% 35%', alt: 'A young man talking with a smile in a busy study hall' },
+  { title: 'AIW', from: '#3a747d', cells: ['Details pending', 'Awaiting approved copy'],
+    lead: 'Approved initiative description pending.',
+    rest: '',
+    cta: 'View resources', href: '/initiatives/aiw/', img: 'need-help/reentry-2.jpg', pos: '50% 30%', alt: 'A man with a backpack looking up hopefully outdoors' },
+];
+
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
 const IMPACT = [
   { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
@@ -235,36 +252,31 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- OUR INITIATIVES -->
+    <!-- OUR INITIATIVES (ref. Fourmula immersive numbered chapters): editorial rail heading, then one
+         full-height colour chapter per initiative. Chapters stack as you scroll — each slides up
+         over the previous one — and every gradient resolves into the same deep navy. -->
     <section class="initiatives" aria-labelledby="init-title">
-      <div class="container initiatives__grid">
-        <header class="initiatives__head reveal">
-          <h2 class="section-title" id="init-title">Our<br />initiatives</h2>
-          <p class="section-caption">Focused care. Shared purpose.</p>
-        </header>
-        <article class="init-card init-card--wide reveal">
-          <div class="init-card__text">
-            <h3>Aleph Military</h3>
-            <p>Supporting Jewish service members and their families with religious and educational resources, from recruitment and deployment through life as a veteran.</p>
-            <a class="link" href="/initiatives/military/">Find support <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
-          <div class="init-card__media media"><img src="/img/init-military.jpg" alt="Jewish service members in uniform smiling together" loading="lazy" width="760" height="480" /></div>
-        </article>
-        <article class="init-card reveal">
-          <div class="init-card__text">
-            <h3>Project 432</h3>
-            <p>Helping students, young professionals and businesses navigate financial and legal challenges with integrity, guided by timeless Jewish values.</p>
-            <a class="link" href="/initiatives/project-432/">Explore <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
-        </article>
-        <article class="init-card reveal">
-          <div class="init-card__text">
-            <h3>AIW</h3>
-            <p>Approved initiative description pending.</p>
-            <a class="link" href="/initiatives/aiw/">View resources <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
-        </article>
+      <div class="container rail-layout initiatives__head">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Initiatives</p></div>
+        <div class="rail-layout__main reveal">
+          <h2 class="initiatives__title" id="init-title">Our initiatives</h2>
+          <p class="initiatives__sub">Focused care. Shared purpose.</p>
+        </div>
       </div>
+      <ol class="chapters">
+        ${INITIATIVES.map((c, i) => `<li class="chapter" style="--from: ${c.from}; --i: ${i}">
+          <article class="chapter__stage" data-progress="through" aria-labelledby="init-${i}">
+            <header class="chapter__top">
+              <h3 class="chapter__title" id="init-${i}">${c.title}</h3>
+              <span class="chapter__num" aria-hidden="true">0${i + 1}</span>
+            </header>
+            <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
+            <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
+            <a class="chapter__btn" href="${c.href}">${c.cta}</a>
+            <div class="chapter__media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 1040px" style="--pos: ${c.pos}; --zoom: ${c.zoom || 1}" /></div>
+          </article>
+        </li>`).join('\n        ')}
+      </ol>
     </section>
 
     <!-- IN THE NEWS -->
