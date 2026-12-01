@@ -11,6 +11,13 @@ const HERO_VIDEO = { lg: '', sm: '' };
 
 /* Split a phrase into word spans for the scroll "reading" highlight (Mission) */
 const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+/* Start: the three journeys */
+const START = [
+  { title: 'I Need Help', desc: 'Find support for your situation, every request is handled with care and confidentiality.', cta: 'Find support', href: '/i-need-help/', img: 'start-help.jpg', pos: '74% 40%', tilt: '-3deg' },
+  { title: 'I want to Help', desc: 'Make meaningful moments possible through giving, volunteering and support for our programs.', cta: 'Explore', href: '/i-want-to-help/', img: 'start-give.jpg', pos: '55% 50%', tilt: '2.5deg' },
+  { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
+];
+
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
 const IMPACT = [
   { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
@@ -58,45 +65,36 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- WHERE WOULD YOU LIKE TO START -->
-    <section class="start" aria-labelledby="start-title">
-      <div class="container">
-        <header class="start__head reveal">
-          <h2 class="section-title" id="start-title">Where would you<br />like to start?</h2>
-          <p class="section-caption">Different journeys. The same commitment to stand beside you.</p>
-        </header>
-        <ul class="start__grid">
-          <li class="start-card reveal">
-            <a href="/i-need-help/" class="start-card__link">
-              <div class="start-card__text">
-                <h3>I Need Help</h3>
-                <p>Find support for your situation, every request is handled with care and confidentiality.</p>
-                <span class="link">Find support <svg class="chev"><use href="#i-chev"/></svg></span>
-              </div>
-              <div class="start-card__media media"><img src="/img/start-help.jpg" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 100vw, 420px" /></div>
-            </a>
-          </li>
-          <li class="start-card reveal">
-            <a href="/i-want-to-help/" class="start-card__link">
-              <div class="start-card__text">
-                <h3>I want to Help</h3>
-                <p>Make meaningful moments possible through giving, volunteering and support for our programs.</p>
-                <span class="link">Explore <svg class="chev"><use href="#i-chev"/></svg></span>
-              </div>
-              <div class="start-card__media media"><img src="/img/start-give.jpg" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 100vw, 420px" /></div>
-            </a>
-          </li>
-          <li class="start-card reveal">
-            <a href="/resources/" class="start-card__link">
-              <div class="start-card__text">
-                <h3>Resources for Chaplains &amp; Officials</h3>
-                <p>Get support for yourself or a loved one.</p>
-                <span class="link">View resources <svg class="chev"><use href="#i-chev"/></svg></span>
-              </div>
-              <div class="start-card__media media"><img src="/img/start-resources.jpg" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 100vw, 420px" /></div>
-            </a>
-          </li>
-        </ul>
+    <!-- WHERE WOULD YOU LIKE TO START (ref. Fourmula editorial rail + capability ladder):
+         a narrow rail holds the label and a floating photo; the wide column stacks the three
+         journeys as oversized ruled lines. The line nearest the middle of the screen (or under
+         the pointer) is the active one, and the rail photo turns to match it. -->
+    <section class="start" data-progress="ladder" aria-labelledby="start-title">
+      <div class="container start__layout">
+        <div class="start__rail">
+          <p class="start__label reveal">Start here</p>
+          <figure class="start__stage" aria-hidden="true">
+            ${START.map((j, i) => `<span class="start__shot${i === 0 ? ' is-active' : ''}" style="--pos: ${j.pos}; --tilt: ${j.tilt}"><img src="/img/${j.img}" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 1px, 420px" /></span>`).join('\n            ')}
+          </figure>
+        </div>
+        <div class="start__main">
+          <header class="start__head reveal">
+            <h2 class="start__title" id="start-title">Where would you<br />like to start?</h2>
+            <p class="start__caption">Different journeys. The same commitment to stand beside you.</p>
+          </header>
+          <ol class="start__list">
+            ${START.map((j, i) => `<li class="start-row${i === 0 ? ' is-active' : ''}">
+              <a class="start-row__link" href="${j.href}">
+                <span class="start-row__num" aria-hidden="true">0${i + 1}</span>
+                <span class="start-row__title">${j.title}</span>
+                <span class="start-row__desc">${j.desc}</span>
+                <span class="start-row__cta">${j.cta}</span>
+                <span class="start-row__go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+                <span class="start-row__media media"><img src="/img/${j.img}" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 90vw, 1px" style="--pos: ${j.pos}" /></span>
+              </a>
+            </li>`).join('\n            ')}
+          </ol>
+        </div>
       </div>
     </section>
 

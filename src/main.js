@@ -162,6 +162,37 @@ function setupProgress(el) {
       lit = n;
     };
   }
+  if (mode === 'ladder') {
+    // Start: the row nearest the middle of the screen is active; pointer or keyboard focus overrides
+    const rows = [...el.querySelectorAll('.start-row')];
+    const shots = [...el.querySelectorAll('.start__shot')];
+    let current = 0;
+    let held = -1;
+    const set = (i) => {
+      if (i === current) return;
+      current = i;
+      rows.forEach((r, k) => r.classList.toggle('is-active', k === i));
+      shots.forEach((sh, k) => sh.classList.toggle('is-active', k === i));
+    };
+    if (!reduceMotion.matches) el.classList.add('is-ladder');
+    rows.forEach((r, k) => {
+      r.addEventListener('pointerenter', () => { held = k; set(k); });
+      r.addEventListener('focusin', () => { held = k; set(k); });
+    });
+    el.querySelector('.start__list')?.addEventListener('pointerleave', () => { held = -1; el.onProgress(); });
+    el.onProgress = () => {
+      if (held >= 0) return;
+      const mid = window.innerHeight * 0.5;
+      let best = 0;
+      let bestD = Infinity;
+      rows.forEach((r, k) => {
+        const b = r.getBoundingClientRect();
+        const d = Math.abs(b.top + b.height / 2 - mid);
+        if (d < bestD) { bestD = d; best = k; }
+      });
+      set(best);
+    };
+  }
   if (mode === 'pin' && el.dataset.steps) {
     // Continuous, 1:1 with the scroll: s runs 0 → steps-1 after the circle has opened (first 20%).
     // Each figure and its photo share one easing: a plateau while it is the current step, then it
