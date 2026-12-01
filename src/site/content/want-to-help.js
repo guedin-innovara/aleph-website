@@ -15,8 +15,9 @@ export const hero = {
 export const sections = [
   { slug: 'sponsor', label: 'Sponsor a specific Need', href: '/i-want-to-help/' },
   { slug: 'volunteer', label: 'Volunteer Opportunities', href: '/i-want-to-help/volunteer/' },
-  { slug: 'partnerships', label: 'Corporate &amp; Foundation Partnerships', href: '/i-want-to-help/partnerships/' },
-  { slug: 'calendar', label: 'Sponsor in Calendar', href: '/i-want-to-help/calendar/' },
+  // Partnerships and Sponsor in Calendar return once Aleph supplies their content
+  { slug: 'campaign', label: 'Unwrapping Hope · Chanukah', href: '/i-want-to-help/campaign/' },
+  { slug: 'give', label: 'Ways to give', href: '/give/' },
 ];
 
 export const categories = [
@@ -43,9 +44,9 @@ export const cart = {
   checkout: 'Continue to Checkout',
   // Seasonal drive card: shown only while a campaign is live (spec: drives surface via pop-up/campaign template).
   campaign: {
-    active: false,
-    title: 'Looking for a specific campaign?',
-    body: 'Support our current seasonal drive and make an immediate impact.',
+    active: true,
+    title: 'Unwrapping Hope · Chanukah',
+    body: 'Send a personal Chanukah gift to a child with a parent in prison.',
     cta: 'View Current Campaign',
     href: '/i-want-to-help/campaign/',
   },
@@ -59,8 +60,8 @@ export const donateBand = {
   items: [
     { title: 'Sponsor a specific Need', body: 'Support meaningful needs through targeted contributions to Aleph’s programs.', href: '/i-want-to-help/' },
     { title: 'Volunteer Opportunities', body: 'Make a difference by sharing your time, skills, and compassion.', href: '/i-want-to-help/volunteer/' },
-    { title: 'Corporate &amp; Foundation Partnerships', body: 'Partner with Aleph to create meaningful and lasting impact.', href: '/i-want-to-help/partnerships/' },
-    { title: 'Sponsor in Calendar', body: 'Honor a special date or promote your business through sponsorship.', href: '/i-want-to-help/calendar/' },
+    { title: 'Corporate &amp; Foundation Partnerships', body: 'Partner with Aleph to create meaningful and lasting impact.', href: '/contact/' },
+    { title: 'Sponsor in Calendar', body: 'Honor a special date or promote your business through sponsorship.', href: '/contact/' },
   ],
 };
 
