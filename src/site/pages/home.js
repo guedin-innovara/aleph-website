@@ -39,17 +39,17 @@ const STORIES = [
   { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
 ];
 
-/* Initiatives: one colour chapter each. PLACEHOLDER photos for Project 432 and AIW (borrowed from
-   other pages) until Aleph supplies their own; AIW copy is still pending approval. */
+/* Initiatives: one colour chapter each. Military and Project 432 photos come from alephmilitary.org
+   (2025 symposium) and p432.org; AIW keeps a borrowed PLACEHOLDER photo, and its copy is still pending. */
 const INITIATIVES = [
   { title: 'Aleph Military', from: 'var(--color-brand)', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
     lead: 'Supporting Jewish service members and their families',
     rest: 'with religious and educational resources, from recruitment and deployment through life as a veteran.',
-    cta: 'Find support', href: '/initiatives/military/', img: 'init-military.jpg', pos: '50% 42%', zoom: 1.25, alt: 'Jewish service members in uniform smiling together' },
+    cta: 'Find support', href: '/initiatives/military/', img: 'init-military.jpg', pos: '50% 12%', alt: 'A rabbi in a prayer shawl helps a young soldier wrap tefillin at the Aleph Military Symposium' },
   { title: 'Project 432', from: '#6b7350', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
     lead: 'Helping students, young professionals and businesses',
     rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
-    cta: 'Explore', href: '/initiatives/project-432/', img: 'story-1.jpg', pos: '50% 35%', alt: 'A young man talking with a smile in a busy study hall' },
+    cta: 'Explore', href: '/initiatives/project-432/', img: 'init-432.jpg', pos: '50% 45%', alt: 'Students at their desks in a full study hall listening to a Project 432 talk' },
   { title: 'AIW', from: '#3a747d', cells: ['Details pending', 'Awaiting approved copy'],
     lead: 'Approved initiative description pending.',
     rest: '',
