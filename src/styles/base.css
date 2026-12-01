@@ -116,7 +116,7 @@ ul, ol { padding: 0; list-style: none; }
 .stat dt,
 .news-item__date,
 .mission__quote figcaption,
-.story__quote figcaption,
+.deck-card__quote figcaption,
 .donate-band__eyebrow,
 .site-footer__col h2 {
   font-family: var(--font-mono);

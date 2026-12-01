@@ -275,27 +275,128 @@ if (reduceMotion.matches) {
   updateProgress();
 }
 
-/* ---------- Stories carousel: scroll-snap + dots ---------- */
-const track = document.querySelector('[data-carousel]');
-const dots = document.querySelector('[data-carousel-dots]');
-if (track && dots) {
-  const slides = [...track.children];
-  slides.forEach((slide, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `Story ${i + 1} of ${slides.length}`);
-    b.addEventListener('click', () => {
-      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).scrollPaddingInlineStart || 0), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+/* ---------- Departments: expanding index + cursor-following preview ---------- */
+const deptIndex = document.querySelector('[data-dept-index]');
+if (deptIndex) {
+  const section = deptIndex.closest('.departments');
+  const rows = [...deptIndex.querySelectorAll('.dept-row')];
+  rows.forEach((row) => {
+    const trigger = row.querySelector('.dept-row__trigger');
+    trigger.addEventListener('click', () => {
+      const open = !row.classList.contains('is-open');
+      rows.forEach((r) => {
+        r.classList.toggle('is-open', r === row && open);
+        r.querySelector('.dept-row__trigger').setAttribute('aria-expanded', String(r === row && open));
+      });
     });
-    dots.append(b);
   });
-  const updateDots = () => {
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    const idx = maxScroll <= 0 ? 0 : Math.round((track.scrollLeft / maxScroll) * (slides.length - 1));
-    [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === idx)));
+
+  // Preview photo that follows a fine pointer with a little lag and a tilt from the horizontal speed
+  const cursor = section.querySelector('.dept-cursor');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (cursor && finePointer.matches && !reduceMotion.matches) {
+    section.classList.add('has-cursor');
+    const imgs = [...cursor.querySelectorAll('img')];
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, active = false;
+    const tick = () => {
+      const vx = tx - x;
+      x += vx * 0.18;
+      y += (ty - y) * 0.18;
+      cursor.style.setProperty('--x', `${x.toFixed(1)}px`);
+      cursor.style.setProperty('--y', `${y.toFixed(1)}px`);
+      cursor.style.setProperty('--r', `${Math.max(-10, Math.min(10, vx * 0.12)).toFixed(2)}deg`);
+      raf = active || Math.abs(vx) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    rows.forEach((row, i) => {
+      row.querySelector('.dept-row__head').addEventListener('pointerenter', (e) => {
+        if (row.classList.contains('is-open')) return;
+        if (!active) { x = tx = e.clientX; y = ty = e.clientY; }
+        active = true;
+        imgs.forEach((im, k) => im.classList.toggle('is-active', k === i));
+        cursor.classList.add('is-on');
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      row.querySelector('.dept-row__head').addEventListener('pointerleave', () => { active = false; cursor.classList.remove('is-on'); });
+      row.querySelector('.dept-row__trigger').addEventListener('click', () => { active = false; cursor.classList.remove('is-on'); });
+    });
+    deptIndex.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
+  }
+}
+
+/* ---------- Stories: a deck of cards (drag, buttons or arrow keys) ---------- */
+const deck = document.querySelector('[data-deck]');
+if (deck) {
+  let cards = [...deck.querySelectorAll('.deck-card')];
+  const nextName = deck.querySelector('[data-deck-next-name]');
+  const layout = () => {
+    cards.forEach((c, k) => {
+      c.style.setProperty('--k', String(Math.min(k, 3)));
+      c.classList.toggle('is-top', k === 0);
+      c.classList.toggle('is-hidden', k > 2);
+      c.inert = k !== 0;
+    });
+    if (nextName) nextName.textContent = cards[1]?.dataset.name || cards[0].dataset.name;
   };
-  track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
-  updateDots();
+  const advance = (dir = 1) => {
+    if (cards.length < 2) return;
+    if (dir > 0) {
+      const top = cards[0];
+      if (reduceMotion.matches) { cards = [...cards.slice(1), top]; layout(); return; }
+      top.style.setProperty('--fly', top.style.getPropertyValue('--dx').startsWith('-') || !top.style.getPropertyValue('--dx') ? '-120%' : '120%');
+      top.style.setProperty('--fly-r', top.style.getPropertyValue('--fly') === '120%' ? '14deg' : '-14deg');
+      top.classList.add('is-leaving');
+      cards = [...cards.slice(1), top];
+      layout();
+      top.inert = true;
+      setTimeout(() => {
+        top.style.transition = 'none';
+        top.classList.remove('is-leaving');
+        top.style.removeProperty('--dx');
+        top.style.removeProperty('--dr');
+        void top.offsetWidth;
+        top.style.transition = '';
+      }, 460);
+    } else {
+      const last = cards[cards.length - 1];
+      cards = [last, ...cards.slice(0, -1)];
+      layout();
+    }
+  };
+  deck.querySelector('[data-deck-next]')?.addEventListener('click', () => advance(1));
+  deck.querySelector('[data-deck-prev]')?.addEventListener('click', () => advance(-1));
+  deck.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); advance(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); advance(-1); }
+  });
+
+  // Drag the top card: it follows the pointer with a tilt; past a threshold it flies off
+  let startX = 0, dragging = null;
+  deck.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.deck-card.is-top');
+    if (!card || e.button !== 0) return;
+    dragging = card;
+    startX = e.clientX;
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('is-dragging');
+  });
+  deck.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    dragging.style.setProperty('--dx', `${dx}px`);
+    dragging.style.setProperty('--dr', `${dx * 0.04}deg`);
+  });
+  const release = (e) => {
+    if (!dragging) return;
+    const card = dragging;
+    dragging = null;
+    card.classList.remove('is-dragging');
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 110) advance(1);
+    else { card.style.removeProperty('--dx'); card.style.removeProperty('--dr'); }
+  };
+  deck.addEventListener('pointerup', release);
+  deck.addEventListener('pointercancel', release);
+  layout();
 }
 
 /* ---------- Accordion: one item open at a time (Figma Card_3 variants) ---------- */

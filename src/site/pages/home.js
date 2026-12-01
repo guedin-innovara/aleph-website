@@ -18,6 +18,25 @@ const START = [
   { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
 ];
 
+/* Departments. PLACEHOLDER descriptions (written from each department's name) and photos borrowed
+   from other pages, until Aleph supplies approved copy and images for each department. */
+const DEPTS = [
+  { name: 'Alternative Sentencing', href: '/departments/alternative-sentencing/', img: 'need-help/just-arrested-2.jpg', pos: '50% 45%', alt: 'A man reading a letter in a sparse room', desc: 'Working with families, attorneys and courts to propose meaningful alternatives to incarceration.' },
+  { name: 'Advocacy Services', href: '/departments/advocacy/', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone', desc: 'Standing up for the rights, dignity and religious needs of people in the justice system.' },
+  { name: 'Prison Programs', href: '/departments/prison-programs/', img: 'departments.jpg', pos: '45% 40%', alt: 'An Aleph volunteer leading a study session with men in a prison classroom', desc: 'Study, holiday observance and spiritual support brought directly inside prisons.' },
+  { name: 'Reentry Services', href: '/departments/reentry/', img: 'need-help/reentry-1.jpg', pos: '50% 40%', alt: 'Two people embracing in a reunion', desc: 'Preparing for release and walking alongside people as they rebuild life at home.' },
+  { name: 'Family Services', href: '/departments/family/', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', alt: 'Hands held together in support', desc: 'Guidance and practical help for spouses, parents and children of the incarcerated.' },
+  { name: 'International Advocacy', href: '/departments/international-advocacy/', img: 'need-help/international-2.jpg', pos: '40% 35%', alt: 'A woman holding a phone showing a photo of a child', desc: 'Supporting people held abroad and their families, across borders and systems.' },
+  { name: 'The Angel Program', href: '/departments/angel-program/', img: 'need-help/family-explorer-angels.jpg', pos: '62% 45%', alt: 'An Aleph rabbi laughing with men in prison uniforms around a table', desc: 'Volunteers who keep in touch and offer a steady, caring presence over time.' },
+];
+
+/* Stories of light. PLACEHOLDER testimonials carried over from the design file — replace with real,
+   approved stories (name or initials, photo with consent, one line of context). */
+const STORIES = [
+  { name: 'Joseph Smith', img: 'story-1.jpg', alt: 'Joseph Smith speaking to camera', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '' },
+  { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '' },
+];
+
 /* Initiatives: one colour chapter each. PLACEHOLDER photos for Project 432 and AIW (borrowed from
    other pages) until Aleph supplies their own; AIW copy is still pending approval. */
 const INITIATIVES = [
@@ -173,71 +192,69 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- DEPARTMENTS (dark band) -->
+    <!-- DEPARTMENTS (dark band): an expanding index. Seven oversized ruled lines; hovering one shows
+         its photo following the cursor (fine pointers only), and opening one unfolds a short
+         description, its photo and the link. One open at a time. -->
     <div class="dark-band on-dark">
       <section class="departments" aria-labelledby="dept-title">
         <div class="container">
-          <header class="section-head reveal">
-            <h2 class="section-title" id="dept-title">Our Departments</h2>
-            <p class="section-caption">Support for every step of the journey.</p>
+          <header class="departments__head reveal">
+            <h2 class="departments__title" id="dept-title">Our Departments</h2>
+            <p class="departments__sub">Support for every step of the journey.</p>
           </header>
-          <div class="departments__grid">
-            <div class="departments__media media reveal"><img src="/img/departments.jpg" alt="An Aleph volunteer leading a study session with men in a prison classroom" loading="lazy" width="560" height="760" /></div>
-            <ul class="dept-list">
-              <li><a href="/departments/alternative-sentencing/">Alternative Sentencing <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/advocacy/">Advocacy Services <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/prison-programs/">Prison Programs <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/reentry/">Reentry Services <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/family/">Family Services <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/international-advocacy/">International Advocacy <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-              <li><a href="/departments/angel-program/">The Angel Program <svg class="icon"><use href="#i-arrow"/></svg></a></li>
-            </ul>
-          </div>
+          <ol class="dept-index" data-dept-index>
+            ${DEPTS.map((d, i) => `<li class="dept-row">
+              <h3 class="dept-row__head">
+                <button class="dept-row__trigger" type="button" aria-expanded="false" aria-controls="dept-panel-${i}" data-img="${i}">
+                  <span class="dept-row__num" aria-hidden="true">0${i + 1}</span>
+                  <span class="dept-row__name">${d.name}</span>
+                  <span class="dept-row__plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="dept-row__panel" id="dept-panel-${i}" role="region" aria-label="${d.name}">
+                <div class="dept-row__inner">
+                  <div class="dept-row__body">
+                    <p class="dept-row__desc">${d.desc}</p>
+                    <a class="dept-row__link" href="${d.href}">Learn more <svg class="icon"><use href="#i-arrow"/></svg></a>
+                  </div>
+                  <div class="dept-row__media media"><img src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 420px" style="--pos: ${d.pos}" /></div>
+                </div>
+              </div>
+            </li>`).join('\n            ')}
+          </ol>
+        </div>
+        <div class="dept-cursor" aria-hidden="true">
+          ${DEPTS.map((d) => `<img src="/img/${d.img}" alt="" loading="lazy" width="960" height="640" sizes="300px" style="--pos: ${d.pos}" />`).join('\n          ')}
         </div>
       </section>
     </div>
 
-    <!-- STORIES OF LIGHT (carousel) -->
+    <!-- STORIES OF LIGHT: a deck of story cards. One story at a time, large; the next ones peek
+         behind, tilted. Drag the top card away (or use the arrows / arrow keys) and it flies off
+         while the next rises. No counter: the "Up next" name says where you are going. -->
     <section class="stories paper" aria-labelledby="stories-title">
       <div class="container">
-        <header class="section-head reveal">
-          <h2 class="section-title" id="stories-title">Stories of light</h2>
-          <p class="section-caption">The people behind the work.</p>
+        <header class="stories__head reveal">
+          <h2 class="stories__title" id="stories-title">Stories of light</h2>
+          <p class="stories__sub">The people behind the work.</p>
         </header>
+        <div class="deck reveal" data-deck aria-roledescription="carousel" aria-label="Stories of light">
+          <div class="deck__stack">
+            ${STORIES.map((st, i) => `<article class="deck-card" aria-roledescription="slide" aria-label="${st.name}" data-name="${st.name}">
+              <div class="deck-card__media media"><img src="/img/${st.img}" alt="${st.alt}" loading="lazy" width="440" height="560" sizes="(max-width: 900px) 80vw, 420px" draggable="false" /></div>
+              <figure class="deck-card__quote">
+                <blockquote>${st.quote}</blockquote>
+                <figcaption>${st.name}${st.context ? ` · ${st.context}` : ''}</figcaption>
+              </figure>
+            </article>`).join('\n            ')}
+          </div>
+          <div class="deck__nav">
+            <button class="deck__btn" type="button" data-deck-prev aria-label="Previous story"><svg class="icon"><use href="#i-chev"/></svg></button>
+            <button class="deck__btn" type="button" data-deck-next aria-label="Next story"><svg class="icon"><use href="#i-chev"/></svg></button>
+            <p class="deck__next" aria-live="polite">Up next · <span data-deck-next-name></span></p>
+          </div>
+        </div>
       </div>
-      <div class="stories__track" data-carousel tabindex="0" aria-label="Stories carousel">
-        <article class="story">
-          <div class="story__media media">
-            <img src="/img/story-1.jpg" alt="Joseph Smith speaking to camera" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <p class="story__name">Joseph Smith</p>
-          </div>
-          <figure class="story__quote">
-            <blockquote>Knowing that Aleph is there gives me strength, no matter where I am in the world</blockquote>
-            <figcaption>Joseph Smith</figcaption>
-          </figure>
-        </article>
-        <article class="story">
-          <div class="story__media media">
-            <img src="/img/story-2.jpg" alt="Angel Barak speaking at a table" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <p class="story__name">Angel Barak</p>
-          </div>
-          <figure class="story__quote">
-            <blockquote>Knowing that Aleph is there gives me strength, no matter where I am in the world</blockquote>
-            <figcaption>Angel Barak</figcaption>
-          </figure>
-        </article>
-        <article class="story">
-          <div class="story__media media">
-            <img src="/img/story-1.jpg" alt="Joseph Smith speaking to camera" loading="lazy" width="440" height="560" sizes="(max-width: 720px) 82vw, 280px" />
-            <p class="story__name">Joseph Smith</p>
-          </div>
-          <figure class="story__quote">
-            <blockquote>Knowing that Aleph is there gives me strength, no matter where I am in the world</blockquote>
-            <figcaption>Joseph Smith</figcaption>
-          </figure>
-        </article>
-      </div>
-      <div class="stories__dots" data-carousel-dots role="group" aria-label="Choose story"></div>
     </section>
 
     <!-- OUR STORY: the founding year drifts across behind; the archive photo opens like a curtain and settles with parallax -->
