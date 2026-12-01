@@ -239,6 +239,20 @@
   .nav-panel__preview img, .nav-panel__preview img.is-active { transition: none; transform: scale(1.5); }
 }
 
+/* Home: over the hero the header carries only the logo and Donate. The menu button fades and
+   scales in once the hero has passed (header turns solid); its space is kept so Donate never jumps.
+   Hidden, it also leaves the tab order. */
+.page-home .menu-toggle { transition: background-color var(--dur-base) var(--ease-out), opacity 250ms var(--ease-out), transform 250ms var(--ease-out), visibility 0s; }
+.page-home .site-header:not(.is-solid) .menu-toggle {
+  opacity: 0;
+  transform: scale(0.8);
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-home .menu-toggle, .page-home .site-header:not(.is-solid) .menu-toggle { transition: none; transform: none; }
+}
+
 /* Small screens: solid header instead of a live blur (cheaper to scroll on low-end phones) */
 @media (max-width: 720px) {
   .site-header.is-solid {
@@ -266,14 +280,7 @@
 @media (min-width: 1100px) {
   .header-journeys { display: flex; }
   .site-header .page-label { display: none; }
-  .header-journeys { transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out), visibility 0s; }
-  /* Home: the hero already offers both journeys, so the header only shows them once the hero has
-     passed (header turns solid). Hidden links also leave the tab order. */
-  .page-home .site-header:not(.is-solid) .header-journeys,
-  .menu-open .header-journeys {
-    opacity: 0;
-    transform: translateY(-6px);
-    visibility: hidden;
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
-  }
+  /* Home: the hero and the menu already carry both journeys, so the header never repeats them */
+  .page-home .header-journeys,
+  .menu-open .header-journeys { display: none; }
 }
