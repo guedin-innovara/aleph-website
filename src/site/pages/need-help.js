@@ -148,7 +148,6 @@ const render = (activeIdx) => {
           <header class="rail-layout__main support__head reveal">
             <h2 class="support__title" id="support-title">${hub.supportTitle}</h2>
             <p class="section-caption">${hub.supportCaption}</p>
-            <a class="link support__quick" href="${hub.band.href}">Not sure where to begin? Contact us ${chev}</a>
           </header>
         </div>
 ${tabs(activeIdx)}

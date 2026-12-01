@@ -1,5 +1,5 @@
 import { layout, chev } from '../layout.js';
-import { hero, sections, categories, needs, cart, donateBand, volunteer } from '../content/want-to-help.js';
+import { hero, sections, categories, needs, cart, volunteer } from '../content/want-to-help.js';
 import { accordion, collage } from '../parts.js';
 
 import { icon } from '../parts.js';
@@ -24,7 +24,8 @@ ${sections
     </nav>`;
 };
 
-const hero_ = (crumb) => `
+// Hero shared by Sponsor and Volunteer. Its action is the page's own (header Donate already covers giving)
+const hero_ = (crumb, cta) => `
     <section class="nh-hero wh-hero" data-progress="leave" aria-labelledby="wh-title">
       <div class="nh-hero__media media"><img src="${hero.image}" alt="Hands holding a donation box filled with food and a knitted scarf" width="1440" height="690" fetchpriority="high" sizes="100vw" /></div>
       <div class="container nh-hero__content">
@@ -33,7 +34,7 @@ const hero_ = (crumb) => `
         </nav>
         <h1 class="nh-hero__title wh-hero__title" id="wh-title">${hero.title}</h1>
         <p class="wh-hero__lede">${hero.lede}</p>
-        <a class="btn btn--donate" href="/donate">${hero.cta} ${chev}</a>
+        <a class="btn btn--primary" href="${cta.href}">${cta.label} ${chev}</a>
       </div>
     </section>`;
 
@@ -78,30 +79,6 @@ ${cart.campaign.active ? `
         </button>
         <div class="gift-scrim" data-gift-close></div>`;
 
-const donate = () => `
-    <section class="container donate-wrap" aria-labelledby="donate-title">
-      <div class="donate-band on-dark">
-        <div class="donate-band__intro reveal">
-          <p class="donate-band__eyebrow">${donateBand.eyebrow}</p>
-          <h2 class="donate-band__title" id="donate-title">${donateBand.title}</h2>
-          <p class="donate-band__body">${donateBand.body}</p>
-          <a class="btn btn--donate" href="/donate">${donateBand.cta} ${chev}</a>
-        </div>
-        <div class="donate-band__list" data-accordion>
-${donateBand.items
-  .map(
-    (it, n) => `          <div class="acc-item reveal">
-            <h3><button type="button" class="acc-item__trigger" aria-expanded="false" aria-controls="donate-${n}" id="donate-${n}-btn"><span class="donate-band__num" aria-hidden="true">0${n + 1}</span><span>${it.title}</span><span class="acc-item__sign" aria-hidden="true"></span></button></h3>
-            <div class="acc-item__panel" id="donate-${n}" role="region" aria-labelledby="donate-${n}-btn">
-              <div class="acc-item__inner"><p>${it.body} <a class="donate-band__go" href="${it.href}">Explore ${chev}</a></p></div>
-            </div>
-          </div>`
-  )
-  .join('\n')}
-        </div>
-      </div>
-    </section>`;
-
 const sponsor = () =>
   layout({
     title: 'Sponsor a specific Need — I Want to Help — Aleph Institute',
@@ -111,7 +88,7 @@ const sponsor = () =>
     current: '/i-want-to-help/',
     cart: true,
     preload: hero.image,
-    main: `${hero_('<li aria-current="page">I Want to Help</li>')}
+    main: `${hero_('<li><a href="/give/">Give</a></li><li aria-current="page">Sponsor a need</li>', { label: 'See all needs', href: '#needs' })}
 ${sectionNav('sponsor')}
 
     <section class="directory" id="needs" aria-label="Sponsor a specific need" data-directory>
@@ -135,7 +112,6 @@ ${cartPanel()}
         </div>
       </div>
     </section>
-${donate()}
 `,
   });
 
@@ -148,7 +124,7 @@ const volunteerPage = () =>
     current: '/i-want-to-help/',
     cart: true,
     preload: hero.image,
-    main: `${hero_('<li><a href="/i-want-to-help/">I Want to Help</a></li><li aria-current="page">Volunteer</li>')}
+    main: `${hero_('<li><a href="/give/">Give</a></li><li aria-current="page">Volunteer</li>', { label: 'Apply to volunteer', href: volunteer.applyUrl })}
 ${sectionNav('volunteer')}
 
     <section class="container volunteer" aria-labelledby="vol-title">
@@ -164,7 +140,6 @@ ${sectionNav('volunteer')}
         </div>
       </article>
     </section>
-${donate()}
 `,
   });
 

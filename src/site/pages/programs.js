@@ -122,7 +122,6 @@ ${rail('rel-title', 'Related', rows(pr.related))}
         <div class="rail-layout__main help-band reveal">
           <h2 class="help-band__title" id="band-title">Talk to the ${pr.name} team.</h2>
           <p class="help-band__text"><strong>All of Aleph’s services are free.</strong> ${contactLines}</p>
-          <a class="btn btn--primary" href="${primaryHref}">${primaryLabel} ${chev}</a>
         </div>
       </div>
     </section>

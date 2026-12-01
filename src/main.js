@@ -128,7 +128,7 @@ function countUp(el) {
   const step = (now) => {
     const t = Math.min(1, (now - start) / dur);
     const v = Math.round(target * (1 - Math.pow(1 - t, 3)));
-    el.textContent = v + suffix;
+    el.textContent = v.toLocaleString('en-US') + suffix;
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

@@ -15,7 +15,7 @@ const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`
 /* Start: the three journeys */
 const START = [
   { title: 'I Need Help', desc: 'Find support for your situation, every request is handled with care and confidentiality.', cta: 'Find support', href: '/i-need-help/', img: 'start-help.jpg', pos: '74% 40%', tilt: '-3deg' },
-  { title: 'I want to Help', desc: 'Make meaningful moments possible through giving, volunteering and support for our programs.', cta: 'Explore', href: '/i-want-to-help/', img: 'start-give.jpg', pos: '55% 50%', tilt: '2.5deg' },
+  { title: 'I want to Help', desc: 'Make meaningful moments possible through giving, volunteering and support for our programs.', cta: 'Explore', href: '/give/', img: 'start-give.jpg', pos: '55% 50%', tilt: '2.5deg' },
   { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
 ];
 
@@ -29,15 +29,6 @@ const DEPTS = [
   { name: 'Family Services', href: '/programs/family-services/', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', alt: 'Hands held together in support', desc: 'Guidance and practical help for spouses, parents and children of the incarcerated.' },
   { name: 'International Advocacy', href: '/programs/international-advocacy/', img: 'need-help/international-2.jpg', pos: '40% 35%', alt: 'A woman holding a phone showing a photo of a child', desc: 'Supporting people held abroad and their families, across borders and systems.' },
   { name: 'The Angel Program', href: '/programs/emotional-support-programs/', img: 'need-help/family-explorer-angels.jpg', pos: '62% 45%', alt: 'An Aleph rabbi laughing with men in prison uniforms around a table', desc: 'Volunteers who keep in touch and offer a steady, caring presence over time.' },
-];
-
-/* Stories of light. PLACEHOLDER testimonials carried over from the design file — replace with real,
-   approved stories (name or initials, photo with consent, one line of context).
-   Video: set `video` to an MP4 in public/video/ (the photo becomes its poster and a play button
-   appears); add `captions` (a .vtt file) so the story is accessible without sound. */
-const STORIES = [
-  { name: 'Joseph Smith', img: 'story-1.jpg', alt: 'Joseph Smith speaking to camera', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
-  { name: 'Angel Barak', img: 'story-2.jpg', alt: 'Angel Barak speaking at a table', quote: 'Knowing that Aleph is there gives me strength, no matter where I am in the world.', context: '', video: '', captions: '' },
 ];
 
 /* Initiatives: one colour chapter each. Photos from Aleph's own sites: Military from alephmilitary.org
@@ -60,9 +51,9 @@ const INITIATIVES = [
 
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
 const IMPACT = [
-  { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
+  { dt: 'People served since our founding', dd: '30,000+', attrs: 'data-count="30000" data-suffix="+"', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
   { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'impact/impact-staff.jpg', pos: '62% 48%', alt: 'An Aleph rabbi in a black hat laughing with men in prison uniforms around a table' },
-  { dt: 'Serving communities since', dd: '500', attrs: 'data-count="500"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
+  { dt: 'Volunteers', dd: '500+', attrs: 'data-count="500" data-suffix="+"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
   { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'impact/impact-countries.jpg', pos: '56% 40%', alt: 'A man with a backpack looking out of an airport window toward the control tower' },
 ];
 
@@ -98,7 +89,7 @@ export const render = () =>
           <p class="hero__lede">Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
           <div class="hero__ctas">
             <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
-            <a class="btn btn--secondary" href="/i-want-to-help/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--secondary" href="/give/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
           </div>
           </div>
         </div>
@@ -138,22 +129,18 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- OUR MISSION -->
+    <!-- OUR MISSION (merged with Our story, UX review Dec 2026): the statement reads word by word as it
+         scrolls past (ref. Flim); Aleph's founding principle sits beside the link to the full story. -->
     <section class="mission" aria-labelledby="mission-title">
       <div class="container">
         <header class="section-head reveal">
           <h2 class="section-title" id="mission-title">Our mission</h2>
           <p class="section-caption">Standing beside people in life’s hardest moments.</p>
         </header>
-        <!-- Statement read word by word as it scrolls past (ref. Flim) -->
         <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
         <div class="mission__foot">
-          <a class="btn btn--primary reveal" href="/about/our-story/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
-          <figure class="mission__quote reveal">
-            <svg class="mission__quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
-            <blockquote>Aleph showed up when we felt completely alone. They gave us hope</blockquote>
-            <figcaption>Family member</figcaption>
-          </figure>
+          <a class="btn btn--primary reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
+          <p class="mission__quote mission__principle reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
         </div>
       </div>
     </section>
@@ -231,69 +218,6 @@ export const render = () =>
         </div>
       </section>
     </div>
-
-    <!-- STORIES OF LIGHT: a deck of story cards. One story at a time, large; the next ones peek
-         behind, tilted. Drag the top card away (or use the arrows / arrow keys) and it flies off
-         while the next rises. No counter: the "Up next" name says where you are going. -->
-    <section class="stories paper" aria-labelledby="stories-title">
-      <div class="container">
-        <header class="stories__head reveal">
-          <h2 class="stories__title" id="stories-title">Stories of light</h2>
-          <p class="stories__sub">The people behind the work.</p>
-        </header>
-        <div class="deck reveal" data-deck aria-roledescription="carousel" aria-label="Stories of light">
-          <div class="deck__stack">
-            ${STORIES.map((st, i) => `<article class="deck-card" aria-roledescription="slide" aria-label="${st.name}" data-name="${st.name}">
-              <div class="deck-card__media media">${st.video
-                ? `<video class="deck-card__video" preload="none" playsinline poster="/img/${st.img}" aria-label="${st.alt}">
-                  <source src="${st.video}" type="video/mp4" />${st.captions ? `<track kind="captions" src="${st.captions}" srclang="en" label="English" default />` : ''}
-                </video>
-                <button class="deck-card__play" type="button" aria-label="Play ${st.name}’s story"><svg class="icon"><use href="#i-play"/></svg></button>`
-                : `<img src="/img/${st.img}" alt="${st.alt}" loading="lazy" width="440" height="560" sizes="(max-width: 900px) 80vw, 420px" draggable="false" />`}</div>
-              <figure class="deck-card__quote">
-                <blockquote>${st.quote}</blockquote>
-                <figcaption>${st.name}${st.context ? ` · ${st.context}` : ''}</figcaption>
-              </figure>
-            </article>`).join('\n            ')}
-          </div>
-          <div class="deck__nav">
-            <button class="deck__btn" type="button" data-deck-prev aria-label="Previous story"><svg class="icon"><use href="#i-chev"/></svg></button>
-            <button class="deck__btn" type="button" data-deck-next aria-label="Next story"><svg class="icon"><use href="#i-chev"/></svg></button>
-            <p class="deck__next" aria-live="polite">Up next · <span data-deck-next-name></span></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- OUR STORY (ref. Fourmula editorial rail): label rail with a 1981 → Today timeline that fills as the
-         section passes; the principle leads as the headline, then the archive photo (curtain + parallax) and copy -->
-    <section class="our-story paper" data-progress="through" aria-labelledby="story-title">
-      <div class="container rail-layout">
-        <div class="rail-layout__rail our-story__rail">
-          <h2 class="rail-label reveal" id="story-title">Our story</h2>
-          <div class="our-story__line" aria-hidden="true">
-            <span class="our-story__mark">1981</span>
-            <span class="our-story__track"><span class="our-story__fill"></span></span>
-            <span class="our-story__mark">Today</span>
-          </div>
-        </div>
-        <div class="rail-layout__main our-story__main">
-          <p class="our-story__statement reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
-          <div class="our-story__grid">
-            <figure class="our-story__media">
-              <div class="our-story__frame media"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" loading="lazy" width="560" height="560" sizes="(max-width: 1024px) 90vw, 480px" /></div>
-              <figcaption>From the archive</figcaption>
-            </figure>
-            <div class="our-story__copy reveal">
-              <p class="our-story__since">A commitment that began in 1981</p>
-              <p class="our-story__p1">Aleph Institute was founded in response to the needs of Jews facing some of life’s most difficult circumstances.</p>
-              <p class="our-story__p2">What began as a commitment to care for individuals and families has grown into a broader mission of support, connection, and advocacy.</p>
-              <a class="btn btn--secondary" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- OUR INITIATIVES (ref. Fourmula immersive numbered chapters): editorial rail heading, then one
          full-height colour chapter per initiative. Chapters stack as you scroll — each slides up

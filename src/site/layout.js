@@ -151,7 +151,7 @@ const footer = () => `
         <h2>Get Involved</h2>
         <ul>
           <li><a href="/i-need-help/">I Need Help</a></li>
-          <li><a href="/i-want-to-help/">I Want to Help</a></li>
+          <li><a href="/give/">I Want to Help</a></li>
           <li><a href="/resources/">Resources</a></li>
           <li><a href="/i-want-to-help/volunteer/">Volunteer</a></li>
         </ul>
