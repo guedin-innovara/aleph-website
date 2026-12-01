@@ -46,7 +46,7 @@ const BANNER = `
   .demo-banner { position: fixed; inset: 0 0 auto 0; z-index: 200; height: 28px; display: flex; align-items: center; justify-content: center; background: #2a2b2e; color: #fff; font: 600 11px/1 Arial, Helvetica, sans-serif; letter-spacing: 0.12em; }
   body { padding-top: 28px; }
   .site-header { top: 28px !important; }
-  .nav-panel { top: calc(28px + 16px) !important; }
+  .nav-panel { top: 28px !important; }
   .logo img { width: auto; }
 </style>
 <div class="demo-banner" role="note">PROTOTIPO DE DISEÑO - SOLO PARA REVISIÓN</div>`;

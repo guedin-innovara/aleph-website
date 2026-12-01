@@ -5,13 +5,20 @@ const arrow = '<svg class="icon"><use href="#i-arrow"/></svg>';
 export const chev = '<svg class="chev"><use href="#i-chev"/></svg>';
 
 // [href, label, short description (from approved Figma copy; omitted where none exists)]
+// Full-screen menu, grouped by intent. img: preview shown beside the list on wide screens
 const NAV = [
-  ['/', 'Home'],
-  ['/i-need-help/', 'I Need Help', 'Find support for your situation.'],
-  ['/i-want-to-help/', 'I Want to Help', 'Giving, volunteering and support for our programs.'],
-  ['/resources/', 'Resources for Chaplains &amp; Officials'],
-  ['/about/', 'About Aleph'],
-  ['/news/', 'In the News'],
+  ['Get help', [
+    ['/i-need-help/', 'I Need Help', 'start-help.jpg'],
+    ['/resources/', 'Resources for Chaplains &amp; Officials', 'start-resources.jpg'],
+  ]],
+  ['Give', [
+    ['/i-want-to-help/', 'I Want to Help', 'start-give.jpg'],
+    ['/i-want-to-help/volunteer/', 'Volunteer', 'want-to-help/volunteer-1.jpg'],
+  ]],
+  ['About', [
+    ['/about/our-story/', 'Our Story', 'our-story.jpg'],
+    ['/news/', 'In the News', 'news-1.jpg'],
+  ]],
 ];
 
 const sprite = `
@@ -73,19 +80,37 @@ const header = ({ label, cart, current }) => `
     </div>
   </header>`;
 
-const navPanel = (current) => `
+const navPanel = (current) => {
+  let i = 0;
+  const links = NAV.flatMap(([, items]) => items);
+  return `
   <nav class="nav-panel" id="nav-panel" aria-label="Main" data-nav-panel>
-    <ul class="nav-panel__list">
+    <div class="container nav-panel__inner">
+      <div class="nav-panel__groups">
 ${NAV.map(
-  ([href, text, desc]) =>
-    `      <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}><span class="nav-panel__text">${text}${desc ? `<small>${desc}</small>` : ''}</span> ${arrow}</a></li>`
+  ([label, items]) => `        <div class="nav-panel__group">
+          <p class="nav-panel__label">${label}</p>
+          <ul>
+${items
+  .map(
+    ([href, text]) =>
+      `            <li><a href="${href}" data-nav-i="${i}" style="--i:${i++}"${current === href ? ' aria-current="page"' : ''}><span>${text}</span></a></li>`
+  )
+  .join('\n')}
+          </ul>
+        </div>`
 ).join('\n')}
-    </ul>
-    <div class="nav-panel__foot">
-      <a class="btn btn--donate btn--sm" href="/donate">Donate</a>
-      <a class="btn btn--ghost btn--sm" href="/contact">Contact</a>
+      </div>
+      <div class="nav-panel__preview" aria-hidden="true">
+${links.map(([, , img], k) => `        <img src="/img/${img}" alt="" loading="lazy" decoding="async" width="560" height="700"${k === 0 ? ' class="is-active"' : ''} />`).join('\n')}
+      </div>
+    </div>
+    <div class="container nav-panel__foot">
+      <a class="nav-panel__contact" href="/contact">Contact us ${arrow}</a>
+      <p>Since 1981 · Free support, regardless of background</p>
     </div>
   </nav>`;
+};
 
 const footer = () => `
   <footer class="site-footer" data-progress="end">

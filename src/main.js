@@ -89,13 +89,23 @@ onScroll();
 const toggle = document.querySelector('[data-menu-toggle]');
 const panel = document.querySelector('[data-nav-panel]');
 
-function setMenu(open) {
+function setMenu(open, fromKeyboard = true) {
   document.body.classList.toggle('menu-open', open);
   toggle.setAttribute('aria-expanded', String(open));
   toggle.querySelector('.visually-hidden').textContent = open ? 'Close menu' : 'Open menu';
-  if (open) panel.querySelector('a')?.focus({ preventScroll: true });
+  // Full-screen menu: the page behind can't be reached by keyboard or screen reader while it's open
+  document.querySelectorAll('main, .site-footer').forEach((el) => (el.inert = open));
+  // Move focus into the menu for keyboard users; a pointer click leaves it on the close button
+  if (open && fromKeyboard) panel.querySelector('a')?.focus({ preventScroll: true });
 }
-toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+// Destination preview beside the list: follows hover and keyboard focus
+const previews = [...panel.querySelectorAll('.nav-panel__preview img')];
+panel.querySelectorAll('[data-nav-i]').forEach((a) => {
+  const show = () => previews.forEach((img, k) => img.classList.toggle('is-active', k === Number(a.dataset.navI)));
+  a.addEventListener('pointerenter', show);
+  a.addEventListener('focus', show);
+});
+toggle.addEventListener('click', (e) => setMenu(toggle.getAttribute('aria-expanded') !== 'true', e.detail === 0));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
     setMenu(false);
