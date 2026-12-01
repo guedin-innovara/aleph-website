@@ -28,11 +28,11 @@ export const categories = [
 ];
 
 export const needs = [
-  { id: 'tefillin', title: 'Tefillin', body: 'Help provide tefillin to those who need them.', price: 36, cat: 'religious', image: `${IMG}tefillin.png` },
+  { id: 'tefillin', title: 'Tefillin', body: 'Help provide tefillin to those who need them.', price: 36, cat: 'religious', image: `${IMG}tefillin.jpg` },
   { id: 'camp', title: 'Camp', body: 'Support life-changing camp experience.', price: 36, cat: 'education', image: `${IMG}camp.jpg` },
   { id: 'family-aid', title: 'Family Aid', body: 'Provide essential support for families.', price: 36, cat: 'family', image: `${IMG}family-aid.jpg` },
   { id: 'education', title: 'Education', body: 'Support religious and educational programs.', price: 36, cat: 'education', image: `${IMG}education.jpg` },
-  { id: 'reentry-support', title: 'Reentry Support', body: 'Help individuals rebuild their lives.', price: 36, cat: 'family', image: `${IMG}reentry-support.png` },
+  { id: 'reentry-support', title: 'Reentry Support', body: 'Help individuals rebuild their lives.', price: 36, cat: 'family', image: `${IMG}reentry-support.jpg` },
   { id: 'other-ways', title: 'Other Ways to Give', body: 'Support Aleph’s broader mission.', price: 36, cat: 'general', image: `${IMG}other-ways.jpg` },
 ];
 
