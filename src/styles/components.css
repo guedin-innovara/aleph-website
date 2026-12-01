@@ -61,6 +61,11 @@
 }
 .header-donate:hover .header-donate__heart, .header-donate:focus-visible .header-donate__heart { animation: none; transform: scale(1.15); }
 .header-donate:hover::after, .header-donate:focus-visible::after { animation: none; }
+/* Over the home hero the photo is busy: a soft drop shadow lifts Donate off it. It fades out once the
+   header turns solid (the button's own box-shadow transition). */
+.page-home .site-header:not(.is-solid) .header-donate {
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5), 0 2px 6px -1px rgb(0 0 0 / 0.25);
+}
 @keyframes donate-beat {
   0%, 18%, 100% { transform: scale(1); }
   6% { transform: scale(1.22); }
