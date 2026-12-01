@@ -198,8 +198,8 @@
 
 /* ================= MISSION ================= */
 /* The statement fills the measure and is "read" by the scroll: each word turns from a faint
-   ghost to ink as it is reached, and the photos set between the words spring in. */
-.mission { padding-bottom: var(--space-section); }
+   ghost to ink as it is reached. */
+.mission { padding-block: var(--space-section); }
 .mission__statement {
   max-width: 34ch;
   font-family: var(--font-display);
@@ -214,23 +214,6 @@
 }
 .mission__statement .w.is-lit { color: var(--color-text); }
 .mission__rest .w.is-lit { color: var(--color-text-3); }
-/* Small rounded photo set into the line, like a word of its own */
-.inline-photo {
-  display: inline-block;
-  width: 1.7em;
-  height: 0.82em;
-  margin-inline: 0.06em;
-  vertical-align: -0.08em;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--color-placeholder);
-  transform: scale(0.2);
-  opacity: 0;
-  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease-out;
-}
-.inline-photo.is-lit { transform: scale(1); opacity: 1; }
-.inline-photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transform: scale(var(--zoom, 1.6)); transform-origin: var(--pos, 50% 50%); } /* crop past the painted edges */
-
 /* Quote and action share the 12-column measure: action left, testimonial on the right half */
 .mission__foot {
   display: grid;

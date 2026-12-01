@@ -11,9 +11,6 @@ const HERO_VIDEO = { lg: '', sm: '' };
 
 /* Split a phrase into word spans for the scroll "reading" highlight (Mission) */
 const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
-const inlinePhoto = (src, pos) =>
-  `<span class="w w--photo inline-photo" style="--pos: ${pos}"><img src="/img/${src}" alt="" loading="lazy" width="560" height="560" sizes="120px" /></span>`;
-
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
 const IMPACT = [
   { dt: 'Serving communities since', dd: '1981', attrs: 'data-count="1981" data-plain', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone' },
@@ -110,8 +107,8 @@ export const render = () =>
           <h2 class="section-title" id="mission-title">Our mission</h2>
           <p class="section-caption">Standing beside people in life’s hardest moments.</p>
         </header>
-        <!-- Statement read word by word as it scrolls past; photos set between the words pop in as they are reached (ref. Flim inline tiles) -->
-        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons')} ${inlinePhoto('departments.jpg', '40% 45%')}<span class="w">,</span> ${words('military bases')} ${inlinePhoto('init-military.jpg', '50% 42%')}<span class="w">,</span> ${words('and kitchen tables')} ${inlinePhoto('story-2.jpg', '48% 30%')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
+        <!-- Statement read word by word as it scrolls past (ref. Flim) -->
+        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
         <div class="mission__foot">
           <a class="btn btn--primary btn--sm reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
           <figure class="mission__quote reveal">
