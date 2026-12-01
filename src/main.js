@@ -163,17 +163,27 @@ function setupProgress(el) {
     };
   }
   if (mode === 'pin' && el.dataset.steps) {
+    // Continuous, 1:1 with the scroll: s runs 0 → steps-1 after the circle has opened (first 20%).
+    // Each figure and its photo share one easing: a plateau while it is the current step, then it
+    // leaves upward (or waits below) through the 0.5-wide band around each step boundary.
     const steps = Number(el.dataset.steps);
     const photos = [...el.querySelectorAll('.impact__photo')];
     const stats = [...el.querySelectorAll('.stat')];
+    const index = el.querySelector('[data-impact-index]');
     const counted = new Set();
     let current = -1;
     el.onProgress = (p) => {
-      // First 20% opens the circle; the rest is shared evenly between the figures
-      const i = Math.min(steps - 1, Math.max(0, Math.floor(((p - 0.2) / 0.75) * steps)));
+      const s = clamp01((p - 0.2) / 0.75) * (steps - 1);
+      const i = Math.round(s);
+      stats.forEach((st, k) => {
+        const d = s - k;
+        const e = Math.sign(d) * clamp01((Math.abs(d) - 0.25) / 0.5); // -1 below · 0 settled · 1 gone up
+        st.style.setProperty('--e', e.toFixed(3));
+        photos[k]?.style.setProperty('opacity', (1 - Math.abs(e)).toFixed(3));
+      });
       if (i === current) return;
       current = i;
-      photos.forEach((ph, k) => ph.classList.toggle('is-active', k === i));
+      if (index) index.textContent = String(i + 1).padStart(2, '0');
       stats.forEach((st, k) => {
         st.classList.toggle('is-active', k === i);
         st.classList.toggle('is-done', k < i);
@@ -204,6 +214,7 @@ function updateProgress() {
     progressEls.forEach((el) => {
       const inner = el.firstElementChild;
       el.pinned = el.dataset.progress === 'pin' && inner && getComputedStyle(inner).position === 'sticky';
+      el.classList.toggle('is-pinned', Boolean(el.pinned));
     });
     updateProgress.measured = true;
   }

@@ -140,10 +140,14 @@ export const render = () =>
               <p class="section-caption">Every number represents a life touched.</p>
             </header>
             <p class="lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
+            <!-- On wide screens the figures share one slot: each rises in as its photo takes the circle -->
             <dl class="stats">
               ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
             </dl>
-            <a class="btn btn--primary btn--sm" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
+            <div class="impact__foot">
+              <a class="btn btn--primary btn--sm" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
+              <p class="impact__count" aria-hidden="true"><span data-impact-index>01</span> / ${String(IMPACT.length).padStart(2, '0')}</p>
+            </div>
           </div>
         </div>
       </section>

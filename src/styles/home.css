@@ -299,7 +299,7 @@
   object-position: var(--pos, 50% 50%);
   opacity: 0;
   transform: scale(calc(1.14 - 0.1 * var(--p, 1)));
-  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 120ms linear; /* scroll sets the opacity; this only smooths wheel steps */
 }
 .impact__photo.is-active { opacity: 1; }
 .impact__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
@@ -352,6 +352,28 @@
   transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .stat.is-active::before { transform: scaleY(1); }
+.impact__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+.impact__count { display: none; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-inverse-2); }
+.impact__count span { color: #fff; }
+
+/* Pinned (wide screens, motion allowed): the figures share one slot. --e comes from the scroll:
+   -1 waiting below · 0 settled · 1 gone up. Same curve as the photo crossfade, so they move 1:1. */
+.impact.is-pinned .impact__body { grid-template-rows: auto auto 1fr auto; height: 100%; align-content: stretch; padding-block: var(--space-9) var(--space-8); }
+.impact.is-pinned .stats { display: grid; grid-template-columns: 1fr; align-self: center; }
+.impact.is-pinned .stat {
+  --e: 0;
+  grid-area: 1 / 1;
+  padding: 0 0 0 var(--space-5);
+  border: 0;
+  /* opacity drops faster than the move, so the leaving figure is nearly gone before the next arrives */
+  opacity: clamp(0, calc(1 - max(var(--e), calc(var(--e) * -1)) * 1.8), 1);
+  transform: translateY(calc(var(--e) * -110px));
+  transition: none;
+}
+.impact.is-pinned .stat::before { left: 0; top: 0.35em; bottom: 0.2em; transform: scaleY(calc(1 - max(var(--e), calc(var(--e) * -1)))); transition: none; }
+.impact.is-pinned .stat dd { font-size: clamp(5rem, 2rem + 7vw, 9.5rem); line-height: 0.9; letter-spacing: -0.02em; }
+.impact.is-pinned .stat dt { margin-top: var(--space-4); max-width: 26ch; font-size: var(--text-sm); color: var(--color-text-inverse-2); }
+.impact.is-pinned .impact__count { display: block; margin-left: auto; }
 .stat:nth-last-child(-n + 2) { border-bottom: 0; }
 .stat dd {
   margin: 0;
