@@ -141,7 +141,89 @@ ${POLICIES.map(
 `,
   });
 
+// Our story (template B): mission, history and the voices who shaped Aleph. From aleph-institute.org/about
+// (checked Dec 1, 2026); quotes as published there.
+const HIGHLIGHTS = [
+  'Inmate visits, emotional support, spiritual guidance and encouragement',
+  'Religious and medical rights advocacy',
+  'Social services and crisis response for families with a loved one in prison',
+  'Judicial counsel on alternative sentencing',
+  'Faith-based rehabilitation and recidivism reduction',
+  'Reentry guidance: housing, jobs and life skills',
+  'Military chaplaincy training and support',
+  'Spiritual guidance, provisions and aid to service members and their families',
+  'Policy recommendations for religious rights and criminal justice reform',
+  'Response to emergency international situations',
+];
+const QUOTES = [
+  ['Our souls cannot be broken that they should need repair, nor deficient that they should need anything added. Our souls need only to be uncovered and allowed to shine…', 'The Lubavitcher Rebbe'],
+  ['The Aleph Institute is doing extraordinary fine work. Its assistance to defendants and their families provide standards of compassion and aid worthy of emulation.', 'The Honorable Jack Weinstein, U.S. District Court, EDNY'],
+];
+const check = '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>';
+const section = (id, label, body) => `
+    <section class="contact-block" aria-labelledby="${id}">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><h2 class="rail-label reveal" id="${id}">${label}</h2></div>
+        <div class="rail-layout__main">${body}
+        </div>
+      </div>
+    </section>`;
+
+const story = () =>
+  layout({
+    title: 'Our Story — Aleph Institute',
+    description: 'Founded in 1981 at the direction of the Lubavitcher Rebbe, Aleph stands beside people in prison, in the military and in crisis, and the families who wait for them.',
+    bodyClass: 'page-about',
+    label: 'Our story',
+    current: '/about/our-story/',
+    main: `${head({
+      id: 'story-title',
+      crumb: 'Our story',
+      title: 'No one alone. No one forgotten.',
+      lede: 'Since 1981, Aleph has cared for people who are cut off from their communities: in prison, in the military, and at risk because of mental illness or addiction. And for the families who wait for them at home.',
+    })}
+${section('mission-title', 'Mission', `
+          <p class="story-mission reveal">Aleph addresses the religious, educational and spiritual needs of people isolated from their community, advocates for their civil and religious rights, and supports the families left to fend for themselves at home.</p>
+          <p class="story-p reveal">We are committed to criminal justice reform and to reducing recidivism, through prevention education, faith-based rehabilitation, reentry assistance, alternative sentencing guidance, and policy research.</p>`)}
+${section('history-title', 'History', `
+          <div class="program-what">
+            <div class="program-what__text">
+              <p class="story-p reveal">Aleph was founded in 1981 by Rabbi Sholom Ber Lipskar <span class="obm">OBM</span>, at the express direction of the Lubavitcher Rebbe, Rabbi Menachem M. Schneerson, with the early and steadfast endorsement of Judge Jack Weinstein of the Eastern District of New York.</p>
+              <p class="story-p reveal">More than four decades later, Aleph has been recognized by jurists, judges, attorneys general and military officers, and is an ecclesiastical endorser for the U.S. Department of Defense. What began with one rabbi has grown into a national organization.</p>
+              <dl class="story-stats reveal">
+                <div><dt>Founded</dt><dd>1981</dd></div>
+                <div><dt>Staff</dt><dd>75+</dd></div>
+                <div><dt>Volunteers</dt><dd>500+</dd></div>
+              </dl>
+            </div>
+            <figure class="program-what__photo story-archive media reveal reveal--curtain"><img src="/img/our-story.jpg" alt="Archival black-and-white photo of a rabbi visiting a man behind prison bars" width="900" height="600" sizes="(max-width: 900px) 90vw, 360px" style="--pos: 50% 40%" /></figure>
+          </div>`)}
+${section('words-title', 'In their words', `
+          <div class="story-quotes">
+${QUOTES.map(([q, who]) => `            <figure class="program-quote reveal">
+              <svg class="program-quote__mark" aria-hidden="true"><use href="#i-quote"/></svg>
+              <blockquote>${q}</blockquote>
+              <figcaption>${who}</figcaption>
+            </figure>`).join('\n')}
+          </div>`)}
+${section('work-title', 'Our work', `
+          <p class="story-p reveal">Aleph serves military personnel and their families, people in prison and their families, and people coming home. Highlights of the work:</p>
+          <ul class="checklist">
+${HIGHLIGHTS.map((t) => `            <li class="reveal">${check}<span>${t}</span></li>`).join('\n')}
+          </ul>`)}
+${section('more-title', 'Learn more', `
+          <ul class="team-list">
+${[
+  ['/programs/', 'Our programs', 'Nine programs, one commitment.'],
+  ['/about/leadership/', 'Leadership &amp; Board', 'The people behind the work.'],
+  ['/about/financials/', 'Financial transparency', 'Annual report, Form 990 and policies.'],
+].map(([href, t, d]) => `            <li class="reveal"><a class="team-row" href="${href}"><span class="team-row__team">${t}</span><span class="team-row__email">${d}</span><span class="team-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>`).join('\n')}
+          </ul>`)}
+`,
+  });
+
 export const pages = () => [
+  { route: 'about/our-story/index.html', html: story() },
   { route: 'about/leadership/index.html', html: leadership() },
   { route: 'about/financials/index.html', html: transparency() },
 ];

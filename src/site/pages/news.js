@@ -1,0 +1,121 @@
+import { readFileSync } from 'node:fs';
+import { layout, chev } from '../layout.js';
+
+// Stories & News (template E): index + one page per article. Posts come from the old blog via
+// scripts/import-news.mjs (src/site/content/news.json); read fresh on every build.
+const POSTS = JSON.parse(readFileSync(new URL('../content/news.json', import.meta.url), 'utf8'));
+export const latest = (n = 3) => POSTS.slice(0, n);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const fmtDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+};
+const arrow = '<span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>';
+
+export const newsRow = (p) => `
+          <li class="news-row reveal">
+            <a class="news-row__link" href="/news/${p.slug}/">
+              <span class="news-row__date"><time datetime="${p.date}">${fmtDate(p.date)}</time></span>
+              <h3 class="news-row__title">${p.title}</h3>
+              <span class="news-row__media media">${p.image ? `<img src="${p.image}" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" />` : ''}</span>
+              ${arrow}
+            </a>
+          </li>`;
+
+const index = () => {
+  const [lead, ...rest] = POSTS;
+  return layout({
+    title: 'Stories & News — Aleph Institute',
+    description: 'Stories from people in prison, their families, volunteers and the Aleph team.',
+    bodyClass: 'page-news',
+    label: 'Stories & News',
+    current: '/news/',
+    main: `
+    <section class="page-head" aria-labelledby="news-title">
+      <div class="container page-head__inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol><li><a href="/">Home</a></li><li aria-current="page">Stories &amp; News</li></ol>
+        </nav>
+        <h1 class="page-head__title" id="news-title">Stories &amp; News</h1>
+        <p class="page-head__lede">Moments from inside prisons, at kitchen tables and on military bases: told by families, volunteers and the Aleph team.</p>
+      </div>
+    </section>
+
+    <section class="contact-block" aria-label="Latest story">
+      <div class="container">
+        <a class="news-lead reveal" href="/news/${lead.slug}/">
+          <span class="news-lead__media media">${lead.image ? `<img src="${lead.image}" alt="" width="1200" height="800" sizes="(max-width: 900px) 100vw, 640px" />` : ''}</span>
+          <span class="news-lead__text">
+            <span class="news-row__date"><time datetime="${lead.date}">${fmtDate(lead.date)}</time> · Latest</span>
+            <span class="news-lead__title">${lead.title}</span>
+            <span class="news-lead__excerpt">${lead.excerpt}</span>
+            <span class="news-lead__more">Read the story ${chev}</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="contact-block news" aria-labelledby="all-title">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><h2 class="rail-label reveal" id="all-title">All stories</h2></div>
+        <div class="rail-layout__main">
+          <ul class="news__list">${rest.map(newsRow).join('')}
+          </ul>
+        </div>
+      </div>
+    </section>
+`,
+  });
+};
+
+const article = (p) => {
+  const more = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3);
+  return layout({
+    title: `${p.title.replace(/<[^>]+>/g, '')} — Aleph Institute`,
+    description: p.excerpt.slice(0, 160),
+    bodyClass: 'page-news',
+    label: 'Stories & News',
+    current: '/news/',
+    ogImage: p.image || undefined,
+    main: `
+    <article aria-labelledby="art-title">
+      <header class="page-head article-head">
+        <div class="container page-head__inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol><li><a href="/">Home</a></li><li><a href="/news/">Stories &amp; News</a></li><li aria-current="page">Story</li></ol>
+          </nav>
+          <p class="article-head__date"><time datetime="${p.date}">${fmtDate(p.date)}</time></p>
+          <h1 class="article-head__title" id="art-title">${p.title}</h1>
+        </div>
+      </header>${
+        p.image
+          ? `
+      <div class="container article-hero">
+        <div class="article-hero__frame media reveal reveal--curtain"><img src="${p.image}" alt="" width="1600" height="1000" sizes="(max-width: 900px) 100vw, 900px" /></div>
+      </div>`
+          : ''
+      }
+      <div class="container">
+        <div class="prose">${p.html}</div>
+      </div>
+    </article>
+
+    <section class="contact-block news" aria-labelledby="more-title">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><h2 class="rail-label reveal" id="more-title">More stories</h2></div>
+        <div class="rail-layout__main">
+          <ul class="news__list">${more.map(newsRow).join('')}
+          </ul>
+          <a class="btn btn--secondary news__all reveal" href="/news/">All stories ${chev}</a>
+        </div>
+      </div>
+    </section>
+`,
+  });
+};
+
+export const pages = () => [
+  { route: 'news/index.html', html: index() },
+  ...POSTS.map((p) => ({ route: `news/${p.slug}/index.html`, html: article(p) })),
+];

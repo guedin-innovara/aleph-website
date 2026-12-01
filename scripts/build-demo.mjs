@@ -17,6 +17,7 @@ execFileSync('npx', ['vite', 'build', '--base', './', '--outDir', 'dist-demo', '
 await rm(join(root, 'dist-demo', 'contact'), { recursive: true, force: true });
 await rm(join(root, 'dist-demo', 'about'), { recursive: true, force: true }); // real names, bios and policies
 await rm(join(root, 'dist-demo', 'programs'), { recursive: true, force: true }); // real teams, phones and leaders
+await rm(join(root, 'dist-demo', 'news'), { recursive: true, force: true }); // real stories and photos of people
 
 async function walk(dir) {
   const files = [];

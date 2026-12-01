@@ -1,4 +1,5 @@
-import { layout } from '../layout.js';
+import { layout, chev } from '../layout.js';
+import { latest, newsRow } from './news.js';
 
 export const route = 'index.html';
 
@@ -147,7 +148,7 @@ export const render = () =>
         <!-- Statement read word by word as it scrolls past (ref. Flim) -->
         <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
         <div class="mission__foot">
-          <a class="btn btn--primary reveal" href="/about/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
+          <a class="btn btn--primary reveal" href="/about/our-story/">About Aleph <svg class="chev"><use href="#i-chev"/></svg></a>
           <figure class="mission__quote reveal">
             <svg class="mission__quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
             <blockquote>Aleph showed up when we felt completely alone. They gave us hope</blockquote>
@@ -187,7 +188,7 @@ export const render = () =>
               ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
             </dl>
             <div class="impact__foot">
-              <a class="btn btn--secondary" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
+              <a class="btn btn--secondary" href="/programs/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
             </div>
           </div>
         </div>
@@ -320,43 +321,20 @@ export const render = () =>
       </ol>
     </section>
 
-    <!-- IN THE NEWS (editorial rail like Initiatives): a press index. Each row's hairline draws in from
-         the left as it arrives; on hover a pale shell rises behind the row, the photo zooms and the
-         arrow turns to point ahead. Links go to a /news/ page that is still pending. -->
+    <!-- STORIES & NEWS (editorial rail like Initiatives): the three latest stories from the blog
+         (content/news.json). Each row's hairline draws in; on hover a pale shell rises behind it, the
+         photo zooms and the arrow turns ahead. -->
     <section class="news" aria-labelledby="news-title">
       <div class="container rail-layout">
-        <div class="rail-layout__rail"><p class="rail-label reveal">Press</p></div>
+        <div class="rail-layout__rail"><p class="rail-label reveal">Stories</p></div>
         <div class="rail-layout__main">
           <header class="news__head reveal">
-            <h2 class="section-title" id="news-title">In the News</h2>
-            <p class="section-caption">Verified coverage and publication links pending.</p>
+            <h2 class="section-title" id="news-title">Stories &amp; News</h2>
+            <p class="section-caption">From the Aleph community.</p>
           </header>
-          <ul class="news__list">
-          <li class="news-row reveal">
-            <a class="news-row__link" href="/news/">
-              <span class="news-row__date">Feb 18, 2026</span>
-              <h3 class="news-row__title">Surfside hosts largest Jewish military sympo…</h3>
-              <span class="news-row__media media"><img src="/img/news-1.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
-              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-            </a>
-          </li>
-          <li class="news-row reveal">
-            <a class="news-row__link" href="/news/">
-              <span class="news-row__date">Feb 18, 2026</span>
-              <h3 class="news-row__title">Advocates, service members push for US…</h3>
-              <span class="news-row__media media"><img src="/img/news-2.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
-              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-            </a>
-          </li>
-          <li class="news-row reveal">
-            <a class="news-row__link" href="/news/">
-              <span class="news-row__date">Feb 18, 2026</span>
-              <h3 class="news-row__title">He Cried to His Mother in Prison: ‘I Also…</h3>
-              <span class="news-row__media media"><img src="/img/news-3.jpg" alt="" loading="lazy" width="280" height="180" sizes="(max-width: 720px) 96px, 168px" /></span>
-              <span class="news-row__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-            </a>
-          </li>
+          <ul class="news__list">${latest(3).map(newsRow).join('')}
           </ul>
+          <a class="btn btn--secondary news__all reveal" href="/news/">All stories ${chev}</a>
         </div>
       </div>
     </section>
