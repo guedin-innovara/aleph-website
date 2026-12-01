@@ -136,6 +136,9 @@
   .hero__aside { padding-bottom: 0; margin-top: var(--space-5); }
 }
 .hero__ctas .btn--primary { min-height: 56px; padding-inline: var(--space-5); font-size: var(--text-lg); }
+/* White primary over the photo; navy text keeps it the strongest action */
+.hero__ctas .btn--primary { background: #fff; color: var(--color-brand-dark); font-weight: 600; }
+.hero__ctas .btn--primary:hover { background: var(--color-shell); }
 .hero__ctas .btn--ghost { min-height: 56px; font-size: var(--text-lg); }
 
 /* Header while the hero is on screen: logo on a white tile, white controls */
