@@ -1,6 +1,23 @@
 import { layout, chev } from '../layout.js';
 import { icon, requestBtn as reqBtn, accordion as acc, collage, requestDrawer } from '../parts.js';
 import { hub, situations, requestForm } from '../content/need-help.js';
+import { PROGRAMS } from '../content/programs.js';
+
+// The programs behind each situation (situations are the entry point; programs hold the detail)
+const PROGRAMS_FOR = {
+  'just-arrested': ['alternative-sentencing', 'advocacy'],
+  'loved-one': ['prison-programs', 'advocacy'],
+  'family-support': ['family-services', 'emotional-support-programs'],
+  reentry: ['reentry-services'],
+  'religious-advocacy': ['advocacy'],
+  international: ['international-advocacy', 'immigration-affairs'],
+};
+const programLinks = (s) => {
+  const list = (PROGRAMS_FOR[s.slug] || []).map((slug) => PROGRAMS.find((p) => p.slug === slug)).filter(Boolean);
+  return list.length
+    ? `\n          <p class="situation__programs"><span>Programs behind this support</span>${list.map((p) => `<a href="/programs/${p.slug}/">${p.name} ${chev}</a>`).join('')}</p>`
+    : '';
+};
 
 // One template, one URL per situation. Every page carries all panels so the tabs can
 // switch in place (short fade + pushState); without JS the tabs are plain links.
@@ -72,7 +89,7 @@ const panel = (s, i, active) => `
             <p class="situation__intro">${s.intro}</p>
           </header>${s.steps ? steps(s) : ''}${s.helpTitle ? `\n          <h3 class="situation__help">${s.helpTitle}</h3>` : ''}${
   s.explorer ? explorer(s) : collageAndAccordion(s)
-}
+}${programLinks(s)}
         </article>`;
 
 const tabs = (activeIdx) => `

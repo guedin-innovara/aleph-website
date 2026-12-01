@@ -24,6 +24,7 @@ const NAV = [
     ['/resources/', 'Chaplains, attorneys &amp; officials', 'start-resources.jpg'],
   ]],
   ['About', [
+    ['/programs/', 'Our work', 'departments.jpg'],
     ['/about/our-story/', 'Our story', 'our-story.jpg'],
     ['/news/', 'Stories &amp; News', 'news-1.jpg'],
     ['/contact/', 'Contact', 'mission.jpg'],

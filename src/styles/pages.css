@@ -174,3 +174,69 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 @media (prefers-reduced-motion: reduce) {
   .person__photo img, .person__more .chev { transition: none; }
 }
+
+/* ---------- Program pages (template A) ---------- */
+/* What we do: copy beside a portrait photo (most program photos are 522px wide, so they stay small) */
+.program-what { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: var(--space-8); align-items: start; }
+.program-what__photo { aspect-ratio: 4 / 5; border-radius: var(--radius-card); }
+.program-what__photo img { object-position: var(--pos, 50% 50%); }
+.program-intro { display: grid; gap: var(--space-4); max-width: 62ch; font-size: var(--text-lg); line-height: 1.55; color: var(--color-text-2); }
+.program-intro p:first-child { color: var(--color-text); }
+.program-note { margin-top: var(--space-6); max-width: 62ch; padding-left: var(--space-4); border-left: 2px solid var(--color-coral); font-size: var(--text-sm); color: var(--color-text-2); }
+
+.svc-list { display: grid; }
+.svc {
+  position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-3);
+  padding-block: var(--space-5);
+}
+.svc:first-child { padding-top: 0; }
+.svc::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-line);
+  transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-out); transition-delay: inherit;
+}
+.svc.is-in::after { transform: scaleX(1); }
+.svc__n { padding-top: 0.45em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-3); }
+.svc h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); line-height: 1.2; }
+.svc p { margin-top: var(--space-1); max-width: 56ch; color: var(--color-text-2); }
+
+.checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-3) var(--space-6); margin-top: var(--space-6); }
+.checklist li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); align-items: start; line-height: 1.45; }
+.checklist .icon { width: 20px; height: 20px; margin-top: 0.1em; color: var(--color-brand); }
+.checklist__title { margin-top: var(--space-7); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); }
+.checklist__title + .checklist { margin-top: var(--space-4); }
+
+.program-quote { margin-top: var(--space-7); max-width: 54ch; }
+.program-quote__mark { width: 32px; height: 24px; color: var(--color-coral); }
+.program-quote blockquote { margin-top: var(--space-3); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.35; }
+.program-quote figcaption { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-text-2); }
+
+.leader-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-4); }
+.leader { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--space-4); padding: var(--space-2); border-radius: var(--radius-sm); transition: background-color var(--dur-base) var(--ease-out); }
+.leader .person__photo { margin: 0; }
+.leader .person__photo--initials { font-size: var(--text-lg); }
+.leader__name { display: block; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.2; }
+.leader__title { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--color-text-2); }
+.leader:hover { background: var(--color-shell); }
+.leader:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+.help-band__text a { color: var(--color-brand); font-weight: 600; white-space: nowrap; }
+.help-band__text a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .program-what { grid-template-columns: 1fr; }
+  .program-what__photo { order: -1; aspect-ratio: 4 / 3; max-width: 520px; border-radius: var(--radius-sm); }
+}
+@media (max-width: 720px) {
+  .checklist { grid-template-columns: 1fr; }
+  .svc { grid-template-columns: 2.5rem minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc::after { transform: none; transition: none; }
+}
+
+/* Situation panels (I Need Help): the programs that deliver this support */
+.situation__programs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--color-line); }
+.situation__programs span { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.situation__programs a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-weight: 600; color: var(--color-brand); }
+.situation__programs a .chev { width: 12px; height: 12px; transition: transform var(--dur-base) var(--ease-out); }
+.situation__programs a:hover .chev { transform: translateX(3px); }

@@ -16,6 +16,7 @@ execFileSync('npx', ['vite', 'build', '--base', './', '--outDir', 'dist-demo', '
 // Pages built from Aleph's real contact details stay out of the de-branded demo (links to them become "#")
 await rm(join(root, 'dist-demo', 'contact'), { recursive: true, force: true });
 await rm(join(root, 'dist-demo', 'about'), { recursive: true, force: true }); // real names, bios and policies
+await rm(join(root, 'dist-demo', 'programs'), { recursive: true, force: true }); // real teams, phones and leaders
 
 async function walk(dir) {
   const files = [];
