@@ -29,6 +29,8 @@
 .cart-pill { background: #f5f5f5; transition: background-color 150ms var(--ease-out); }
 .cart-pill:hover { background: #eaeaea; }
 .cart-pill.has-items .cart-pill__count { background: var(--color-coral); color: #fff; }
+/* The cart only appears once something is in it: an empty cart is noise for people looking for help */
+.cart-pill:not(.has-items) { display: none; }
 
 /* Light pages: header starts transparent with dark text */
 body:not(.page-home) .site-header { color: var(--color-text); }

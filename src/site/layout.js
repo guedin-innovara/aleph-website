@@ -4,23 +4,29 @@
 const arrow = '<svg class="icon"><use href="#i-arrow"/></svg>';
 export const chev = '<svg class="chev"><use href="#i-chev"/></svg>';
 
-// [href, label, short description (from approved Figma copy; omitted where none exists)]
-// Full-screen menu, grouped by intent. img: preview shown beside the list on wide screens
+// Full-screen menu, grouped by what the visitor came to do (UX review, Dec 2026): get help, give,
+// professional referrals, and about. [href, label, preview image, external?] — the image shows
+// beside the list on wide screens.
 const NAV = [
   ['Start', [
     ['/', 'Home', 'hero.jpg'],
   ]],
   ['Get help', [
     ['/i-need-help/', 'I Need Help', 'start-help.jpg'],
-    ['/resources/', 'Resources for Chaplains &amp; Officials', 'start-resources.jpg'],
+    ['https://alephmilitary.org/', 'Military members &amp; families', 'init-military.jpg', true],
   ]],
   ['Give', [
-    ['/i-want-to-help/', 'I Want to Help', 'start-give.jpg'],
+    ['/donate', 'Donate', 'start-give.jpg'],
+    ['/i-want-to-help/', 'Sponsor a need', 'want-to-help/hero-photo.jpg'],
     ['/i-want-to-help/volunteer/', 'Volunteer', 'want-to-help/volunteer-1.jpg'],
   ]],
+  ['For professionals', [
+    ['/resources/', 'Chaplains, attorneys &amp; officials', 'start-resources.jpg'],
+  ]],
   ['About', [
-    ['/about/our-story/', 'Our Story', 'our-story.jpg'],
-    ['/news/', 'In the News', 'news-1.jpg'],
+    ['/about/our-story/', 'Our story', 'our-story.jpg'],
+    ['/news/', 'Stories &amp; News', 'news-1.jpg'],
+    ['/contact/', 'Contact', 'mission.jpg'],
   ]],
 ];
 
@@ -49,6 +55,7 @@ const ICONS = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/>',
   gift: '<path d="M4.5 11h15v9h-15v-9ZM3 7h18v4H3V7Zm9 0v13M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7Zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7Z"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  phone: '<path d="M5.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3.5 6a2 2 0 0 1 2-2Z"/>',
   minus: '<path d="M6 12h12"/>',
   plus: '<path d="M12 6v12M6 12h12"/>',
   box: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/>',
@@ -99,8 +106,10 @@ ${NAV.map(
           <ul>
 ${items
   .map(
-    ([href, text]) =>
-      `            <li><a href="${href}" data-nav-i="${i}" style="--i:${i++}"${current === href ? ' aria-current="page"' : ''}><span>${text}</span></a></li>`
+    ([href, text, , external]) =>
+      `            <li><a href="${href}" data-nav-i="${i}" style="--i:${i++}"${current === href ? ' aria-current="page"' : ''}><span>${text}${
+        external ? ' <svg class="icon nav-panel__ext" aria-hidden="true"><use href="#i-arrow"/></svg><span class="visually-hidden"> (external site)</span>' : ''
+      }</span></a></li>`
   )
   .join('\n')}
           </ul>
@@ -112,7 +121,10 @@ ${links.map(([, , img], k) => `        <img src="/img/${img}" alt="" loading="la
       </div>
     </div>
     <div class="container nav-panel__foot">
-      <a class="nav-panel__contact" href="/contact">Contact us ${arrow}</a>
+      <p class="nav-panel__help">Need help now?
+        <a class="nav-panel__contact" href="tel:+13058645553">305-864-5553</a>
+        <a class="nav-panel__contact" href="/i-need-help/#support">Request support ${arrow}</a>
+      </p>
       <p>Since 1981 · Free support, regardless of background</p>
     </div>
   </nav>`;
@@ -162,7 +174,7 @@ const footer = () => `
       <ul>
         <li><a href="/privacy">Privacy Policy</a></li>
         <li><a href="/terms">Terms of Use</a></li>
-        <li><a href="/contact">Contact</a></li>
+        <li><a href="/contact/">Contact</a></li>
       </ul>
       <a class="btn btn--secondary btn--sm site-footer__top" href="#main" data-to-top>Back to top <svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>

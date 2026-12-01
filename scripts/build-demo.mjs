@@ -13,6 +13,8 @@ const out = join(root, 'dist-demo');
 const NAME = 'Nonprofit Demo';
 
 execFileSync('npx', ['vite', 'build', '--base', './', '--outDir', 'dist-demo', '--emptyOutDir'], { cwd: root, stdio: 'inherit' });
+// Pages built from Aleph's real contact details stay out of the de-branded demo (links to them become "#")
+await rm(join(root, 'dist-demo', 'contact'), { recursive: true, force: true });
 
 async function walk(dir) {
   const files = [];
