@@ -313,34 +313,76 @@
 
 /* ================= DARK BAND: IMPACT + DEPARTMENTS ================= */
 .dark-band { background: var(--color-surface-dark); color: #fff; }
-/* Pinned split chapter (ref. Flim). On wide screens the section is three screens tall and its
-   inner stays pinned: the photo circle opens from a dot (first 20% of the travel), a ring traces
-   the progress, and each figure takes its turn with its own photo crossfading into the circle. */
-.impact { position: relative; height: 300svh; }
+/* ================= IMPACT ================= */
+/* Interaction unchanged: on wide screens the section is three screens tall, its inner stays
+   pinned, and the scroll (--p) opens the stage, traces the ring, turns the orbit and hands each
+   figure over to the next. Visual language ref. Fourmula: light canvas, a pale shell with 40px
+   corners, near-black regular-weight type, rounded photo tiles, a black capsule readout. */
+.impact { position: relative; height: 300svh; background: var(--color-bg); }
 .impact__sticky {
   position: sticky;
   top: 0;
   height: 100svh;
+  padding: 84px var(--space-2) var(--space-2);
+}
+.impact__shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  border-radius: 40px;
+  background: var(--color-shell, #f1f0ec);
   overflow: hidden;
 }
-.impact__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: var(--space-9) var(--space-6);
-  background: var(--color-brand);
-}
-.impact__circle {
+.impact__stage { display: grid; place-items: center; padding: var(--space-6); }
+
+/* Orbit: a square container; sizes in container units so the ring, tiles and centre scale together */
+.impact__orbit {
   --open: clamp(0, calc(var(--p, 1) / 0.2), 1);
   position: relative;
-  width: min(100%, 68svh, 560px);
+  width: min(100%, 64svh, 600px);
   aspect-ratio: 1;
-  border-radius: 50%;
+  container-type: inline-size;
+}
+.impact__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.impact__ring circle { fill: none; }
+.impact__ring-track { stroke: rgb(42 43 46 / 0.14); stroke-width: 0.25; }
+.impact__ring-fill { stroke: var(--color-text); stroke-width: 0.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+
+/* The four tiles ride the ring (radius 41cqi) and the whole set turns a quarter with the scroll;
+   each tile counter-rotates so the photos stay upright. Odd tiles are diamonds, as in the reference. */
+.impact__thumbs { position: absolute; inset: 0; --turn: calc(var(--p, 1) * 90deg); }
+.impact__thumb {
+  --t: 17cqi;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--t);
+  height: var(--t);
+  margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  transform: rotate(calc(var(--a) + var(--turn))) translateY(-41cqi) rotate(calc(-1 * (var(--a) + var(--turn)))) scale(calc(0.6 + 0.4 * var(--open)));
+  opacity: calc(0.25 + 0.4 * var(--open));
+  transition: opacity 300ms var(--ease-out);
+}
+.impact__thumb > span { display: block; width: 100%; height: 100%; border-radius: 28%; overflow: hidden; background: var(--color-placeholder); box-shadow: 0 0 0 0 var(--color-text); transition: box-shadow 300ms var(--ease-out); }
+.impact__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.impact__thumb--diamond > span { transform: rotate(45deg) scale(0.82); }
+.impact__thumb--diamond img { transform: rotate(-45deg) scale(1.42); }
+.impact__thumb.is-active { opacity: 1; }
+.impact__thumb.is-active > span { box-shadow: 0 0 0 3px var(--color-shell, #f1f0ec), 0 0 0 4.5px var(--color-text); }
+
+/* Centre tile: the active photo, rounded square, grows in as the stage opens */
+.impact__circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50cqi;
+  aspect-ratio: 1;
+  border-radius: 33px;
   overflow: hidden;
-  background: var(--color-surface-dark);
-  clip-path: circle(calc(6% + 44% * var(--open)) at 50% 50%);
+  background: var(--color-placeholder);
+  transform: translate(-50%, -50%) scale(calc(0.55 + 0.45 * var(--open)));
 }
 .impact__photo {
   position: absolute;
@@ -355,91 +397,96 @@
   transition: opacity 120ms linear; /* scroll sets the opacity; this only smooths wheel steps */
 }
 .impact__photo.is-active { opacity: 1; }
-.impact__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-.impact__ring circle {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.6;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p, 1));
-  opacity: 0.85;
-}
+
+/* Editorial column */
 .impact__body {
   display: grid;
   align-content: center;
   justify-items: start;
   gap: var(--space-6);
-  padding: var(--space-9) var(--gutter);
-  max-width: calc(var(--container) / 2 + var(--gutter));
-  background: var(--color-surface-dark);
+  padding: var(--space-8) clamp(var(--space-6), 4vw, var(--space-9)) var(--space-8) var(--space-6);
 }
-.impact__body .section-head { margin-bottom: 0; }
+.impact__head { display: grid; gap: var(--space-3); }
 .impact__title {
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: var(--text-hero);
   line-height: 0.95;
-  transform: translateY(calc((1 - var(--open-title, clamp(0, calc(var(--p, 1) / 0.2), 1))) * 40px));
-  opacity: clamp(0.15, calc(var(--p, 1) / 0.2), 1);
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  opacity: calc(0.35 + 0.65 * var(--open, 1));
 }
+.impact { --open: clamp(0, calc(var(--p, 1) / 0.2), 1); }
+.impact__sub { font-size: var(--text-md); color: var(--color-text-3); }
+.impact__lead { max-width: 40ch; font-size: var(--text-md); line-height: 1.5; color: var(--color-text-3); }
+.impact__lead strong { font-weight: 500; color: var(--color-text); }
+
 .stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-6); width: 100%; }
 .stat {
   position: relative;
   display: flex;
   flex-direction: column-reverse;
   padding-block: var(--space-4);
-  border-bottom: 1px solid var(--color-line-inverse);
-  opacity: 0.32;
-  transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-bottom: 1px solid var(--color-line);
+  transition: opacity 400ms var(--ease-out);
 }
-.stat.is-active, .stat.is-done { opacity: 1; }
-.stat.is-active { transform: translateX(10px); }
-.stat::before { /* coral tick on the figure being told */
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: var(--space-4);
-  bottom: var(--space-4);
-  width: 2px;
-  background: var(--color-coral);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.stat.is-active::before { transform: scaleY(1); }
-.impact__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
-.impact__count { display: none; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-inverse-2); }
-.impact__count span { color: #fff; }
-
-/* Pinned (wide screens, motion allowed): the figures share one slot. --e comes from the scroll:
-   -1 waiting below · 0 settled · 1 gone up. Same curve as the photo crossfade, so they move 1:1. */
-.impact.is-pinned .impact__body { grid-template-rows: auto auto 1fr auto; height: 100%; align-content: stretch; padding-block: var(--space-9) var(--space-8); }
-.impact.is-pinned .stats { display: grid; grid-template-columns: 1fr; align-self: center; }
-.impact.is-pinned .stat {
-  --e: 0;
-  grid-area: 1 / 1;
-  padding: 0 0 0 var(--space-5);
-  border: 0;
-  /* opacity drops faster than the move, so the leaving figure is nearly gone before the next arrives */
-  opacity: clamp(0, calc(1 - max(var(--e), calc(var(--e) * -1)) * 1.8), 1);
-  transform: translateY(calc(var(--e) * -110px));
-  transition: none;
-}
-.impact.is-pinned .stat::before { left: 0; top: 0.35em; bottom: 0.2em; transform: scaleY(calc(1 - max(var(--e), calc(var(--e) * -1)))); transition: none; }
-.impact.is-pinned .stat dd { font-size: clamp(5rem, 2rem + 7vw, 9.5rem); line-height: 0.9; letter-spacing: -0.02em; }
-.impact.is-pinned .stat dt { margin-top: var(--space-4); max-width: 26ch; font-size: var(--text-sm); color: var(--color-text-inverse-2); }
-.impact.is-pinned .impact__count { display: block; margin-left: auto; }
 .stat:nth-last-child(-n + 2) { border-bottom: 0; }
 .stat dd {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-4xl);
   line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
-.stat dt {
-  margin-top: var(--space-2);
-  color: var(--color-text-inverse-2);
-  max-width: 30ch;
+.stat dt { display: flex; gap: var(--space-2); align-items: baseline; margin-top: var(--space-2); color: var(--color-text-3); max-width: 30ch; }
+.stat dt::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--color-text); transform: translateY(-1px); }
+
+/* Actions: near-black pill + black capsule readout with a progress bar (ref. the navigation capsule) */
+.impact__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.pill-btn {
+  display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-4);
+  border-radius: 999px; background: var(--color-text); color: #fff; font-size: var(--text-sm);
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
+.pill-btn:hover { background: #fff; color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-line); }
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+.impact__count {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.55);
+}
+.impact__count span { color: #fff; }
+.impact__count-bar { position: relative; width: 56px; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.impact__count-bar::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--p, 1)); }
+
+/* Pinned (wide screens, motion allowed): the figures share one slot. --e comes from the scroll:
+   -1 waiting below · 0 settled · 1 gone up. Same curve as the photo crossfade, so they move 1:1. */
+.impact.is-pinned .impact__body { grid-template-rows: auto auto 1fr auto; height: 100%; align-content: stretch; }
+.impact.is-pinned .stats { grid-template-columns: 1fr; align-self: center; }
+.impact.is-pinned .stat {
+  --e: 0;
+  grid-area: 1 / 1;
+  padding: 0;
+  border: 0;
+  /* opacity drops faster than the move, so the leaving figure is nearly gone before the next arrives */
+  opacity: clamp(0, calc(1 - max(var(--e), calc(var(--e) * -1)) * 1.8), 1);
+  transform: translateY(calc(var(--e) * -110px));
+  transition: none;
+}
+.impact.is-pinned .stat dd { font-size: clamp(5rem, 2rem + 7vw, 9.5rem); line-height: 0.9; }
+.impact.is-pinned .stat dt { margin-top: var(--space-4); max-width: 26ch; }
+.impact.is-pinned .impact__count { display: inline-flex; }
 
 .departments { padding-block: var(--space-section); }
 .departments__grid {
@@ -787,10 +834,11 @@
 @media (max-width: 1024px) {
   /* Not pinned below 1025px: the steps advance as the figures scroll past */
   .impact { height: auto; }
-  .impact__sticky { position: static; height: auto; grid-template-columns: 1fr; }
-  .impact__stage { padding-block: var(--space-9); }
-  .impact__circle { width: min(78vw, 460px); }
-  .impact__body { max-width: none; padding-block: var(--space-section); }
+  .impact__sticky { position: static; height: auto; padding: var(--space-section) var(--space-2) 0; }
+  .impact__shell { grid-template-columns: 1fr; height: auto; border-radius: 28px; }
+  .impact__stage { padding: var(--space-7) var(--space-4) 0; }
+  .impact__orbit { width: min(100%, 440px); }
+  .impact__body { padding: var(--space-6) var(--space-5) var(--space-7); }
   .news__grid { grid-template-columns: 1fr; }
   .site-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .site-footer__brand { grid-column: 1 / -1; }
@@ -836,6 +884,6 @@
 /* Reduced motion: Impact is not pinned (no extra scroll), everything shows in its settled state */
 @media (prefers-reduced-motion: reduce) {
   .impact { height: auto; }
-  .impact__sticky { position: static; height: auto; min-height: min(900px, 100svh); }
-  .stat.is-active { transform: none; }
+  .impact__sticky { position: static; height: auto; }
+  .impact__shell { height: auto; }
 }

@@ -135,35 +135,46 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- IMPACT + DEPARTMENTS (dark band) -->
-    <div class="dark-band on-dark">
-      <!-- Pinned split chapter (ref. Flim): the circle opens, then each figure takes its turn with its own photo -->
-      <section class="impact" data-progress="pin" data-steps="${IMPACT.length}" aria-labelledby="impact-title">
-        <div class="impact__sticky">
+    <!-- IMPACT (pinned; visual language ref. Fourmula): a pale rounded shell on the light canvas.
+         Left, an "orbit": the active photo in a rounded tile at the centre, the four photos as small
+         tiles riding a hairline ring that turns with the scroll while an ink arc traces progress.
+         Right, an editorial column where each figure takes its turn in one slot. -->
+    <section class="impact" data-progress="pin" data-steps="${IMPACT.length}" aria-labelledby="impact-title">
+      <div class="impact__sticky">
+        <div class="impact__shell">
           <div class="impact__stage">
-            <div class="impact__circle">
-              ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="1600" height="1600" sizes="(max-width: 1024px) 80vw, 560px" style="--pos: ${f.pos}" />`).join('\n              ')}
-              <svg class="impact__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1" /></svg>
+            <div class="impact__orbit">
+              <svg class="impact__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="impact__ring-track" cx="50" cy="50" r="41" /><circle class="impact__ring-fill" cx="50" cy="50" r="41" pathLength="1" /></svg>
+              <div class="impact__thumbs" aria-hidden="true">
+                ${IMPACT.map((f, i) => `<span class="impact__thumb${i % 2 ? ' impact__thumb--diamond' : ''}${i === 0 ? ' is-active' : ''}" style="--a: ${i * 90 - 45}deg"><span><img src="/img/${f.img}" alt="" loading="lazy" width="1600" height="1600" sizes="120px" style="--pos: ${f.pos}" /></span></span>`).join('\n                ')}
+              </div>
+              <div class="impact__circle">
+                ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="1600" height="1600" sizes="(max-width: 1024px) 60vw, 380px" style="--pos: ${f.pos}" />`).join('\n                ')}
+              </div>
             </div>
           </div>
           <div class="impact__body">
-            <header class="section-head">
-              <h2 class="section-title impact__title" id="impact-title">Our impact</h2>
-              <p class="section-caption">Every number represents a life touched.</p>
+            <header class="impact__head">
+              <p class="rail-label">Impact</p>
+              <h2 class="impact__title" id="impact-title">Our impact</h2>
+              <p class="impact__sub">Every number represents a life touched.</p>
             </header>
-            <p class="lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
-            <!-- On wide screens the figures share one slot: each rises in as its photo takes the circle -->
+            <p class="impact__lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
+            <!-- On wide screens the figures share one slot: each rises in as its photo takes the centre tile -->
             <dl class="stats">
               ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
             </dl>
             <div class="impact__foot">
-              <a class="btn btn--primary btn--sm" href="/about/impact/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
-              <p class="impact__count" aria-hidden="true"><span data-impact-index>01</span> / ${String(IMPACT.length).padStart(2, '0')}</p>
+              <a class="pill-btn" href="/about/impact/">See our work in action</a>
+              <p class="impact__count" aria-hidden="true"><span data-impact-index>01</span> / ${String(IMPACT.length).padStart(2, '0')}<i class="impact__count-bar"></i></p>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
+    <!-- DEPARTMENTS (dark band) -->
+    <div class="dark-band on-dark">
       <section class="departments" aria-labelledby="dept-title">
         <div class="container">
           <header class="section-head reveal">

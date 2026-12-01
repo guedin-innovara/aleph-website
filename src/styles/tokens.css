@@ -43,6 +43,7 @@
   --color-line: rgb(42 43 46 / 0.14);
   --color-line-inverse: rgb(255 255 255 / 0.22);
   --color-placeholder: #d9dcd6;
+  --color-shell: #f1f0ec;          /* pale rounded shells (ref. Fourmula feature shell), warmed to the paper */
 
   /* Type families */
   --font-display: "Hedvig Letters Serif Variable", "Hedvig Letters Serif Fallback", Georgia, serif;

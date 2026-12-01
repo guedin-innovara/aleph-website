@@ -199,6 +199,7 @@ function setupProgress(el) {
     // leaves upward (or waits below) through the 0.5-wide band around each step boundary.
     const steps = Number(el.dataset.steps);
     const photos = [...el.querySelectorAll('.impact__photo')];
+    const thumbs = [...el.querySelectorAll('.impact__thumb')];
     const stats = [...el.querySelectorAll('.stat')];
     const index = el.querySelector('[data-impact-index]');
     const counted = new Set();
@@ -215,6 +216,7 @@ function setupProgress(el) {
       if (i === current) return;
       current = i;
       if (index) index.textContent = String(i + 1).padStart(2, '0');
+      thumbs.forEach((t, k) => t.classList.toggle('is-active', k === i));
       stats.forEach((st, k) => {
         st.classList.toggle('is-active', k === i);
         st.classList.toggle('is-done', k < i);
