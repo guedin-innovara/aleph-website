@@ -3,7 +3,7 @@
 // "design prototype" banner, and makes every link and asset path relative.
 // The real site (dist/) is untouched. Usage: node scripts/build-demo.mjs
 import { execFileSync } from 'node:child_process';
-import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +111,16 @@ for (const file of (await walk(out)).filter((f) => /\.(html|css)$/.test(f))) {
   if (next !== t) await writeFile(file, next);
 }
 for (const f of (await walk(out)).filter((f) => f.endsWith('.avif'))) await rm(f);
+// File names can carry the brand too (story slugs): rename them and every reference to them
+for (const f of (await walk(join(out, 'img'))).filter((f) => /aleph/i.test(relative(out, f)))) {
+  const from = relative(out, f);
+  const to = from.replace(/aleph/gi, 'org');
+  await rename(f, join(out, to));
+  for (const page of (await walk(out)).filter((p) => /\.(html|css)$/.test(p))) {
+    const t = await readFile(page, 'utf8');
+    if (t.includes(from)) await writeFile(page, t.replaceAll(from, to));
+  }
+}
 await writeFile(join(out, 'img/logo.svg'), LOGO);
 await writeFile(join(out, 'favicon.svg'), FAVICON);
 
