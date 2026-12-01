@@ -352,29 +352,5 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- CLOSING CTA: the hero's promise returns as a left-aligned headline, then the two main journeys as
-         large path tiles (navy for help, pale shell for giving) -->
-    <section class="closing paper" aria-labelledby="closing-title">
-      <div class="container">
-        <div class="closing__head">
-          <h2 class="closing__title reveal" id="closing-title">No one alone.<br />No one forgotten.</h2>
-          <p class="closing__lede reveal">Whether you need support or want to give it, start here.</p>
-        </div>
-        <div class="closing__paths">
-          <a class="closing-path closing-path--help reveal" href="/i-need-help/">
-            <span class="closing-path__label">For you or a loved one</span>
-            <span class="closing-path__title">I Need Help</span>
-            <span class="closing-path__desc">Find support for your situation. Every request is handled with care and confidentiality.</span>
-            <span class="closing-path__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-          </a>
-          <a class="closing-path closing-path--give reveal" href="/i-want-to-help/">
-            <span class="closing-path__label">Give, sponsor or volunteer</span>
-            <span class="closing-path__title">I want to Help</span>
-            <span class="closing-path__desc">Make meaningful moments possible through giving, volunteering and support for our programs.</span>
-            <span class="closing-path__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-          </a>
-        </div>
-      </div>
-    </section>
 `,
   });
