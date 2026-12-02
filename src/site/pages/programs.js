@@ -52,7 +52,7 @@ const programPage = (pr) => {
           <ol class="svc-list">
 ${pr.services
   .map(
-    ([t, d], n) => `            <li class="svc reveal"><span class="svc__n" aria-hidden="true">${String(n + 1).padStart(2, '0')}</span><div><h3>${t}</h3>${d ? `<p>${d}</p>` : ''}</div></li>`
+    ([t, d, more], n) => `            <li class="svc reveal"><span class="svc__n" aria-hidden="true">${String(n + 1).padStart(2, '0')}</span><div><h3>${t}</h3>${d ? `<p>${d}</p>` : ''}${more ? `<p class="svc__more">${more}</p>` : ''}</div></li>`
   )
   .join('\n')}
           </ol>`
