@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { layout, chev } from '../layout.js';
 
+// Imported WordPress posts skip heading levels (an h4 straight after the h1). Remap the levels a
+// post actually uses, in order, to h2, h3… so screen-reader outlines stay continuous.
+const tidyHeadings = (html) => {
+  const used = [...new Set([...html.matchAll(/<h([2-6])\b/g)].map((m) => Number(m[1])))].sort();
+  const to = Object.fromEntries(used.map((l, i) => [l, Math.min(i + 2, 6)]));
+  // The original level stays as a class, so each heading keeps the size it was written with
+  return html.replace(/<(\/?)h([2-6])\b/g, (m, slash, l) => (slash ? `</h${to[l]}` : `<h${to[l]} data-level="${l}"`));
+};
+
 // Stories & News (template E): index + one page per article. Posts come from the old blog via
 // scripts/import-news.mjs (src/site/content/news.json); read fresh on every build.
 const POSTS = JSON.parse(readFileSync(new URL('../content/news.json', import.meta.url), 'utf8'));
@@ -72,7 +81,8 @@ const index = () => {
 const article = (p) => {
   const more = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3);
   return layout({
-    title: `${p.title.replace(/<[^>]+>/g, '')} — Aleph Institute`,
+    // Long headlines drop the site suffix so search results show the headline itself
+    title: ((t) => (t.length > 52 ? t : `${t} — Aleph Institute`))(p.title.replace(/<[^>]+>/g, '')),
     description: p.excerpt.slice(0, 160),
     bodyClass: 'page-news',
     label: 'Stories & News',
@@ -97,7 +107,7 @@ const article = (p) => {
           : ''
       }
       <div class="container">
-        <div class="prose">${p.html}</div>
+        <div class="prose">${tidyHeadings(p.html)}</div>
       </div>
     </article>
 

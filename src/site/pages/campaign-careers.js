@@ -34,7 +34,7 @@ const tier = (t) => `            <section class="gift-tier reveal" aria-label="$
 const campaign = () =>
   layout({
     title: `${C.name} · ${C.season} — Aleph Institute`,
-    description: C.lede,
+    description: `${C.name}: this Chanukah, give a personal gift to a child with a parent in prison. Gifts from $${C.tiers[0].price}.`,
     bodyClass: 'page-campaign',
     label: C.name,
     current: '/i-want-to-help/campaign/',

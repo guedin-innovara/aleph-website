@@ -269,6 +269,8 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 .prose h2, .prose h3, .prose h4 { margin-top: 1.8em; font-family: var(--font-display); font-weight: 400; line-height: 1.2; }
 .prose h2 { font-size: var(--text-2xl); }
 .prose h3, .prose h4 { font-size: var(--text-xl); }
+.prose [data-level="2"] { font-size: var(--text-2xl); }
+.prose [data-level="3"], .prose [data-level="4"], .prose [data-level="5"], .prose [data-level="6"] { font-size: var(--text-xl); }
 .prose a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 3px; }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose ul { list-style: disc; }

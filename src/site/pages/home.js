@@ -207,7 +207,7 @@ export const render = () =>
                 <div class="dept-row__inner">
                   <div class="dept-row__body">
                     <p class="dept-row__desc">${d.desc}</p>
-                    <a class="btn btn--secondary btn--sm dept-row__link" href="${d.href}">Learn more <svg class="chev"><use href="#i-chev"/></svg></a>
+                    <a class="btn btn--secondary btn--sm dept-row__link" href="${d.href}">Learn more<span class="visually-hidden"> about ${d.name}</span> <svg class="chev"><use href="#i-chev"/></svg></a>
                   </div>
                   <div class="dept-row__media media"><img src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 420px" style="--pos: ${d.pos}" /></div>
                 </div>

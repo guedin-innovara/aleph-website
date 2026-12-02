@@ -41,7 +41,7 @@ ${s.steps
             </ol>${
               s.note
                 ? `
-            <aside class="steps__note"><h3>${s.note.title}</h3><p>${s.note.body}</p></aside>`
+            <div class="steps__note" role="note"><h3>${s.note.title}</h3><p>${s.note.body}</p></div>`
                 : ''
             }
           </div>`;

@@ -35,7 +35,9 @@ for (const file of await walk(imgDir)) {
   if (SKIP.some((re) => re.test(rel))) continue;
   const base = rel.slice(0, -extname(rel).length);
   const { width } = await sharp(file).metadata();
-  const widths = [...new Set(WIDTHS.map((w) => Math.min(w, width)))];
+  // News thumbnails show at 96–168px, so they also get a 320px variant (sharp on 2x screens)
+  const sizesFor = rel.startsWith('news/') ? [320, ...WIDTHS] : WIDTHS;
+  const widths = [...new Set(sizesFor.map((w) => Math.min(w, width)))];
   const srcTime = await mtime(file);
   before += (await stat(file)).size;
   let smallestWebp = 0;
