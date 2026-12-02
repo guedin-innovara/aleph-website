@@ -11,7 +11,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist-pages');
 const BASE = process.env.PAGES_BASE || '/aleph-website/';
 
-execFileSync('npx', ['vite', 'build', '--base', BASE, '--outDir', 'dist-pages', '--emptyOutDir'], { cwd: root, stdio: 'inherit' });
+// The preview stays out of search results (NOINDEX) and gets absolute share-image URLs (SITE_URL),
+// so links pasted into chat or email show the right preview card.
+const SITE_URL = process.env.SITE_URL || `https://guedin-innovara.github.io${BASE.replace(/\/$/, '')}`;
+execFileSync('npx', ['vite', 'build', '--base', BASE, '--outDir', 'dist-pages', '--emptyOutDir'], {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, NOINDEX: '1', SITE_URL },
+});
 
 async function walk(dir) {
   const files = [];

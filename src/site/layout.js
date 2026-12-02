@@ -173,8 +173,7 @@ const footer = () => `
     <div class="container site-footer__legal">
       <p>© 2026 The Aleph Institute · A 501(c)(3) Nonprofit Organization</p>
       <ul>
-        <li><a href="/privacy">Privacy Policy</a></li>
-        <li><a href="/terms">Terms of Use</a></li>
+        <!-- Privacy Policy and Terms of Use go here once Aleph supplies the approved text -->
         <li><a href="/contact/">Contact</a></li>
       </ul>
       <a class="btn btn--secondary btn--sm site-footer__top" href="#main" data-to-top>Back to top <svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -190,6 +189,9 @@ const footer = () => `
 // Share image per section. Set SITE_URL when building for production so og:image is absolute
 // (e.g. `SITE_URL=https://example.org npm run build`); scrapers ignore relative image URLs.
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+// Preview builds (GitHub Pages) ask search engines not to index them, so they never compete
+// with aleph-institute.org in results.
+const NOINDEX = Boolean(process.env.NOINDEX);
 const ogImageFor = (current) =>
   current?.startsWith('/i-need-help') ? '/img/og-need-help.jpg' : current?.startsWith('/i-want-to-help') ? '/img/og-want-to-help.jpg' : '/img/og-home.jpg';
 
@@ -203,7 +205,7 @@ export function layout({ title, description, bodyClass = '', label, current, car
   <title>${title}</title>
   <meta name="description" content="${description}" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#375b83" />
+  <meta name="theme-color" content="#375b83" />${NOINDEX ? '\n  <meta name="robots" content="noindex, nofollow" />' : ''}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Aleph Institute" />
   <meta property="og:title" content="${title}" />

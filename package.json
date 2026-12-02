@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite --port 5173",
     "images": "node scripts/optimize-images.mjs",
-    "build": "node scripts/optimize-images.mjs && vite build",
-    "build:pages": "node scripts/optimize-images.mjs && node scripts/build-pages.mjs",
-    "preview": "vite preview"
+    "build": "node scripts/check-css.mjs && node scripts/optimize-images.mjs && vite build",
+    "build:pages": "node scripts/check-css.mjs && node scripts/optimize-images.mjs && node scripts/build-pages.mjs",
+    "preview": "vite preview",
+    "check:css": "node scripts/check-css.mjs"
   },
   "devDependencies": {
     "@capsizecss/core": "^4.1.3",

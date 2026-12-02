@@ -1,6 +1,6 @@
 // Renders every module in src/site/pages/ to a static HTML file at its `route`.
 // Run automatically by `npm run dev` / `npm run build`; `--watch` re-renders on change.
-import { readdir, mkdir, writeFile, watch } from 'node:fs/promises';
+import { readdir, mkdir, writeFile, rm, watch } from 'node:fs/promises';
 import { readdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -42,20 +42,43 @@ function pictureize(html) {
   });
 }
 
+// robots.txt + sitemap.xml in public/ (copied into the build). The sitemap needs absolute URLs,
+// so it is only written when SITE_URL is set; preview builds (NOINDEX) disallow crawling instead.
+async function writeSeoFiles(routes) {
+  const site = (process.env.SITE_URL || '').replace(/\/$/, '');
+  const pub = join(root, 'public');
+  const sitemap = join(pub, 'sitemap.xml');
+  if (process.env.NOINDEX) {
+    await writeFile(join(pub, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+    await rm(sitemap, { force: true });
+    return;
+  }
+  await writeFile(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${site}/sitemap.xml\n` : ''}`);
+  if (!site) return rm(sitemap, { force: true });
+  const urls = routes
+    .filter((r) => r.endsWith('index.html'))
+    .map((r) => `  <url><loc>${site}/${r.replace(/index\.html$/, '')}</loc></url>`)
+    .sort();
+  await writeFile(sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+}
+
 export async function generate() {
   const files = (await readdir(pagesDir)).filter((f) => f.endsWith('.js'));
   const bust = `?t=${Date.now()}`; // re-import fresh modules in watch mode
   let count = 0;
+  const routes = [];
   for (const file of files) {
     const mod = await import(pathToFileURL(join(pagesDir, file)).href + bust);
     const pages = mod.pages ? mod.pages() : [{ route: mod.route, html: mod.render() }];
     for (const { route, html } of pages) {
       const out = join(root, route);
+      routes.push(route);
       await mkdir(dirname(out), { recursive: true });
       await writeFile(out, pictureize(html).replaceAll('href="/donate"', `href="${DONATE_URL}"`));
       count++;
     }
   }
+  await writeSeoFiles(routes);
   console.log(`[generate] ${count} pages`);
   return files;
 }

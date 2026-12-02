@@ -43,10 +43,11 @@ const INITIATIVES = [
     lead: 'Helping students, young professionals and businesses',
     rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
     cta: 'Explore', href: 'https://www.p432.org/', img: 'init-432.jpg', pos: '50% 50%', alt: 'Students at their desks in a wood-panelled study hall listening to a Project 432 workshop' },
-  { title: 'AIW', from: '#3a747d', cells: ['Details pending', 'Awaiting approved copy'],
-    lead: 'Approved initiative description pending.',
-    rest: '',
-    cta: 'View resources', href: '/initiatives/aiw/', img: 'init-aiw.jpg', pos: '50% 50%', alt: 'Several hands stacked together in a show of support' },
+  // No page or approved copy yet: the chapter says so plainly and offers no dead link (href: '')
+  { title: 'AIW', from: '#3a747d', cells: ['New initiative', 'Launching soon'],
+    lead: 'A new Aleph initiative is on its way.',
+    rest: 'Its story and how to take part will be shared here soon.',
+    cta: '', href: '', img: 'init-aiw.jpg', pos: '50% 50%', alt: 'Several hands stacked together in a show of support' },
 ];
 
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
@@ -239,7 +240,7 @@ export const render = () =>
             </header>
             <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
             <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
-            <a class="btn btn--primary chapter__btn" href="${c.href}">${c.cta} <svg class="chev"><use href="#i-chev"/></svg></a>
+            ${c.href ? `<a class="btn btn--primary chapter__btn" href="${c.href}">${c.cta} <svg class="chev"><use href="#i-chev"/></svg></a>` : ''}
             <div class="chapter__media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 1040px" style="--pos: ${c.pos}; --zoom: ${c.zoom || 1}" /></div>
           </article>
         </li>`).join('\n        ')}
