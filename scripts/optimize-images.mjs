@@ -56,6 +56,20 @@ for (const file of await walk(imgDir)) {
     }
   }
 }
+// Pre-blurred copies for scroll scenes that dissolve a photo out of focus (the home hero).
+// Crossfading to a small, already-blurred image looks like a live blur at a fraction of the
+// cost of animating `filter: blur()` on a full-screen layer.
+const BLURS = [['hero.jpg', 'hero-blur.jpg']];
+for (const [src, name] of BLURS) {
+  const file = join(imgDir, src);
+  const out = join(outDir, name);
+  if ((await mtime(out)) < (await mtime(file))) {
+    await mkdir(outDir, { recursive: true });
+    await sharp(file).resize({ width: 640 }).blur(12).jpeg({ quality: 70, mozjpeg: true }).toFile(out);
+    made++;
+  }
+}
+
 let removed = 0;
 for (const f of await walk(outDir, /\.(avif|webp)$/i)) {
   if (!expected.has(f)) { await rm(f); removed++; }

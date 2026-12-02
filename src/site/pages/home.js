@@ -81,6 +81,7 @@ export const render = () =>
         <div class="hero__media media" data-hero-media>
           <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
           ${heroVideo()}
+          <img class="hero__blur" data-hero-blur data-no-picture src="/img/_opt/hero-blur.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
         </div>
         <div class="hero__veil" data-hero-veil aria-hidden="true"></div>
         <div class="container hero__content" data-hero-content>

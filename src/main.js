@@ -29,6 +29,7 @@ const hero = document.querySelector('[data-hero]');
 const heroMedia = document.querySelector('[data-hero-media]');
 const heroContent = document.querySelector('[data-hero-content]');
 const heroVeil = document.querySelector('[data-hero-veil]');
+const heroBlur = document.querySelector('[data-hero-blur]');
 const heroVideo = document.querySelector('[data-hero-video]');
 const scrollTimelines = CSS.supports('animation-timeline: scroll()');
 
@@ -40,6 +41,7 @@ function heroProgress() {
   return Math.min(1, Math.max(0, window.scrollY / Math.max(heroTravel(), 1)));
 }
 const phase = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 /* Scroll-scrubbed hero video (when HERO_VIDEO is set): eases currentTime toward the scroll
    position instead of jumping, so the camera move stays smooth on coarse wheel steps. */
@@ -62,7 +64,7 @@ function onScroll() {
     ticking = false;
     const travel = heroTravel();
     // Solid header once the scene has dissolved into the light (or after a still hero)
-    const heroEnd = travel > 0 ? travel * 0.35 : hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
+    const heroEnd = travel > 0 ? travel * 0.65 : hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
     header.classList.toggle('is-solid', hero ? window.scrollY > heroEnd : window.scrollY > 40);
 
     if (!hero || reduceMotion.matches) return;
@@ -73,11 +75,12 @@ function onScroll() {
     }
     // Fallback for browsers without scroll-driven animations; same phases as home.css
     if (!scrollTimelines) {
-      if (!heroVideo) heroMedia.style.transform = `scale(${1 + 0.5 * phase(p, 0, 0.55)})`;
-      const lift = phase(p, 0, 0.3);
+      if (!heroVideo) heroMedia.style.transform = `scale(${1 + 0.5 * easeInOut(phase(p, 0, 0.65))})`;
+      const lift = phase(p, 0, 0.25) ** 2;
       heroContent.style.transform = `translateY(${-64 * lift}px)`;
       heroContent.style.opacity = String(1 - lift);
-      heroVeil.style.opacity = String(phase(p, 0.3, 0.55));
+      if (heroBlur) heroBlur.style.opacity = String(easeInOut(phase(p, 0.35, 0.65)));
+      heroVeil.style.opacity = String(easeInOut(phase(p, 0.6, 0.85)));
     }
   });
 }

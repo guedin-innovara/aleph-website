@@ -1,12 +1,13 @@
 /* ================= HERO ================= */
 /* Scroll-scrubbed "camera push-in" (ref. Mercury): the section is taller than the viewport and
    its sticky stage stays pinned while scroll progress drives the scene. Phases (share of travel):
-   0–30% the copy lifts away · 0–55% the camera pushes into the embrace · 30–55% the scene
-   dissolves into the page's warm light · from 40% the next section rises out of that light.
+   0–25% the copy lifts away · 0–65% the camera pushes into the embrace · 35–65% the photo
+   drifts out of focus · 60–85% the blur dissolves into the page's warm light · from 60% the
+   next section rises out of that light.
    A scroll-scrubbed video can replace the photo later (see HERO_VIDEO in src/site/pages/home.js). */
 /* Set on the page, not the section, so the overlapping next section can read the travel too */
 .page-home {
-  --hero-travel: 150svh; /* extra scroll the sticky stage consumes (section height - 100svh) */
+  --hero-travel: 180svh; /* extra scroll the sticky stage consumes (section height - 100svh) */
   --hero-focus: 70% 36%; /* where the camera pushes in: the boy's face */
 }
 .hero {
@@ -16,7 +17,7 @@
 }
 /* The next section overlaps the last 60% of the travel, so it emerges from the dissolve;
    its paper texture fades in at the top so there is no seam over the light */
-.hero + .start { margin-top: calc(var(--hero-travel) * -0.6); }
+.hero + .start { margin-top: calc(var(--hero-travel) * -0.4); }
 .hero + .start::before { -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%); mask-image: linear-gradient(180deg, transparent, #000 40%); }
 
 /* Driven by the scroll position itself (no JS per frame). Browsers without scroll-driven
@@ -24,6 +25,7 @@
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .hero__media,
+    .hero__blur,
     .hero__content,
     .hero__veil {
       animation-fill-mode: both;
@@ -34,21 +36,27 @@
     }
     .hero__media { animation-name: hero-push; }
     .hero--video .hero__media { animation-name: none; } /* the footage carries the camera move */
+    .hero__blur { animation-name: hero-defocus; }
     .hero__content { animation-name: hero-lift; }
     .hero__veil { animation-name: hero-dissolve; }
   }
 }
+/* Each phase eases in and out on its own stretch of scroll, so the scene reads as three beats */
 @keyframes hero-push {
-  from { transform: scale(1); }
-  55%, to { transform: scale(1.5); }
+  from { transform: scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  65%, to { transform: scale(1.5); }
 }
 @keyframes hero-lift {
-  30% { opacity: 0; transform: translateY(-64px); }
-  to { opacity: 0; transform: translateY(-64px); }
+  from { animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); }
+  25%, to { opacity: 0; transform: translateY(-64px); }
+}
+@keyframes hero-defocus {
+  0%, 35% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  65%, 100% { opacity: 1; }
 }
 @keyframes hero-dissolve {
-  0%, 30% { opacity: 0; }
-  55%, 100% { opacity: 1; }
+  0%, 60% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  85%, 100% { opacity: 1; }
 }
 .hero__veil {
   position: absolute;
@@ -88,6 +96,16 @@
 .hero__media img,
 .hero__video { object-position: 60% 30%; }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Pre-blurred copy of the photo (scripts/optimize-images.mjs) crossfaded in as the camera settles.
+   Scaled up slightly so its soft edges never show inside the frame. */
+.hero__blur {
+  position: absolute;
+  inset: 0;
+  object-position: 60% 30%;
+  opacity: 0;
+  transform: scale(1.04);
+  will-change: opacity;
+}
 /* Top scrim so the header (logo, journeys, menu) stays legible over bright sky */
 .hero__media::before {
   content: "";
