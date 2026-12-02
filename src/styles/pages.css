@@ -321,3 +321,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 .jobs-policy { margin-top: var(--space-5); }
 .inline-link { color: var(--color-brand); font-weight: 600; }
 .inline-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* In-page jumps (Resources: chaplains / attorneys / officials) land below the fixed header */
+.contact-block[id] { scroll-margin-top: 88px; }
+.story-p + .svc-list, .story-p + .team-list { margin-top: var(--space-6); }
