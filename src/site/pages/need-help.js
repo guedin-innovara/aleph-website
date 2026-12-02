@@ -129,15 +129,23 @@ const render = (activeIdx) => {
     cart: true,
     preload: hub.image,
     main: `
-    <section class="nh-hero" data-progress="leave" aria-labelledby="nh-title">
-      <div class="nh-hero__media media"><img src="${hub.image}" alt="A woman sitting by a sunlit window, looking outside" width="1122" height="1402" fetchpriority="high" sizes="100vw" /></div>
-      <div class="container nh-hero__content">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a class="breadcrumb__back" href="/" aria-label="Back to Home"><svg class="chev"><use href="#i-chev-left"/></svg></a>
-          <ol><li><a href="/">Home</a></li><li aria-current="page">I Need Help</li></ol>
-        </nav>
-        <h1 class="nh-hero__title" id="nh-title">${hub.title}</h1>
-        <p class="nh-hero__lede">${hub.lede}</p>
+    <!-- "A window that opens": the photo starts as a rounded window beside the headline and opens
+         to the full right half as the page scrolls (pinned on wide screens; on phones it opens on
+         load so the situation tabs stay one short scroll away). need-help.css · WINDOW HERO -->
+    <section class="nh-hero nh-hero--window" data-progress="pin" aria-labelledby="nh-title">
+      <div class="nh-hero__stage">
+        <div class="nh-hero__media media">
+          <div class="nh-window"><img src="${hub.image}" alt="A woman sitting by a sunlit window, looking outside" width="1122" height="1402" fetchpriority="high" sizes="(max-width: 720px) 100vw, 62vw" /></div>
+        </div>
+        <div class="container nh-hero__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a class="breadcrumb__back" href="/" aria-label="Back to Home"><svg class="chev"><use href="#i-chev-left"/></svg></a>
+            <ol><li><a href="/">Home</a></li><li aria-current="page">I Need Help</li></ol>
+          </nav>
+          <h1 class="nh-hero__title" id="nh-title">${hub.title}</h1>
+          <p class="nh-hero__lede">${hub.lede}</p>
+          <p class="nh-hero__call">Need to talk now? <a href="tel:+13058645553"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> 305-864-5553</a></p>
+        </div>
       </div>
     </section>
 

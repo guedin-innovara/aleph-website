@@ -502,3 +502,78 @@ html:has(.drawer[open]) { overflow: hidden; }
   .step::after, .acc-item::after { transform: none; transition: none; }
   .reveal--curtain img { clip-path: none; transform: none; transition: none; }
 }
+
+/* ================= WINDOW HERO (I Need Help) =================
+   The photo starts as a rounded window beside the headline and opens to the full right half,
+   its soft edges fading in as it reaches the page. Wide screens: pinned for --travel and scrubbed
+   by scroll (--p from [data-progress="pin"] in main.js). Phones: it opens once on load, no pin,
+   so the situation tabs stay one short scroll away. Reduced motion: the open window, still. */
+.nh-hero--window .nh-hero__call { padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); background: rgb(255 255 255 / 0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: var(--text-sm); color: var(--color-text-2); }
+.nh-hero--window .nh-hero__call a { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-1); font-weight: 600; color: var(--color-brand); }
+.nh-hero--window .nh-hero__call .icon { width: 16px; height: 16px; }
+.nh-hero--window .nh-window { position: absolute; top: 0; right: 0; width: 62%; height: 100%; overflow: hidden; }
+.nh-hero--window .nh-hero__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 35%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.nh-hero--window .nh-hero__content { transform: none; opacity: 1; }
+
+@media (min-width: 721px) {
+  .nh-hero--window {
+    --travel: 55svh;
+    height: calc(100svh + var(--travel));
+    min-height: 0;
+    padding: 0;
+    display: block;
+    overflow: clip; /* not hidden: a hidden overflow would stop the stage from sticking */
+  }
+  .nh-hero__stage {
+    --l: clamp(0, var(--p, 0) / 0.85, 1);
+    --e: calc(var(--l) * (2 - var(--l))); /* ease-out */
+    --o: calc(1 - var(--e)); /* how closed the window still is */
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 620px;
+    display: flex;
+    align-items: flex-end;
+    padding: calc(88px + var(--space-6)) 0 var(--space-8);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .nh-hero--window .nh-window {
+    clip-path: inset(calc(var(--o) * 20%) calc(var(--o) * 9%) calc(var(--o) * 12%) calc(var(--o) * 22%) round calc(var(--o) * 28px));
+    /* edges that melt into the page only once the window is open */
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--o)) 0%, rgb(0 0 0 / calc(1 - var(--e) * 0.4)) 25%, #000 50%), linear-gradient(180deg, rgb(0 0 0 / var(--o)) 0%, #000 25%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--o)) 0%, rgb(0 0 0 / calc(1 - var(--e) * 0.4)) 25%, #000 50%), linear-gradient(180deg, rgb(0 0 0 / var(--o)) 0%, #000 25%);
+    mask-composite: intersect;
+  }
+  .nh-hero--window .nh-hero__media img { transform: scale(calc(1 + var(--o) * 0.14)); transform-origin: 60% 55%; }
+}
+
+@media (max-width: 720px) {
+  .page-need-help .nh-hero--window { padding: 0; }
+  .nh-hero__stage { position: relative; padding: 150px 0 var(--space-5); isolation: isolate; overflow: hidden; }
+  .nh-hero--window .nh-window {
+    left: 0;
+    width: 100%;
+    height: 240px;
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 50%, transparent 100%);
+    animation: window-open 1100ms var(--ease-out) 150ms both;
+  }
+  .nh-hero--window .nh-hero__media img { animation: window-settle 1400ms var(--ease-out) 150ms both; }
+}
+@keyframes window-open { from { clip-path: inset(14% 12% 22% 12% round 24px); } to { clip-path: inset(0 round 0); } }
+@keyframes window-settle { from { transform: scale(1.14); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nh-hero--window { --travel: 0px; }
+  .nh-hero--window .nh-window, .nh-hero--window .nh-hero__media img { animation: none; }
+}

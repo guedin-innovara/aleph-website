@@ -72,6 +72,28 @@ for (const [src, name] of BLURS) {
   }
 }
 
+// Cut-outs of the product illustrations for the I Want to Help hero, where they float over the
+// cream page: their white ground becomes transparency ("colour to alpha" against white, so the
+// soft watercolour edges fade out instead of leaving a halo). 640px stays sharp at the ≤ 19vw they show at.
+const CUTOUTS = ['tefillin', 'camp', 'family-aid', 'education', 'reentry-support', 'other-ways'];
+for (const name of CUTOUTS) {
+  const file = join(imgDir, 'want-to-help', `${name}.jpg`);
+  const out = join(outDir, 'want-to-help', `${name}-cut.webp`);
+  expected.add(out); // keep it through the stale-variant sweep below
+  if ((await mtime(out)) >= (await mtime(file))) continue;
+  const { data, info } = await sharp(file).resize({ width: 640 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const rgba = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0, j = 0; i < data.length; i += 3, j += 4) {
+    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    const a = 255 - Math.min(r, g, b); // how far the pixel is from white
+    const un = (c) => (a ? Math.round(Math.min(255, Math.max(0, (c - (255 - a)) * 255 / a))) : 0);
+    rgba[j] = un(r); rgba[j + 1] = un(g); rgba[j + 2] = un(b); rgba[j + 3] = a < 6 ? 0 : a;
+  }
+  await mkdir(dirname(out), { recursive: true });
+  await sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } }).webp({ quality: 76, alphaQuality: 80 }).toFile(out);
+  made++;
+}
+
 let removed = 0;
 for (const f of await walk(outDir, /\.(avif|webp)$/i)) {
   if (!expected.has(f)) { await rm(f); removed++; }

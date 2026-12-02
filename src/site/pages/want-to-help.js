@@ -38,6 +38,37 @@ const hero_ = (crumb, cta) => `
       </div>
     </section>`;
 
+// Sponsor hero, "the needs gather": the six things people can sponsor float around the headline
+// at different depths and, as the page scrolls, drift together and pour down into the list of
+// needs below. x/y/w: centre and width in % of the stage (desktop) · k: how fast it gathers ·
+// mx/my/mw: the same on phones, where they form a small cluster above the headline and stay put.
+const FLOAT = [
+  { id: 'tefillin', x: 60, y: 28, w: 22, k: 1.08, mx: 20, my: 34, mw: 36 },
+  { id: 'other-ways', x: 86, y: 24, w: 17, k: 1, mx: 52, my: 24, mw: 28 },
+  { id: 'camp', x: 77, y: 54, w: 27, k: 1.02, mx: 80, my: 42, mw: 38 },
+  { id: 'education', x: 57, y: 74, w: 18, k: 1.14, mx: 30, my: 78, mw: 30 },
+  { id: 'family-aid', x: 93, y: 70, w: 15, k: 1.05, mx: 60, my: 74, mw: 24 },
+  { id: 'reentry-support', x: 74, y: 89, w: 17, k: 1.1, mx: 88, my: 84, mw: 24 },
+];
+const gatherHero = (crumb, cta) => `
+    <section class="wh-gather" data-progress="pin" aria-labelledby="wh-title">
+      <div class="wh-gather__stage">
+        <div class="wh-cloud" aria-hidden="true">
+${FLOAT.map(
+  (f, i) => `          <div class="wh-item" style="--x: ${f.x}; --y: ${f.y}; --w: ${f.w}; --k: ${f.k}; --mx: ${f.mx}; --my: ${f.my}; --mw: ${f.mw}; --i: ${i}"><div class="wh-item__pop"><img src="/img/_opt/want-to-help/${f.id}-cut.webp" alt="" width="640" height="427" /></div></div>`
+).join('\n')}
+        </div>
+        <div class="container wh-gather__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol><li><a href="/">Home</a></li>${crumb}</ol>
+          </nav>
+          <h1 class="wh-gather__title" id="wh-title">${hero.title}</h1>
+          <p class="wh-gather__lede">${hero.lede}</p>
+          <a class="btn btn--primary" href="${cta.href}">${cta.label} ${chev}</a>
+        </div>
+      </div>
+    </section>`;
+
 const card = (n) => `
             <li class="need-card reveal" data-need="${n.id}" data-cat="${n.cat}" data-title="${n.title}" data-price="${n.price}" data-image="${n.image}">
               <div class="need-card__media media"><img src="${n.image}" alt="" loading="lazy" width="420" height="260" sizes="(max-width: 720px) 50vw, 300px" /></div>
@@ -87,8 +118,7 @@ const sponsor = () =>
     label: 'I Want to Help',
     current: '/i-want-to-help/',
     cart: true,
-    preload: hero.image,
-    main: `${hero_('<li><a href="/give/">Give</a></li><li aria-current="page">Sponsor a need</li>', { label: 'See all needs', href: '#needs' })}
+    main: `${gatherHero('<li><a href="/give/">Give</a></li><li aria-current="page">Sponsor a need</li>', { label: 'See all needs', href: '#needs' })}
 ${sectionNav('sponsor')}
 
     <section class="directory" id="needs" aria-label="Sponsor a specific need" data-directory>
