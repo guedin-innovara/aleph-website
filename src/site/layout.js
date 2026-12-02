@@ -26,7 +26,7 @@ const NAV = [
   ['About', [
     ['/programs/', 'Our work', 'departments.jpg'],
     ['/about/our-story/', 'Our story', 'our-story.jpg'],
-    ['/news/', 'Stories &amp; News', 'news-1.jpg'],
+    ['/news/', 'Stories &amp; News', 'news/military-chaplaincy-training-program-and-shabbaton.jpg'], // 1600px: the preview zooms 1.5x
     ['/contact/', 'Contact', 'mission.jpg'],
   ]],
 ];

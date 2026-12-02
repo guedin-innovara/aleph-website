@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { layout, chev } from '../layout.js';
 
 // Imported WordPress posts skip heading levels (an h4 straight after the h1). Remap the levels a
@@ -14,6 +16,19 @@ const tidyHeadings = (html) => {
 // scripts/import-news.mjs (src/site/content/news.json); read fresh on every build.
 const POSTS = JSON.parse(readFileSync(new URL('../content/news.json', import.meta.url), 'utf8'));
 export const latest = (n = 3) => POSTS.slice(0, n);
+
+// Many imported photos are small (300–800px). Knowing each one's size lets the pages show small
+// photos at their own size and shape instead of stretching them into a 900px frame.
+const DIMS = Object.fromEntries(
+  await Promise.all(
+    POSTS.filter((p) => p.image).map(async (p) => {
+      const m = await sharp(fileURLToPath(new URL(`../../../public${p.image}`, import.meta.url))).metadata();
+      return [p.image, { w: m.width, h: m.height }];
+    })
+  )
+);
+const HERO_W = 900; // article hero frame width
+const LEAD_MIN = 960; // the news-lead photo shows at up to 640px: 1.5x for sharp screens
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const fmtDate = (iso) => {
@@ -33,7 +48,10 @@ export const newsRow = (p) => `
           </li>`;
 
 const index = () => {
-  const [lead, ...rest] = POSTS;
+  // Lead with the newest story whose photo is sharp at lead size; every other story keeps date order
+  const lead = POSTS.find((p) => p.image && DIMS[p.image].w >= LEAD_MIN) || POSTS[0];
+  const rest = POSTS.filter((p) => p !== lead);
+  const leadTag = lead === POSTS[0] ? 'Latest' : 'Featured';
   return layout({
     title: 'Stories & News — Aleph Institute',
     description: 'Stories from people in prison, their families, volunteers and the Aleph team.',
@@ -56,7 +74,7 @@ const index = () => {
         <a class="news-lead reveal" href="/news/${lead.slug}/">
           <span class="news-lead__media media">${lead.image ? `<img src="${lead.image}" alt="" width="1200" height="800" sizes="(max-width: 900px) 100vw, 640px" />` : ''}</span>
           <span class="news-lead__text">
-            <span class="news-row__date"><time datetime="${lead.date}">${fmtDate(lead.date)}</time> · Latest</span>
+            <span class="news-row__date"><time datetime="${lead.date}">${fmtDate(lead.date)}</time> · ${leadTag}</span>
             <span class="news-lead__title">${lead.title}</span>
             <span class="news-lead__excerpt">${lead.excerpt}</span>
             <span class="news-lead__more">Read the story ${chev}</span>
@@ -76,6 +94,14 @@ const index = () => {
     </section>
 `,
   });
+};
+
+// Photos narrower than the frame keep their own size and shape (no upscaling, no 16:10 crop)
+const heroFrame = (src) => {
+  const { w, h } = DIMS[src];
+  return w >= HERO_W
+    ? `<div class="article-hero__frame media reveal reveal--curtain"><img src="${src}" alt="" width="${w}" height="${h}" sizes="(max-width: 900px) 100vw, 900px" /></div>`
+    : `<div class="article-hero__frame article-hero__frame--natural media reveal reveal--curtain" style="--w: ${w}px; --ratio: ${w} / ${h}"><img src="${src}" alt="" width="${w}" height="${h}" sizes="(max-width: ${w}px) 100vw, ${w}px" /></div>`;
 };
 
 const article = (p) => {
@@ -102,7 +128,7 @@ const article = (p) => {
         p.image
           ? `
       <div class="container article-hero">
-        <div class="article-hero__frame media reveal reveal--curtain"><img src="${p.image}" alt="" width="1600" height="1000" sizes="(max-width: 900px) 100vw, 900px" /></div>
+        ${heroFrame(p.image)}
       </div>`
           : ''
       }
