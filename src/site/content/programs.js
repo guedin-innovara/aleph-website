@@ -4,7 +4,7 @@
 // results still land on the right page. leaders: slugs from content/leadership.js.
 const S = (href, title, desc) => ({ href, title, desc });
 const HELP = {
-  arrested: S('/i-need-help/', 'Just arrested / pre-trial', 'Guidance from the very first days.'),
+  arrested: S('/i-need-help/just-arrested/', 'Just arrested / pre-trial', 'Guidance from the very first days.'),
   lovedOne: S('/i-need-help/loved-one/', 'A loved one in prison', 'Support for the person inside and their family.'),
   family: S('/i-need-help/family-support/', 'Family support', 'Help for spouses, parents and children.'),
   reentry: S('/i-need-help/reentry/', 'Coming home', 'Preparing for release and the months after.'),

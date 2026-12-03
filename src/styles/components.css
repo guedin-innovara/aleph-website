@@ -44,6 +44,11 @@
 .btn--donate { background: var(--color-coral-deep); color: #fff; } /* white on deep coral 4.5:1 (AA) */
 .btn--donate:hover { background: var(--color-coral-deeper); }
 
+.btn--call { background: var(--color-brand-dark); color: #fff; } /* help actions are navy; Donate keeps coral */
+.btn--call:hover { background: var(--color-brand-dark-hover); }
+.btn--help-outline { color: var(--color-brand-dark); box-shadow: inset 0 0 0 1.5px var(--color-brand-dark); }
+.btn--help-outline:hover { background: var(--color-brand-dark); color: #fff; }
+
 .on-dark .btn--primary { background: #fff; color: var(--color-brand-dark); }
 .on-dark .btn--primary:hover { background: var(--color-shell); }
 .on-dark .btn--secondary { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
@@ -313,3 +318,33 @@
   }
 }
 
+
+/* ---------- Header: Get help (I Need Help brief, Dec 2026) ----------
+   Navy outline left of Donate on every page; filled navy on the I Need Help pages; white outline
+   over the home photo. From 1100px it carries the number. On phones it is a 40px phone icon (its
+   name "Get help" stays for screen readers), the empty cart stays out and the gaps tighten, so
+   logo, Get help, Donate and the menu fit from 320px. */
+.header-help { color: var(--color-brand-dark); box-shadow: inset 0 0 0 1.5px currentColor; gap: var(--space-2); }
+.header-help:hover { background: var(--color-brand-dark); color: #fff; box-shadow: inset 0 0 0 1.5px var(--color-brand-dark); }
+.header-help.is-current { background: var(--color-brand-dark); color: #fff; }
+.header-help.is-current:hover { background: var(--color-brand-dark-hover); }
+.page-home .site-header:not(.is-solid) .header-help { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.75); }
+.page-home .site-header:not(.is-solid) .header-help:hover { background: #fff; color: var(--color-brand-dark); }
+.menu-open .site-header .header-help:not(.is-current) { color: var(--color-brand-dark); box-shadow: inset 0 0 0 1.5px currentColor; }
+.header-help__num { display: none; font-variant-numeric: tabular-nums; }
+@media (min-width: 1100px) { .header-help__num { display: inline; } }
+.logo { flex-shrink: 0; }
+@media (max-width: 560px) {
+  .site-header__bar { gap: var(--space-2-5); }
+  .site-header__actions { gap: var(--space-2); }
+  .site-header__actions .btn--sm { --btn-h: 44px; } /* 44px touch targets on phones */
+  .menu-toggle { width: 44px; height: 44px; }
+  .header-help { width: 44px; padding: 0; }
+  .header-help__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .header-donate { padding-inline: var(--space-3); }
+}
+@media (max-width: 359px) {
+  .site-header .logo, .site-header.is-solid .logo { height: 34px; }
+  .header-donate__heart { display: none; }
+  .site-header .header-donate { padding-inline: 12px; }
+}

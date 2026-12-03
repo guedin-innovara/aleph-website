@@ -1,187 +1,181 @@
-import { layout, chev } from '../layout.js';
-import { icon, requestBtn as reqBtn, accordion as acc, collage, requestDrawer } from '../parts.js';
-import { hub, situations, requestForm } from '../content/need-help.js';
+import { layout, chev, PHONE, TEL } from '../layout.js';
+import { icon, helpActions, phoneBar, callbackForm } from '../parts.js';
+import { picker, situations, HOURS, AFTER_HOURS, CALLBACK_TIME } from '../content/need-help.js';
 import { PROGRAMS } from '../content/programs.js';
 
-// The programs behind each situation (situations are the entry point; programs hold the detail)
-const PROGRAMS_FOR = {
-  'just-arrested': ['alternative-sentencing', 'advocacy'],
-  'loved-one': ['prison-programs', 'advocacy'],
-  'family-support': ['family-services', 'emotional-support-programs'],
-  reentry: ['reentry-services'],
-  'religious-advocacy': ['advocacy'],
-  international: ['international-advocacy', 'immigration-affairs'],
-};
-const programLinks = (s) => {
-  const list = (PROGRAMS_FOR[s.slug] || []).map((slug) => PROGRAMS.find((p) => p.slug === slug)).filter(Boolean);
-  return list.length
-    ? `\n          <p class="situation__programs"><span>Programs behind this support</span>${list.map((p) => `<a href="/programs/${p.slug}/">${p.name} ${chev}</a>`).join('')}</p>`
-    : '';
-};
-
-// One template, one URL per situation. Every page carries all panels so the tabs can
-// switch in place (short fade + pushState); without JS the tabs are plain links.
-// In Figma there is no separate hub: /i-need-help/ is the "Just arrested" view.
+// I Need Help flow (brief "Aleph: I Need Help flow", Dec 3 2026). Someone whose family member was
+// just arrested reaches a person in one tap: /i-need-help/ asks what is happening (arrest first),
+// each situation page puts Call and Request a callback before any explanation, and one callback
+// form (name and phone) replaces the old eight-field drawer. Styles: need-help.css · HELP FLOW.
 
 const BASE = '/i-need-help/';
-const urlFor = (s, i) => (i === 0 ? BASE : `${BASE}${s.slug}/`);
-const requestBtn = (s, label) => reqBtn(s.slug, label);
+const program = (slug) => PROGRAMS.find((p) => p.slug === slug);
+const back = (href, label) =>
+  `<a class="back-link" href="${href}"><svg class="chev" aria-hidden="true"><use href="#i-chev-left"/></svg> ${label}</a>`;
 
-const steps = (s) => `
-          <div class="steps${s.note ? ' steps--with-note' : ''}" style="--steps:${s.steps.length}">
-            <ol class="steps__list">
-${s.steps
-  .map(
-    (st, n) => `              <li class="step reveal" style="--i:${n}">
-                <span class="step__n" aria-hidden="true">${st.n}</span>
-                <div><h3 class="step__title">${st.title}</h3><p class="step__body">${st.body}</p></div>
-              </li>`
-  )
-  .join('\n')}
-            </ol>${
-              s.note
-                ? `
-            <div class="steps__note" role="note"><h3>${s.note.title}</h3><p>${s.note.body}</p></div>`
-                : ''
-            }
-          </div>`;
-
-const accordion = (s) => acc(s.slug, s.items);
-
-const collageAndAccordion = (s) => `
-          <div class="situation__body">
-${collage(s.images, s.alts)}
-            <div class="situation__support">${accordion(s)}
-              ${requestBtn(s)}
-            </div>
-          </div>`;
-
-// Family Support: vertical option list + detail card (Figma "Support explorer")
-const explorer = (s) => `
-          <div class="explorer" data-explorer>
-            <div class="explorer__list" role="tablist" aria-label="${s.helpTitle}" aria-orientation="vertical">
-${s.explorer
-  .map(
-    (opt, n) => `              <button type="button" role="tab" class="explorer__tab" id="ex-${s.slug}-${n}-tab" aria-controls="ex-${s.slug}-${n}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}">${icon(opt.icon)}<span>${opt.title}</span></button>`
-  )
-  .join('\n')}
-            </div>
-            <div class="explorer__panels">
-${s.explorer
-  .map(
-    (opt, n) => `              <div class="explorer__panel" role="tabpanel" id="ex-${s.slug}-${n}" aria-labelledby="ex-${s.slug}-${n}-tab"${n === 0 ? '' : ' hidden'}>
-                <div class="explorer__media media"><img src="${opt.image}" alt="${opt.alt}" loading="lazy" width="972" height="286" sizes="(max-width: 720px) 100vw, 860px" /></div>
-                <h3 class="explorer__title">${opt.title}</h3>
-                <p class="explorer__body">${opt.body}</p>${
-                  opt.tags ? `\n                <ul class="explorer__tags">${opt.tags.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''
-                }
-                ${requestBtn(s)}
-              </div>`
-  )
-  .join('\n')}
-            </div>
-          </div>`;
-
-const panel = (s, i, active) => `
-        <article class="situation situation--${s.head}" id="situation-${s.slug}" data-situation="${s.slug}" data-url="${urlFor(s, i)}" data-title="${s.plainTitle}"${active ? '' : ' hidden'}>
-          <header class="situation__head">
-            <h2 class="situation__title">${s.title}</h2>
-            <p class="situation__intro">${s.intro}</p>
-          </header>${s.steps ? steps(s) : ''}${s.helpTitle ? `\n          <h3 class="situation__help">${s.helpTitle}</h3>` : ''}${
-  s.explorer ? explorer(s) : collageAndAccordion(s)
-}${programLinks(s)}
-        </article>`;
-
-const tabs = (activeIdx) => `
-        <nav class="support-tabs" aria-label="Situations">
-          <ul data-scroll-fade data-ink>
-${situations
-  .map(
-    (s, i) =>
-      `            <li><a href="${urlFor(s, i)}" data-tab="${s.slug}"${i === activeIdx ? ' aria-current="page"' : ''}>${s.tab}</a></li>`
-  )
-  .join('\n')}
-          </ul>
-        </nav>`;
-
-const drawer = () =>
-  requestDrawer({
-    title: requestForm.title,
-    intro: requestForm.intro,
-    roles: requestForm.roles,
-    select: {
-      label: 'How can we help',
-      name: 'situation',
-      options: [...situations.map((s) => ({ value: s.slug, label: s.plainTitle })), { value: 'other', label: 'Something else' }],
-    },
-    submit: requestForm.submit,
-    privacy: requestForm.privacy,
+const page = ({ title, current = BASE, main, description }) =>
+  layout({
+    title,
+    description,
+    bodyClass: 'page-need-help page-help-flow',
+    label: 'I Need Help',
+    current,
+    cart: true,
+    main,
   });
 
-const render = (activeIdx) => {
-  const active = situations[activeIdx];
-  return layout({
-    title: activeIdx === 0 ? 'I Need Help — Aleph Institute' : `${active.plainTitle} — I Need Help — Aleph Institute`,
-    description: hub.lede,
-    bodyClass: 'page-need-help',
-    label: 'I Need Help',
-    current: '/i-need-help/',
-    cart: true,
-    preload: hub.image,
+/* ---------- Screen 2: the picker ---------- */
+const pickerPage = () =>
+  page({
+    title: 'I Need Help — Aleph Institute',
+    description: 'Someone was just arrested, or is in prison, or coming home? Talk to a person at Aleph: free and confidential. Call 305-864-5553.',
     main: `
-    <!-- "A window that opens": the photo starts as a rounded window beside the headline and opens
-         to the full right half as the page scrolls (pinned on wide screens; on phones it opens on
-         load so the situation tabs stay one short scroll away). need-help.css · WINDOW HERO -->
-    <section class="nh-hero nh-hero--window" data-progress="pin" aria-labelledby="nh-title">
-      <div class="nh-hero__stage">
-        <div class="nh-hero__media media">
-          <div class="nh-window"><img src="${hub.image}" alt="A woman sitting by a sunlit window, looking outside" width="1122" height="1402" fetchpriority="high" sizes="(max-width: 720px) 100vw, 62vw" /></div>
-        </div>
-        <div class="container nh-hero__content">
-          <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a class="breadcrumb__back" href="/" aria-label="Back to Home"><svg class="chev"><use href="#i-chev-left"/></svg></a>
-            <ol><li><a href="/">Home</a></li><li aria-current="page">I Need Help</li></ol>
-          </nav>
-          <h1 class="nh-hero__title" id="nh-title">${hub.title}</h1>
-          <p class="nh-hero__lede">${hub.lede}</p>
-          <p class="nh-hero__call">Need to talk now? <a href="tel:+13058645553"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> 305-864-5553</a></p>
-        </div>
-      </div>
-    </section>
+    <section class="help-page help-picker" aria-labelledby="picker-title">
+      <div class="container help-page__col">
+        ${back('/', 'Home')}
+        <h1 class="help-page__title" id="picker-title">${picker.title}</h1>
+        <p class="help-page__lede">${picker.lede}</p>
 
-    <section class="support" id="support" aria-labelledby="support-title">
-      <div class="container">
-        <div class="rail-layout support__intro">
-          <div class="rail-layout__rail"><p class="rail-label reveal">Support</p></div>
-          <header class="rail-layout__main support__head reveal">
-            <h2 class="support__title" id="support-title">${hub.supportTitle}</h2>
-            <p class="section-caption">${hub.supportCaption}</p>
-          </header>
+        <div class="arrest-card on-dark">
+          <h2 class="arrest-card__title"><a href="${BASE}just-arrested/">${picker.arrest.title}</a></h2>
+          <p class="arrest-card__text">${picker.arrest.text}</p>
+          <div class="arrest-card__actions">
+            <a class="btn btn--primary" href="${TEL}">${icon('phone')} Call now</a>
+            <a class="btn btn--secondary" href="${BASE}just-arrested/">What to do</a>
+          </div>
         </div>
-${tabs(activeIdx)}
-        <div class="support__panels" data-situations>
-${situations.map((s, i) => panel(s, i, i === activeIdx)).join('\n')}
-        </div>
-      </div>
-    </section>
 
-    <section class="help-band-wrap" aria-labelledby="band-title">
-      <div class="container rail-layout">
-        <div class="rail-layout__rail"><p class="rail-label reveal">Contact</p></div>
-        <div class="rail-layout__main help-band reveal">
-          <h2 class="help-band__title" id="band-title">${hub.band.title}</h2>
-          <p class="help-band__text"><strong>${hub.band.strong}</strong> ${hub.band.text}</p>
-          <a class="btn btn--primary" href="${hub.band.href}">${hub.band.cta} ${chev}</a>
+        <ul class="picker-rows">
+${picker.rows
+  .map(
+    (r) => `          <li><a class="picker-row" href="${BASE}${r.slug}/"><span class="picker-row__title">${r.title}</span><span class="picker-row__line">${r.line}</span>${chev}</a></li>`
+  )
+  .join('\n')}
+          <li><a class="picker-row picker-row--pro" href="${picker.pro.href}"><span class="picker-row__title">${picker.pro.title}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+        </ul>
+
+        <div class="not-sure">
+          <h2 class="not-sure__title">${picker.notSure.title}</h2>
+          <p>Call <a href="${TEL}">${PHONE}</a> ${picker.notSure.text}</p>
+          <a class="btn btn--help-outline" href="${BASE}callback/">Request a callback</a>
         </div>
+
+        <ul class="promises">
+${picker.promises.map(([b, t]) => `          <li>${icon('check')}<span><strong>${b}</strong> ${t}</span></li>`).join('\n')}
+        </ul>
       </div>
     </section>
-${drawer()}
-`,
+${phoneBar()}`,
+  });
+
+/* ---------- Screen 3: the situation template ---------- */
+const block = (id, title, body) => `
+        <section class="help-block" aria-labelledby="${id}-title"${id === 'gather' ? ' id="gather"' : ''}>
+          <h2 class="help-block__title" id="${id}-title">${title}</h2>${body}
+        </section>`;
+
+const situationPage = (s) => {
+  const progs = (s.programs || []).map(program).filter(Boolean);
+  return page({
+    title: `${s.plainTitle} — I Need Help — Aleph Institute`,
+    description: s.lede.slice(0, 160),
+    current: BASE,
+    main: `
+    <article class="help-page situation-page" aria-labelledby="sit-title">
+      <div class="container help-page__col">
+        ${back(BASE, 'All situations')}
+        <div class="situation-page__top">
+          <div>
+            <h1 class="help-page__title" id="sit-title">${s.title}</h1>
+            <p class="help-page__lede">${s.lede}</p>
+${helpActions({ callback: '#callback', hours: [HOURS, AFTER_HOURS] })}
+          </div>
+          <div class="situation-page__photo media"><img src="${s.image}" alt="${s.alt}" width="${s.size[0]}" height="${s.size[1]}" sizes="(max-width: 720px) 100vw, 380px" /></div>
+        </div>
+${
+  s.gather
+    ? block(
+        'gather',
+        'Before you call, gather what you can',
+        `
+          <p class="help-block__intro">${s.gather.intro}</p>
+          <ul class="checklist">
+${s.gather.items.map((it) => `            <li>${icon('check')}<span>${it}</span></li>`).join('\n')}
+          </ul>`
+      )
+    : ''
+}${block(
+      'can',
+      'What Aleph can do',
+      `
+          <ol class="can-list">
+${s.can
+  .map((c) => {
+    const p = c.program && program(c.program);
+    return `            <li><h3>${c.title}</h3><p>${c.body}</p>${p ? `<a class="inline-link" href="/programs/${p.slug}/">${p.name} ${chev}</a>` : ''}</li>`;
+  })
+  .join('\n')}
+          </ol>`
+    )}${s.note ? `\n        <div class="help-note" role="note"><p>${s.note}</p></div>` : ''}${
+      s.call
+        ? block(
+            'call',
+            'What happens when you call',
+            `
+          <ol class="call-steps">
+${s.call.map(([t, b]) => `            <li><h3>${t}</h3><p>${b}</p></li>`).join('\n')}
+          </ol>`
+          )
+        : ''
+    }${
+      s.faq
+        ? block(
+            'faq',
+            'Questions people ask',
+            `
+          <div class="faq">
+${s.faq.map(([q, a], n) => `            <details${n === 0 ? ' open' : ''}><summary>${q}<span class="faq__sign" aria-hidden="true"></span></summary><p>${a}</p></details>`).join('\n')}
+          </div>`
+          )
+        : ''
+    }
+        <section class="help-block callback-box" id="callback" aria-labelledby="callback-title">
+          <h2 class="help-block__title" id="callback-title">Rather we call you?</h2>
+          <p class="help-block__intro">Two details and a person from Aleph calls you back ${CALLBACK_TIME}.</p>
+${callbackForm({ situation: s.slug, gatherHref: s.gather ? '#gather' : `${BASE}just-arrested/#gather`, callbackTime: CALLBACK_TIME })}
+        </section>${
+          progs.length
+            ? `
+        <p class="help-programs">The programs behind this help: ${progs.map((p) => `<a class="inline-link" href="/programs/${p.slug}/">${p.name}</a>`).join(progs.length === 2 ? ' and ' : ', ')}.</p>`
+            : ''
+        }
+      </div>
+    </article>
+${phoneBar('#callback')}`,
   });
 };
 
-export const pages = () =>
-  situations.map((s, i) => ({
-    route: i === 0 ? 'i-need-help/index.html' : `i-need-help/${s.slug}/index.html`,
-    html: render(i),
-  }));
+/* ---------- Screen 4: the callback page ---------- */
+const callbackPage = () =>
+  page({
+    title: 'Request a callback — I Need Help — Aleph Institute',
+    description: 'Leave a name and a phone number and a person from Aleph will call you back. Free and confidential.',
+    main: `
+    <section class="help-page callback-page" aria-labelledby="cb-title">
+      <div class="container help-page__col">
+        <div class="callback-page__bar">
+          ${back(BASE, 'Back').replace('class="back-link"', 'class="back-link" data-back')}
+          <a class="callback-page__call" href="${TEL}">${icon('phone')} Call instead</a>
+        </div>
+        <h1 class="help-page__title" id="cb-title">We will call you back.</h1>
+        <p class="help-page__lede">Leave a number. A person from Aleph will call you ${CALLBACK_TIME}.</p>
+${callbackForm({ full: true, callbackTime: CALLBACK_TIME })}
+      </div>
+    </section>`,
+  });
+
+export const pages = () => [
+  { route: 'i-need-help/index.html', html: pickerPage() },
+  ...situations.map((s) => ({ route: `i-need-help/${s.slug}/index.html`, html: situationPage(s) })),
+  { route: 'i-need-help/callback/index.html', html: callbackPage() },
+];

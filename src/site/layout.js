@@ -3,6 +3,9 @@
 
 const arrow = '<svg class="icon"><use href="#i-arrow"/></svg>';
 export const chev = '<svg class="chev"><use href="#i-chev"/></svg>';
+// Aleph's help line, used by every Call button (I Need Help brief, Dec 3 2026)
+export const PHONE = '305-864-5553';
+export const TEL = 'tel:+13058645553';
 
 // Full-screen menu, grouped by what the visitor came to do (UX review, Dec 2026): get help, give,
 // professional referrals, and about. [href, label, preview image, external?] — the image shows
@@ -76,12 +79,15 @@ const logo = () => `
         <span class="logo__fallback" aria-hidden="true">aleph<small>Institute</small></span>
       </a>`;
 
-// Same header on every page: Donate, giving cart and menu. On the home hero only Donate shows;
-// the cart and menu slide in once the hero is passed (components.css).
-const header = () => `
+// Same header on every page: Get help, Donate, giving cart and menu. Get help (navy) sits left of
+// Donate (coral) everywhere, the home hero included; it is filled on the I Need Help pages and adds
+// the number from 1100px. On phones it is a phone icon with "Get help" as its name. The cart folds
+// in after the home hero, and on phones shows only once it has items (components.css).
+const header = (current = '') => `
   <header class="site-header" data-header>
     <div class="container site-header__bar">${logo()}
       <div class="site-header__actions">
+        <a class="btn btn--sm header-help${current.startsWith('/i-need-help') ? ' is-current' : ''}" href="/i-need-help/"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span class="header-help__label">Get help</span><span class="header-help__num" aria-hidden="true"> · ${PHONE}</span></a>
         <a class="btn btn--donate btn--sm header-donate" href="/donate"><svg class="icon header-donate__heart" aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>
         <a class="cart-pill" href="/i-want-to-help/#cart" aria-label="Giving cart, 0 items" data-cart-pill>
           <svg class="icon"><use href="#i-cart"/></svg><span class="cart-pill__count" data-cart-count>0</span>
@@ -124,7 +130,7 @@ ${links.map(([, , img], k) => `        <img src="/img/${img}" alt="" loading="la
     <div class="container nav-panel__foot">
       <p class="nav-panel__help">Need help now?
         <a class="nav-panel__contact" href="tel:+13058645553">305-864-5553</a>
-        <a class="nav-panel__contact" href="/i-need-help/#support">Request support ${arrow}</a>
+        <a class="nav-panel__contact" href="/i-need-help/callback/">Request a callback ${arrow}</a>
       </p>
       <p>Since 1981 · Free support, regardless of background</p>
     </div>
@@ -224,7 +230,7 @@ ${
 ${sprite}
 
   <a class="skip-link" href="#main">Skip to content</a>
-${header()}
+${header(current)}
 ${navPanel(current)}
 
   <main id="main" tabindex="-1">${main}

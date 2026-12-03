@@ -1,4 +1,5 @@
-import { layout, chev } from '../layout.js';
+import { layout, chev, PHONE, TEL } from '../layout.js';
+import { HOURS } from '../content/need-help.js';
 import { latest, newsRow } from './news.js';
 
 export const route = 'index.html';
@@ -90,11 +91,21 @@ export const render = () =>
           <div class="hero__aside">
           <p class="hero__lede">Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
           <div class="hero__ctas">
-            <a class="btn btn--primary" href="/i-need-help/"><svg class="icon"><use href="#i-people"/></svg> I Need Help <svg class="chev"><use href="#i-chev"/></svg></a>
-            <a class="btn btn--secondary" href="/give/">I want to Help <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--primary" href="/i-need-help/">Get help now <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--secondary" href="/give/">I want to help <svg class="chev"><use href="#i-chev"/></svg></a>
           </div>
+          <p class="hero__arrest">Someone was just arrested? Call <a href="${TEL}">${PHONE}</a></p>
           </div>
         </div>
+      </div>
+      <!-- Crisis card (phones): overlaps the bottom of the hero so the help line is on the first screen -->
+      <div class="crisis-card on-dark" role="region" aria-labelledby="crisis-title">
+        <h2 class="crisis-card__title" id="crisis-title">Someone was just arrested?</h2>
+        <p class="crisis-card__text">Talk to a person at Aleph now. It is free and confidential.</p>
+        <a class="btn btn--primary crisis-card__call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
+        <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback</a>
+        <a class="crisis-card__link" href="/i-need-help/just-arrested/">What to do in the first hours</a>
+        <p class="crisis-card__hours">${HOURS}</p>
       </div>
     </section>
 

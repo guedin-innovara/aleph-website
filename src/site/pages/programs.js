@@ -45,8 +45,8 @@ const leaderCard = (slug) => {
 
 const programPage = (pr) => {
   const c = pr.contact || {};
-  const primaryHref = c.href || (c.email && c.cta ? `mailto:${c.email}` : '/i-need-help/#support');
-  const primaryLabel = c.cta || 'Request support';
+  const primaryHref = c.href || (c.email && c.cta ? `mailto:${c.email}` : '/i-need-help/callback/');
+  const primaryLabel = c.cta || (c.href ? 'Request support' : 'Request a callback');
   const services = pr.services
     ? `
           <ol class="svc-list">

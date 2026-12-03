@@ -20,6 +20,7 @@
   /* Color — brand */
   --color-brand: #375b83;          /* brand/primary */
   --color-brand-dark: #0d2148;     /* brand/dark */
+  --color-brand-dark-hover: #1d3466; /* help actions, hover */
   --color-brand-hover: #2c4a6c;
 
   /* Color — text */

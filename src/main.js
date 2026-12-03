@@ -36,9 +36,11 @@ const scrollTimelines = CSS.supports('animation-timeline: scroll()');
 function heroTravel() {
   return hero ? hero.offsetHeight - window.innerHeight : 0;
 }
+// Phones have no pinned travel: the scene plays while the hero scrolls away (home.css --hero-range)
+const heroRange = () => (heroTravel() > 0 ? heroTravel() : window.innerHeight * 0.6);
 function heroProgress() {
   if (!hero) return 1;
-  return Math.min(1, Math.max(0, window.scrollY / Math.max(heroTravel(), 1)));
+  return Math.min(1, Math.max(0, window.scrollY / Math.max(heroRange(), 1)));
 }
 const phase = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -64,7 +66,8 @@ function onScroll() {
     ticking = false;
     const travel = heroTravel();
     // Solid header once the scene has dissolved into the light (or after a still hero)
-    const heroEnd = travel > 0 ? travel * 0.65 : hero ? hero.offsetHeight - window.innerHeight * 0.15 : 0;
+    // (a still hero: once its photo has passed under the header)
+    const heroEnd = travel > 0 ? travel * 0.65 : hero ? hero.querySelector('.hero__sticky').offsetHeight - header.offsetHeight : 0;
     header.classList.toggle('is-solid', hero ? window.scrollY > heroEnd : window.scrollY > 40);
 
     if (!hero || reduceMotion.matches) return;
@@ -660,6 +663,96 @@ document.querySelectorAll('[data-drawer]').forEach((drawer) => {
     }
   });
 });
+
+/* ---------- Callback form (I Need Help flow) ----------
+   Two fields (name, phone) and, on the full page, who it is about and where they are held. Nothing is
+   checked until the button is pressed; errors are words under the field, tied to it with
+   aria-describedby and announced when focus moves to the first one. The confirmation replaces the
+   form (role="status") and "Change my details" brings the form back with what was typed.
+   Posts to the same endpoint as the request form (VITE_REQUEST_ENDPOINT). */
+const REQUEST_ENDPOINT = import.meta.env.VITE_REQUEST_ENDPOINT || '';
+document.querySelectorAll('[data-callback]').forEach((box) => {
+  const form = box.querySelector('[data-callback-form]');
+  const done = box.querySelector('[data-callback-done]');
+  const status = form.querySelector('[data-form-status]');
+  const submit = form.querySelector('[type="submit"]');
+  const sit = form.querySelector('[data-situation-field]');
+  // Full page: the situation the visitor came from (?from=slug, else the referring help page)
+  if (sit?.hasAttribute('data-from-query')) {
+    const from = new URLSearchParams(location.search).get('from') || (document.referrer.match(/\/i-need-help\/([a-z-]+)\//) || [])[1];
+    if (from && from !== 'callback') sit.value = from;
+  }
+  const fields = [...form.querySelectorAll('input[required]')];
+  const clear = (f) => {
+    f.removeAttribute('aria-invalid');
+    f.removeAttribute('aria-describedby');
+    f.closest('.field').querySelector('.field__error')?.remove();
+  };
+  fields.forEach((f) => f.addEventListener('input', () => f.hasAttribute('aria-invalid') && clear(f)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = '';
+    let firstBad = null;
+    fields.forEach((f) => {
+      clear(f);
+      const short = f.type === 'tel' && f.value.trim() && f.value.replace(/\D/g, '').length < 7;
+      if (!f.value.trim() || short) {
+        const err = document.createElement('p');
+        err.className = 'field__error';
+        err.id = `${f.id}-error`;
+        err.textContent = f.value.trim() ? 'Check the number: it looks too short.' : f.dataset.error;
+        f.closest('.field').append(err);
+        f.setAttribute('aria-invalid', 'true');
+        f.setAttribute('aria-describedby', err.id);
+        firstBad ||= f;
+      }
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    const show = () => {
+      form.hidden = true;
+      done.hidden = false;
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+    if (form.querySelector('[name="company"]').value) return show(); // honeypot: pretend, send nothing
+    if (!REQUEST_ENDPOINT) {
+      status.textContent = 'This form is not connected yet, so nothing was sent. Please call 305-864-5553.';
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const { company, ...data } = Object.fromEntries(new FormData(form));
+      const res = await fetch(REQUEST_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ form: form.dataset.formKind, ...data }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      show();
+    } catch {
+      status.textContent = 'We could not send this. Please try again, or call 305-864-5553.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  box.querySelector('[data-callback-edit]').addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    fields[0].focus();
+  });
+});
+
+// "Back" on the callback page returns to where the visitor was, when that was this site
+document.querySelectorAll('[data-back]').forEach((a) =>
+  a.addEventListener('click', (e) => {
+    if (document.referrer.startsWith(location.origin) && history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  })
+);
 
 /* ---------- Edge fades on horizontal scrollers (tabs, filters) ---------- */
 document.querySelectorAll('[data-scroll-fade]').forEach((el) => {

@@ -32,7 +32,7 @@
       animation-duration: auto;
       animation-timing-function: linear;
       animation-timeline: scroll(root block);
-      animation-range: 0 var(--hero-travel);
+      animation-range: 0 var(--hero-range, var(--hero-travel));
     }
     .hero__media { animation-name: hero-push; }
     .hero--video .hero__media { animation-name: none; } /* the footage carries the camera move */
@@ -149,6 +149,10 @@
   gap: var(--space-2) var(--space-3);
   margin-top: var(--space-5);
 }
+/* From 720px the help line sits under the buttons; on phones the crisis card carries it */
+.hero__arrest { margin-top: var(--space-3); font-size: var(--text-sm); color: rgb(255 255 255 / 0.92); }
+.hero__arrest a { font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.crisis-card { display: none; }
 @media (max-width: 1100px) {
   .hero__content { grid-template-columns: 1fr; }
   .hero__aside { padding-bottom: 0; margin-top: var(--space-5); }
@@ -920,7 +924,35 @@
 @media (max-width: 720px) {
   .site-header__bar { height: 72px; }
   .logo { height: 40px; }
-  .page-home { --hero-travel: 90svh; --hero-focus: 50% 36%; }
+  /* Phones (I Need Help brief): no pin. A shorter hero zooms, blurs and fades as it scrolls away
+     (over --hero-range), and the crisis card overlaps its foot, so on a 375×812 screen the Call
+     button shows without scrolling. */
+  .page-home { --hero-travel: 0px; --hero-range: 60svh; --hero-focus: 50% 36%; }
+  .hero { height: auto; }
+  .hero__sticky { position: relative; height: auto; min-height: max(460px, 60svh); padding-top: calc(72px + var(--space-4)); }
+  .hero__content { padding-bottom: calc(40px + var(--space-6)); }
+  .hero__title { font-size: clamp(2.375rem, 11vw, 2.75rem); }
+  .hero__lede { font-size: var(--text-sm); }
+  .hero__ctas { margin-top: var(--space-4); }
+  .hero__arrest { display: none; }
+  .crisis-card {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: var(--space-3);
+    margin: -40px 14px 0;
+    padding: var(--space-5) var(--space-4);
+    border-radius: 24px;
+    background: var(--color-brand-dark);
+    color: #fff;
+    box-shadow: 0 18px 40px -18px rgb(13 33 72 / 0.55);
+  }
+  .crisis-card__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); line-height: 1.1; }
+  .crisis-card__text { margin-top: calc(var(--space-2) * -1); font-size: var(--text-md); line-height: 1.45; color: rgb(255 255 255 / 0.85); }
+  .crisis-card .btn { width: 100%; }
+  .crisis-card__call { --btn-h: 56px; font-size: var(--text-lg); }
+  .crisis-card__link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .crisis-card__hours { margin-top: calc(var(--space-2) * -1); font-size: var(--text-xs); color: rgb(255 255 255 / 0.72); }
   .hero__media img, .hero__video { object-position: 79% 30%; }
   .hero__lede { margin-top: var(--space-4); }
 
