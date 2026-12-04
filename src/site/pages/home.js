@@ -106,16 +106,7 @@ const heroVideo = () =>
           </video>`
     : '';
 
-export const render = () =>
-  layout({
-    title: 'Aleph Institute — No one alone. No one forgotten.',
-    description:
-      'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
-    bodyClass: 'page-home',
-    label: 'Home',
-    current: '/',
-    preload: '/img/hero.jpg',
-    main: `
+const heroPhoto = () => `
     <!-- HERO (Figma: Hero - Homepage 1440×950) -->
     <section class="hero on-dark${HERO_VIDEO.lg ? ' hero--video' : ''}" data-hero aria-labelledby="hero-title">
       <div class="hero__sticky">
@@ -149,6 +140,66 @@ export const render = () =>
       </div>
     </section>
 
+`;
+
+/* ALTERNATIVE HERO (preview, /preview/hero/, Dec 4, 2026): "Cinema". Opens like a film poster on
+   paper: the title above a letterboxed photo (about 3:1), the lede and actions in the strip below.
+   Pinned on wide screens; the scroll drives it (main.js, data-cine): the copy lifts away, the
+   letterbox opens to full frame while the camera eases back, a white title card ("No one
+   forgotten.") holds over the open scene, then the camera flies in, the defocus deepens in two
+   steps and the scene dissolves into the paper. Film grain over the frame.
+   Refs (Mobbin): Superpower Health Gap (framed photo on a light page), Creative Intelligence Co.
+   (giant title above a photo that takes the width), Runway Frames (centred serif title card over a
+   cinematic still), Glide (title set over a full-bleed rounded photo).
+   Phones and reduced motion: no pin; title, letterboxed photo and the crisis card. */
+const heroCinema = () => `
+    <section class="cine" data-progress="pin" data-cine aria-labelledby="hero-title">
+      <div class="cine__stage">
+        <div class="cine__frame">
+          <div class="cine__media">
+            <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
+            <img class="cine__blur cine__blur--soft" data-no-picture src="/img/_opt/hero-blur-soft.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
+            <img class="cine__blur cine__blur--deep" data-no-picture src="/img/_opt/hero-blur.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
+          </div>
+          <span class="cine__grain" aria-hidden="true"></span>
+          <p class="cine__card" aria-hidden="true">No one forgotten.</p>
+        </div>
+        <span class="cine__veil" aria-hidden="true"></span>
+        <div class="container cine__intro">
+          <p class="cine__eyebrow">Since 1981 · Free and confidential</p>
+          <h1 class="cine__title" id="hero-title">No one alone.<span class="cine__title-2"> No one forgotten.</span></h1>
+        </div>
+        <div class="container cine__foot">
+          <p class="cine__lede">Aleph provides free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
+          <div class="cine__ctas">
+            <a class="btn btn--call" href="/i-need-help/">Get help now <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--secondary" href="/give/">I want to help <svg class="chev"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <!-- Crisis card (phones): same as the photo hero -->
+      <div class="crisis-card on-dark" role="region" aria-labelledby="crisis-title">
+        <h2 class="crisis-card__title" id="crisis-title">Someone was just arrested?</h2>
+        <p class="crisis-card__text">Talk to a person at Aleph now. It is free and confidential.</p>
+        <a class="btn btn--primary crisis-card__call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
+        <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback</a>
+        <a class="crisis-card__link" href="/i-need-help/just-arrested/">What to do in the first hours</a>
+        <p class="crisis-card__hours">${HOURS}</p>
+      </div>
+    </section>
+`;
+
+export const render = ({ cinema = false } = {}) =>
+  layout({
+    title: `${cinema ? '[Preview] ' : ''}Aleph Institute — No one alone. No one forgotten.`,
+    description:
+      'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
+    bodyClass: cinema ? 'page-home-cine' : 'page-home',
+    label: 'Home',
+    current: '/',
+    preload: '/img/hero.jpg',
+    main: `
+${cinema ? heroCinema() : heroPhoto()}
     <!-- WHERE WOULD YOU LIKE TO START (ref. Fourmula editorial rail + capability ladder):
          a narrow rail holds the label and a floating photo; the wide column stacks the three
          journeys as oversized ruled lines. The line nearest the middle of the screen (or under
@@ -294,3 +345,8 @@ ${initiativesFilm()}
 `,
   });
 
+// The live home, plus the alternative cinema hero as a preview that nothing links to
+export const pages = () => [
+  { route, html: render() },
+  { route: 'preview/hero/index.html', html: render({ cinema: true }) },
+];
