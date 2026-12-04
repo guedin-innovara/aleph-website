@@ -9,7 +9,8 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
-import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
+import './styles/home-alt.css'; // alternative home, /preview/home-alt/ (scoped to .page-alt)
+import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -215,23 +216,20 @@ function setupProgress(el) {
       set(best);
     };
   }
-  if (mode === 'pin' && el.hasAttribute('data-cine')) {
-    // Alternative "cinema" hero (preview): one eased value per beat, written as custom properties
-    const easeIn = (t) => t ** 1.6;
+  if (mode === 'pin' && el.hasAttribute('data-gather')) {
+    // Alternative home hero (preview): the scattered photos gather into one mosaic (--g), then the
+    // title turns from "No one alone." to "No one forgotten." (--s)
     const ph = (p, a, b) => clamp01((p - a) / (b - a));
-    const set = (k, v) => el.style.setProperty(k, v.toFixed(4));
+    // The photos' band starts below the title and buttons (+ a margin for the turned corners)
+    const head = el.querySelector('.gather__head');
+    const measure = () => el.style.setProperty('--safe', `${Math.ceil(head.offsetTop + head.offsetHeight + 28)}px`);
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
     el.onProgress = (p) => {
-      if (!el.pinned) { el.classList.remove('is-past-copy'); return; }
-      const t1 = easeInOut(ph(p, 0, 0.16));
-      set('--t1', t1);
-      set('--open', easeInOut(ph(p, 0.04, 0.36)));
-      set('--push', easeIn(ph(p, 0.34, 0.92)));
-      set('--t2', easeInOut(ph(p, 0.3, 0.42)) * (1 - easeInOut(ph(p, 0.6, 0.7))));
-      set('--lift2', easeInOut(ph(p, 0.6, 0.7)));
-      set('--b1', easeInOut(ph(p, 0.46, 0.66)));
-      set('--b2', easeInOut(ph(p, 0.56, 0.78)));
-      set('--veil', easeInOut(ph(p, 0.66, 0.86)));
-      el.classList.toggle('is-past-copy', t1 > 0.98);
+      if (!el.pinned) return;
+      el.style.setProperty('--g', easeInOut(ph(p, 0.04, 0.62)).toFixed(4));
+      el.style.setProperty('--s', easeInOut(ph(p, 0.5, 0.68)).toFixed(4));
     };
   }
   if (mode === 'pin' && el.hasAttribute('data-film')) {
@@ -820,3 +818,35 @@ document.querySelectorAll('[data-to-top]').forEach((a) =>
     document.getElementById('main')?.focus({ preventScroll: true });
   })
 );
+
+/* ---------- /preview/departments/: option 1 cover and option 2 one-at-a-time ---------- */
+document.querySelectorAll('[data-dept-cover]').forEach((cover) => {
+  const links = [...cover.querySelectorAll('.cover__link')];
+  const shots = [...cover.querySelectorAll('.cover__shot')];
+  const show = (i) => {
+    links.forEach((l, k) => l.classList.toggle('is-active', k === i));
+    shots.forEach((s, k) => s.classList.toggle('is-active', k === i));
+  };
+  links.forEach((l, i) => { l.addEventListener('pointerenter', () => show(i)); l.addEventListener('focus', () => show(i)); });
+});
+document.querySelectorAll('[data-dept-solo]').forEach((solo) => {
+  const slides = [...solo.querySelectorAll('.solo__slide')];
+  let current = 0;
+  const show = (i) => {
+    current = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.hidden = k !== current; });
+  };
+  solo.classList.add('is-solo');
+  show(0);
+  solo.querySelector('[data-solo-prev]')?.addEventListener('click', () => show(current - 1));
+  solo.querySelector('[data-solo-next]')?.addEventListener('click', () => show(current + 1));
+  // Swipe on touch screens
+  let x0 = null;
+  solo.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  solo.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
+  });
+});

@@ -14,7 +14,7 @@ const HERO_VIDEO = { lg: '', sm: '' };
 /* Split a phrase into word spans for the scroll "reading" highlight (Mission) */
 const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
 /* Start: the three journeys */
-const START = [
+export const START = [
   { title: 'I Need Help', desc: 'Find support for your situation, every request is handled with care and confidentiality.', cta: 'Find support', href: '/i-need-help/', img: 'start-help.jpg', pos: '74% 40%', tilt: '-3deg' },
   { title: 'I want to Help', desc: 'Make meaningful moments possible through giving, volunteering and support for our programs.', cta: 'Explore', href: '/give/', img: 'start-give.jpg', pos: '55% 50%', tilt: '2.5deg' },
   { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
@@ -22,7 +22,7 @@ const START = [
 
 /* Departments. PLACEHOLDER descriptions (written from each department's name) and photos borrowed
    from other pages, until Aleph supplies approved copy and images for each department. */
-const DEPTS = [
+export const DEPTS = [
   { name: 'Alternative Sentencing', href: '/programs/alternative-sentencing/', img: 'need-help/just-arrested-2.jpg', pos: '50% 45%', alt: 'A man reading a letter in a sparse room', desc: 'Working with families, attorneys and courts to propose meaningful alternatives to incarceration.' },
   { name: 'Advocacy Services', href: '/programs/advocacy/', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone', desc: 'Standing up for the rights, dignity and religious needs of people in the justice system.' },
   { name: 'Prison Programs', href: '/programs/prison-programs/', img: 'departments.jpg', pos: '45% 40%', alt: 'An Aleph volunteer leading a study session with men in a prison classroom', desc: 'Study, holiday observance and spiritual support brought directly inside prisons.' },
@@ -35,7 +35,7 @@ const DEPTS = [
 /* Initiatives: one frame each in the film. Photos from Aleph's own sites: Military from alephmilitary.org
    (2025 symposium), Project 432 and AIW from aleph-institute.org. AIW's photo is a generic stand-in
    (900px) until Aleph defines the initiative; its copy is still pending. */
-const INITIATIVES = [
+export const INITIATIVES = [
   { title: 'Aleph Military', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
     lead: 'Supporting Jewish service members and their families',
     rest: 'with religious and educational resources, from recruitment and deployment through life as a veteran.',
@@ -52,7 +52,7 @@ const INITIATIVES = [
 ];
 
 /* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
-const IMPACT = [
+export const IMPACT = [
   { dt: 'People served since our founding', dd: '30,000+', attrs: 'data-count="30000" data-suffix="+"', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
   { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'impact/impact-staff.jpg', pos: '62% 48%', alt: 'An Aleph rabbi in a black hat laughing with men in prison uniforms around a table' },
   { dt: 'Volunteers', dd: '500+', attrs: 'data-count="500" data-suffix="+"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
@@ -142,64 +142,17 @@ const heroPhoto = () => `
 
 `;
 
-/* ALTERNATIVE HERO (preview, /preview/hero/, Dec 4, 2026): "Cinema". Opens like a film poster on
-   paper: the title above a letterboxed photo (about 3:1), the lede and actions in the strip below.
-   Pinned on wide screens; the scroll drives it (main.js, data-cine): the copy lifts away, the
-   letterbox opens to full frame while the camera eases back, a white title card ("No one
-   forgotten.") holds over the open scene, then the camera flies in, the defocus deepens in two
-   steps and the scene dissolves into the paper. Film grain over the frame.
-   Refs (Mobbin): Superpower Health Gap (framed photo on a light page), Creative Intelligence Co.
-   (giant title above a photo that takes the width), Runway Frames (centred serif title card over a
-   cinematic still), Glide (title set over a full-bleed rounded photo).
-   Phones and reduced motion: no pin; title, letterboxed photo and the crisis card. */
-const heroCinema = () => `
-    <section class="cine" data-progress="pin" data-cine aria-labelledby="hero-title">
-      <div class="cine__stage">
-        <div class="cine__frame">
-          <div class="cine__media">
-            <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
-            <img class="cine__blur cine__blur--soft" data-no-picture src="/img/_opt/hero-blur-soft.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
-            <img class="cine__blur cine__blur--deep" data-no-picture src="/img/_opt/hero-blur.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
-          </div>
-          <span class="cine__grain" aria-hidden="true"></span>
-          <p class="cine__card" aria-hidden="true">No one forgotten.</p>
-        </div>
-        <span class="cine__veil" aria-hidden="true"></span>
-        <div class="container cine__intro">
-          <p class="cine__eyebrow">Since 1981 · Free and confidential</p>
-          <h1 class="cine__title" id="hero-title">No one alone.<span class="cine__title-2"> No one forgotten.</span></h1>
-        </div>
-        <div class="container cine__foot">
-          <p class="cine__lede">Aleph provides free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
-          <div class="cine__ctas">
-            <a class="btn btn--call" href="/i-need-help/">Get help now <svg class="chev"><use href="#i-chev"/></svg></a>
-            <a class="btn btn--secondary" href="/give/">I want to help <svg class="chev"><use href="#i-chev"/></svg></a>
-          </div>
-        </div>
-      </div>
-      <!-- Crisis card (phones): same as the photo hero -->
-      <div class="crisis-card on-dark" role="region" aria-labelledby="crisis-title">
-        <h2 class="crisis-card__title" id="crisis-title">Someone was just arrested?</h2>
-        <p class="crisis-card__text">Talk to a person at Aleph now. It is free and confidential.</p>
-        <a class="btn btn--primary crisis-card__call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
-        <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback</a>
-        <a class="crisis-card__link" href="/i-need-help/just-arrested/">What to do in the first hours</a>
-        <p class="crisis-card__hours">${HOURS}</p>
-      </div>
-    </section>
-`;
-
-export const render = ({ cinema = false } = {}) =>
+export const render = () =>
   layout({
-    title: `${cinema ? '[Preview] ' : ''}Aleph Institute — No one alone. No one forgotten.`,
+    title: 'Aleph Institute — No one alone. No one forgotten.',
     description:
       'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
-    bodyClass: cinema ? 'page-home-cine' : 'page-home',
+    bodyClass: 'page-home',
     label: 'Home',
     current: '/',
     preload: '/img/hero.jpg',
     main: `
-${cinema ? heroCinema() : heroPhoto()}
+${heroPhoto()}
     <!-- WHERE WOULD YOU LIKE TO START (ref. Fourmula editorial rail + capability ladder):
          a narrow rail holds the label and a floating photo; the wide column stacks the three
          journeys as oversized ruled lines. The line nearest the middle of the screen (or under
@@ -345,8 +298,3 @@ ${initiativesFilm()}
 `,
   });
 
-// The live home, plus the alternative cinema hero as a preview that nothing links to
-export const pages = () => [
-  { route, html: render() },
-  { route: 'preview/hero/index.html', html: render({ cinema: true }) },
-];
