@@ -1,194 +1,280 @@
 import { layout, chev, PHONE, TEL } from '../layout.js';
-import { HOURS, picker } from '../content/need-help.js';
+import { HOURS } from '../content/need-help.js';
 import { latest, newsRow } from './news.js';
 
-/* HOMEPAGE — direction A "Una puerta" with direction B's impact band, chosen Dec 4, 2026.
-   Help first: hero with the navy crisis card → What is happening? → impact (four still photo
-   cards) → departments grid → two initiatives → stories → Donate band. Styles: src/styles/front.css,
-   scoped to .page-front (not .page-home, whose header rules are for the old dark photo hero). */
 export const route = 'index.html';
 
-const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
+/* Hero footage (optional). Leave empty to use the photo push-in. To switch to a Mercury-style
+   scroll-scrubbed video, drop the files in public/video/ and set the paths: a 5–8 s continuous
+   forward camera move, encoded all-intra so scrubbing is smooth, e.g.
+   ffmpeg -i in.mov -an -vf scale=1920:-2 -c:v libx264 -preset slow -crf 24 -g 1 -pix_fmt yuv420p -movflags +faststart hero-lg.mp4
+   (and the same at scale=960:-2 for hero-sm.mp4, used up to 720 px wide). */
+const HERO_VIDEO = { lg: '', sm: '' };
 
-/* What is happening? The six situations, arrest first, with the picker's own words (content/need-help.js) */
-const SITUATIONS = [
-  { slug: 'just-arrested', title: picker.arrest.title, line: 'The first hours and days, before trial', img: 'need-help/just-arrested-2.jpg', pos: '50% 45%' },
-  ...picker.rows.map((r) => ({ ...r, ...{
-    'loved-one': { img: 'need-help/loved-one-1.jpg', pos: '50% 50%' },
-    'family-support': { img: 'need-help/family-explorer-angels.jpg', pos: '62% 45%' },
-    reentry: { img: 'need-help/reentry-1.jpg', pos: '50% 40%' },
-    'religious-advocacy': { img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%' },
-    international: { img: 'need-help/international-1.jpg', pos: '50% 40%' },
-  }[r.slug] })),
+/* Split a phrase into word spans for the scroll "reading" highlight (Mission) */
+const words = (text) => text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+/* Start: the three journeys */
+const START = [
+  { title: 'I Need Help', desc: 'Find support for your situation, every request is handled with care and confidentiality.', cta: 'Find support', href: '/i-need-help/', img: 'start-help.jpg', pos: '74% 40%', tilt: '-3deg' },
+  { title: 'I want to Help', desc: 'Make meaningful moments possible through giving, volunteering and support for our programs.', cta: 'Explore', href: '/give/', img: 'start-give.jpg', pos: '55% 50%', tilt: '2.5deg' },
+  { title: 'Resources for Chaplains &amp; Officials', desc: 'Get support for yourself or a loved one.', cta: 'View resources', href: '/resources/', img: 'start-resources.jpg', pos: '78% 55%', tilt: '-1.5deg' },
 ];
 
-/* Impact: the four figures the live home already shows, each over a real photo (ref. Hims) */
-const IMPACT = [
-  { dd: '30,000+', dt: 'people served since 1981', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi resting a hand on a young man’s shoulder as they talk outdoors' },
-  { dd: '75+', dt: 'staff members', img: 'impact/impact-staff.jpg', pos: '62% 48%', alt: 'An Aleph rabbi laughing with men in prison uniforms around a table' },
-  { dd: '500+', dt: 'volunteers', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers unloading boxes of food and aid from a van' },
-  { dd: '40+', dt: 'countries reached through international advocacy', img: 'impact/impact-countries.jpg', pos: '56% 40%', alt: 'A man with a backpack looking out of an airport window' },
-];
-
-/* Departments: same names, links and placeholder lines as the live home, plus a link to all of them */
+/* Departments. PLACEHOLDER descriptions (written from each department's name) and photos borrowed
+   from other pages, until Aleph supplies approved copy and images for each department. */
 const DEPTS = [
-  ['Alternative Sentencing', '/programs/alternative-sentencing/', 'Proposing meaningful alternatives to incarceration with families, attorneys and courts.'],
-  ['Advocacy Services', '/programs/advocacy/', 'Standing up for the rights, dignity and religious needs of people in the justice system.'],
-  ['Prison Programs', '/programs/prison-programs/', 'Study, holiday observance and spiritual support brought directly inside prisons.'],
-  ['Reentry Services', '/programs/reentry-services/', 'Preparing for release and walking alongside people as they rebuild life at home.'],
-  ['Family Services', '/programs/family-services/', 'Guidance and practical help for spouses, parents and children of the incarcerated.'],
-  ['International Advocacy', '/programs/international-advocacy/', 'Supporting people held abroad and their families, across borders and systems.'],
-  ['The Angel Program', '/programs/emotional-support-programs/', 'Volunteers who keep in touch and offer a steady, caring presence over time.'],
+  { name: 'Alternative Sentencing', href: '/programs/alternative-sentencing/', img: 'need-help/just-arrested-2.jpg', pos: '50% 45%', alt: 'A man reading a letter in a sparse room', desc: 'Working with families, attorneys and courts to propose meaningful alternatives to incarceration.' },
+  { name: 'Advocacy Services', href: '/programs/advocacy/', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', alt: 'An older man smiling warmly as he greets someone', desc: 'Standing up for the rights, dignity and religious needs of people in the justice system.' },
+  { name: 'Prison Programs', href: '/programs/prison-programs/', img: 'departments.jpg', pos: '45% 40%', alt: 'An Aleph volunteer leading a study session with men in a prison classroom', desc: 'Study, holiday observance and spiritual support brought directly inside prisons.' },
+  { name: 'Reentry Services', href: '/programs/reentry-services/', img: 'need-help/reentry-1.jpg', pos: '50% 40%', alt: 'Two people embracing in a reunion', desc: 'Preparing for release and walking alongside people as they rebuild life at home.' },
+  { name: 'Family Services', href: '/programs/family-services/', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', alt: 'Hands held together in support', desc: 'Guidance and practical help for spouses, parents and children of the incarcerated.' },
+  { name: 'International Advocacy', href: '/programs/international-advocacy/', img: 'need-help/international-2.jpg', pos: '40% 35%', alt: 'A woman holding a phone showing a photo of a child', desc: 'Supporting people held abroad and their families, across borders and systems.' },
+  { name: 'The Angel Program', href: '/programs/emotional-support-programs/', img: 'need-help/family-explorer-angels.jpg', pos: '62% 45%', alt: 'An Aleph rabbi laughing with men in prison uniforms around a table', desc: 'Volunteers who keep in touch and offer a steady, caring presence over time.' },
 ];
 
+/* Initiatives: one colour chapter each. Photos from Aleph's own sites: Military from alephmilitary.org
+   (2025 symposium), Project 432 and AIW from aleph-institute.org. AIW's photo is a generic stand-in
+   (900px) until Aleph defines the initiative; its copy is still pending. */
 const INITIATIVES = [
-  { title: 'Aleph Military', text: 'Religious and educational support for Jewish service members and their families, from recruitment through life as a veteran.', href: 'https://alephmilitary.org/', cta: 'Visit Aleph Military', img: 'init-military.jpg', pos: '50% 12%', alt: 'A rabbi in a prayer shawl helps a young soldier wrap tefillin at the Aleph Military Symposium' },
-  { title: 'Project 432', text: 'Guidance for students, young professionals and businesses facing financial and legal challenges, with timeless Jewish values.', href: 'https://www.p432.org/', cta: 'Visit Project 432', img: 'init-432.jpg', pos: '50% 50%', alt: 'Students at their desks in a wood-panelled study hall listening to a workshop' },
+  { title: 'Aleph Military', from: 'var(--color-brand)', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
+    lead: 'Supporting Jewish service members and their families',
+    rest: 'with religious and educational resources, from recruitment and deployment through life as a veteran.',
+    cta: 'Find support', href: 'https://alephmilitary.org/', img: 'init-military.jpg', pos: '50% 12%', alt: 'A rabbi in a prayer shawl helps a young soldier wrap tefillin at the Aleph Military Symposium' },
+  { title: 'Project 432', from: '#6b7350', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
+    lead: 'Helping students, young professionals and businesses',
+    rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
+    cta: 'Explore', href: 'https://www.p432.org/', img: 'init-432.jpg', pos: '50% 50%', alt: 'Students at their desks in a wood-panelled study hall listening to a Project 432 workshop' },
+  // No page or approved copy yet: the chapter says so plainly and offers no dead link (href: '')
+  { title: 'AIW', from: '#3a747d', cells: ['New initiative', 'Launching soon'],
+    lead: 'A new Aleph initiative is on its way.',
+    rest: 'Its story and how to take part will be shared here soon.',
+    cta: '', href: '', img: 'init-aiw.jpg', pos: '50% 50%', alt: 'Several hands stacked together in a show of support' },
 ];
 
-/* What a gift does: Aleph has not confirmed these amounts, so each line ships in brackets */
-const GIFTS = [
-  ['[$36]', '[sponsors one need on the Sponsor a Need list: Aleph to confirm]'],
-  ['[$180]', '[covers a holiday package for one person in prison: Aleph to confirm]'],
-  ['[Monthly]', '[keeps a rabbi visiting every month: Aleph to confirm]'],
+/* Impact chapter: each figure is paired with a photo that takes the circle while it is active */
+const IMPACT = [
+  { dt: 'People served since our founding', dd: '30,000+', attrs: 'data-count="30000" data-suffix="+"', img: 'impact/impact-1981.jpg', pos: '62% 38%', alt: 'An older rabbi with glasses and a kippah resting a hand on a young man’s shoulder as they talk outdoors' },
+  { dt: 'Staff members', dd: '75+', attrs: 'data-count="75" data-suffix="+"', img: 'impact/impact-staff.jpg', pos: '62% 48%', alt: 'An Aleph rabbi in a black hat laughing with men in prison uniforms around a table' },
+  { dt: 'Volunteers', dd: '500+', attrs: 'data-count="500" data-suffix="+"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
+  { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'impact/impact-countries.jpg', pos: '56% 40%', alt: 'A man with a backpack looking out of an airport window toward the control tower' },
 ];
+
+const heroVideo = () =>
+  HERO_VIDEO.lg
+    ? `<video class="hero__video" data-hero-video muted playsinline preload="auto" poster="/img/hero.jpg" aria-hidden="true">
+            ${HERO_VIDEO.sm ? `<source src="${HERO_VIDEO.sm}" type="video/mp4" media="(max-width: 720px)" />` : ''}
+            <source src="${HERO_VIDEO.lg}" type="video/mp4" />
+          </video>`
+    : '';
 
 export const render = () =>
   layout({
     title: 'Aleph Institute — No one alone. No one forgotten.',
     description:
       'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
-    bodyClass: 'page-front',
+    bodyClass: 'page-home',
     label: 'Home',
     current: '/',
     preload: '/img/hero.jpg',
     main: `
-    <!-- HERO: still. Title and the navy crisis card on the left, the photo on the right (ref. Hers).
-         On phones the card comes straight after the title so Call is on the first screen. -->
-    <section class="fp-hero" aria-labelledby="fp-hero-title">
-      <div class="container fp-hero__grid">
-        <div class="fp-hero__text">
-          <p class="fp-eyebrow">Since 1981 · Free and confidential</p>
-          <h1 class="fp-hero__title" id="fp-hero-title">No one alone.<br />No one forgotten.</h1>
-          <p class="fp-hero__lede">Aleph supports people in prison, in the military and in crisis, and their families, whatever their background or faith.</p>
+    <!-- HERO (Figma: Hero - Homepage 1440×950) -->
+    <section class="hero on-dark${HERO_VIDEO.lg ? ' hero--video' : ''}" data-hero aria-labelledby="hero-title">
+      <div class="hero__sticky">
+        <div class="hero__media media" data-hero-media>
+          <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
+          ${heroVideo()}
+          <img class="hero__blur" data-hero-blur data-no-picture src="/img/_opt/hero-blur.jpg" alt="" aria-hidden="true" width="640" height="427" decoding="async" />
         </div>
-        <div class="fp-crisis on-dark" role="region" aria-labelledby="fp-crisis-title">
-          <h2 class="fp-crisis__title" id="fp-crisis-title">Someone was just arrested?</h2>
-          <p class="fp-crisis__text">Talk to a person at Aleph now. It is free and confidential.</p>
-          <div class="fp-crisis__actions">
-            <a class="btn fp-crisis__call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
-            <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback</a>
+        <div class="hero__veil" data-hero-veil aria-hidden="true"></div>
+        <div class="container hero__content" data-hero-content>
+          <h1 class="hero__title" id="hero-title">No one alone.<br />No one forgotten.</h1>
+          <div class="hero__aside">
+          <p class="hero__lede">Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--primary" href="/i-need-help/">Get help now <svg class="chev"><use href="#i-chev"/></svg></a>
+            <a class="btn btn--secondary" href="/give/">I want to help <svg class="chev"><use href="#i-chev"/></svg></a>
           </div>
-          <p class="fp-crisis__foot"><a href="/i-need-help/just-arrested/">What to do in the first hours</a><span>${HOURS}</span></p>
+          <p class="hero__arrest">Someone was just arrested? Call <a href="${TEL}">${PHONE}</a></p>
+          </div>
         </div>
-        <figure class="fp-hero__media media">
-          <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="(max-width: 900px) 100vw, 46vw" />
-        </figure>
-        <a class="fp-hero__give" href="/give/">I want to help ${chev}</a>
+      </div>
+      <!-- Crisis card (phones): overlaps the bottom of the hero so the help line is on the first screen -->
+      <div class="crisis-card on-dark" role="region" aria-labelledby="crisis-title">
+        <h2 class="crisis-card__title" id="crisis-title">Someone was just arrested?</h2>
+        <p class="crisis-card__text">Talk to a person at Aleph now. It is free and confidential.</p>
+        <a class="btn btn--primary crisis-card__call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
+        <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback</a>
+        <a class="crisis-card__link" href="/i-need-help/just-arrested/">What to do in the first hours</a>
+        <p class="crisis-card__hours">${HOURS}</p>
       </div>
     </section>
 
-    <!-- WHAT IS HAPPENING? The six situations as photo cards (ref. Hims category cards, Contra picker) -->
-    <section class="fp-section fp-situations" aria-labelledby="fp-sit-title">
-      <div class="container">
-        <header class="fp-head">
-          <h2 class="fp-title" id="fp-sit-title">What is happening?</h2>
-          <p class="fp-caption">Choose the closest one. Each page tells you who to talk to and what to do now.</p>
-        </header>
-        <ul class="fp-sit-grid">
-          ${SITUATIONS.map((s) => `<li><a class="fp-sit" href="/i-need-help/${s.slug}/">
-            <span class="fp-sit__media media"><img src="/img/${s.img}" alt="" loading="lazy" width="960" height="640" sizes="(max-width: 720px) 88px, 400px" style="--pos: ${s.pos}" /></span>
-            <span class="fp-sit__body"><span class="fp-sit__title">${s.title}</span><span class="fp-sit__line">${s.line}</span></span>
-            ${arrow}
-          </a></li>`).join('\n          ')}
-        </ul>
-        <p class="fp-sit-more">
-          <a href="${picker.pro.href}">${picker.pro.title} ${chev}</a>
-          <span>Not sure? Call <a href="${TEL}">${PHONE}</a> and we will find the right person with you.</span>
-        </p>
-      </div>
-    </section>
-
-    <!-- IMPACT: four still photo cards, one figure each (ref. Hims serif figure over a photo) -->
-    <section class="fp-section fp-impact" aria-labelledby="fp-impact-title">
-      <div class="container">
-        <header class="fp-head">
-          <h2 class="fp-title" id="fp-impact-title">Our impact</h2>
-          <p class="fp-caption">Behind every number is a person and a family who did not face it alone.</p>
-        </header>
-        <ul class="fp-impact__grid">
-          ${IMPACT.map((f) => `<li class="fp-stat">
-            <img src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="1600" height="1600" sizes="(max-width: 720px) 50vw, 25vw" style="--pos: ${f.pos}" />
-            <p class="fp-stat__num">${f.dd}</p>
-            <p class="fp-stat__label">${f.dt}</p>
-          </li>`).join('\n          ')}
-        </ul>
-      </div>
-    </section>
-
-    <!-- DEPARTMENTS: a grid of links (ref. Manus help-center grid), seven departments + all programs -->
-    <section class="fp-section fp-depts" aria-labelledby="fp-dept-title">
-      <div class="container">
-        <header class="fp-head">
-          <h2 class="fp-title" id="fp-dept-title">Our departments</h2>
-          <p class="fp-caption">Support for every step of the journey.</p>
-        </header>
-        <ul class="fp-dept-grid">
-          ${DEPTS.map(([name, href, desc]) => `<li><a class="fp-dept" href="${href}"><span class="fp-dept__name">${name}</span><span class="fp-dept__desc">${desc}</span>${arrow}</a></li>`).join('\n          ')}
-          <li><a class="fp-dept fp-dept--all" href="/programs/"><span class="fp-dept__name">All of our work</span><span class="fp-dept__desc">Every program, in one place.</span>${arrow}</a></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- INITIATIVES: two cards. AIW joins once it has a page and approved copy. -->
-    <section class="fp-section fp-init" aria-labelledby="fp-init-title">
-      <div class="container">
-        <header class="fp-head">
-          <h2 class="fp-title" id="fp-init-title">Our initiatives</h2>
-          <p class="fp-caption">Focused care. Shared purpose.</p>
-        </header>
-        <div class="fp-init__grid">
-          ${INITIATIVES.map((c) => `<article class="fp-init-card">
-            <div class="fp-init-card__media media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 620px" style="--pos: ${c.pos}" /></div>
-            <h3 class="fp-init-card__title">${c.title}</h3>
-            <p class="fp-init-card__text">${c.text}</p>
-            <a class="fp-link" href="${c.href}">${c.cta} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="visually-hidden"> (external site)</span></a>
-          </article>`).join('\n          ')}
+    <!-- WHERE WOULD YOU LIKE TO START (ref. Fourmula editorial rail + capability ladder):
+         a narrow rail holds the label and a floating photo; the wide column stacks the three
+         journeys as oversized ruled lines. The line nearest the middle of the screen (or under
+         the pointer) is the active one, and the rail photo turns to match it. -->
+    <section class="start" data-progress="ladder" aria-labelledby="start-title">
+      <div class="container start__layout">
+        <div class="start__rail">
+          <p class="start__label reveal">Start here</p>
+          <figure class="start__stage" aria-hidden="true">
+            ${START.map((j, i) => `<span class="start__shot${i === 0 ? ' is-active' : ''}" style="--pos: ${j.pos}; --tilt: ${j.tilt}"><img src="/img/${j.img}" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 1px, 420px" /></span>`).join('\n            ')}
+          </figure>
+        </div>
+        <div class="start__main">
+          <header class="start__head reveal">
+            <h2 class="start__title" id="start-title">Where would you<br />like to start?</h2>
+            <p class="start__caption">Different journeys. The same commitment to stand beside you.</p>
+          </header>
+          <ol class="start__list">
+            ${START.map((j, i) => `<li class="start-row${i === 0 ? ' is-active' : ''}">
+              <a class="start-row__link" href="${j.href}">
+                <span class="start-row__num" aria-hidden="true">0${i + 1}</span>
+                <span class="start-row__title">${j.title}</span>
+                <span class="start-row__desc">${j.desc}</span>
+                <span class="start-row__cta">${j.cta}</span>
+                <span class="start-row__go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+                <span class="start-row__media media"><img src="/img/${j.img}" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 90vw, 1px" style="--pos: ${j.pos}" /></span>
+              </a>
+            </li>`).join('\n            ')}
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- STORIES: the live home's news rows, unchanged -->
-    <section class="news" aria-labelledby="news-title">
+    <!-- OUR MISSION (merged with Our story, UX review Dec 2026): the statement reads word by word as it
+         scrolls past (ref. Flim); Aleph's founding principle sits beside the link to the full story. -->
+    <section class="mission" aria-labelledby="mission-title">
       <div class="container">
-        <header class="news__head reveal">
-          <h2 class="section-title" id="news-title">Stories &amp; News</h2>
-          <p class="section-caption">From the Aleph community.</p>
+        <header class="section-head reveal">
+          <h2 class="section-title" id="mission-title">Our mission</h2>
+          <p class="section-caption">Standing beside people in life’s hardest moments.</p>
         </header>
-        <ul class="news__list">${latest(3).map(newsRow).join('')}
-        </ul>
-        <a class="btn btn--secondary news__all reveal" href="/news/">All stories ${chev}</a>
+        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
+        <div class="mission__foot">
+          <a class="btn btn--primary reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
+          <p class="mission__quote mission__principle reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
+        </div>
       </div>
     </section>
 
-    <!-- DONATE BAND: photo beside a sober ask, one coral button (ref. GoFundMe split card, Literal) -->
-    <section class="fp-section fp-give" aria-labelledby="fp-give-title">
-      <div class="container">
-        <div class="fp-give__card">
-          <div class="fp-give__media media"><img src="/img/start-give.jpg" alt="" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 560px" /></div>
-          <div class="fp-give__body">
-            <h2 class="fp-title" id="fp-give-title">Help us keep the phone answered.</h2>
-            <p class="fp-give__lede">Aleph's help is free for every family who calls. Gifts from people like you keep it that way.</p>
-            <ul class="fp-give__list">
-              ${GIFTS.map(([amount, what]) => `<li><span class="fp-give__amount">${amount}</span><span>${what}</span></li>`).join('\n              ')}
-            </ul>
-            <div class="fp-give__actions">
-              <a class="btn btn--donate" href="/donate"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Donate</a>
-              <a class="fp-link" href="/i-want-to-help/">Sponsor a specific need ${chev}</a>
+    <!-- IMPACT (pinned; visual language ref. Fourmula): a pale rounded shell on the light canvas.
+         Left, an "orbit": the active photo in a rounded tile at the centre, the four photos as small
+         tiles riding a hairline ring that turns with the scroll while an ink arc traces progress.
+         Right, an editorial column where each figure takes its turn in one slot. -->
+    <section class="impact" data-progress="pin" data-steps="${IMPACT.length}" aria-labelledby="impact-title">
+      <div class="impact__sticky">
+        <div class="impact__shell">
+          <div class="impact__stage">
+            <div class="impact__orbit">
+              <svg class="impact__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="impact__ring-track" cx="50" cy="50" r="41" /><circle class="impact__ring-fill" cx="50" cy="50" r="41" pathLength="1" /></svg>
+              <div class="impact__thumbs" aria-hidden="true">
+                ${IMPACT.map((f, i) => `<span class="impact__thumb${i % 2 ? ' impact__thumb--diamond' : ''}${i === 0 ? ' is-active' : ''}" style="--a: ${i * 90 - 45}deg"><span><img src="/img/${f.img}" alt="" loading="lazy" width="1600" height="1600" sizes="120px" style="--pos: ${f.pos}" /></span></span>`).join('\n                ')}
+              </div>
+              <div class="impact__circle">
+                ${IMPACT.map((f, i) => `<img class="impact__photo${i === 0 ? ' is-active' : ''}" src="/img/${f.img}" alt="${f.alt}" loading="lazy" width="1600" height="1600" sizes="(max-width: 1024px) 60vw, 380px" style="--pos: ${f.pos}" />`).join('\n                ')}
+              </div>
+            </div>
+          </div>
+          <div class="impact__body">
+            <header class="impact__head">
+              <p class="rail-label">Impact</p>
+              <h2 class="impact__title" id="impact-title">Our impact</h2>
+              <p class="impact__sub">Every number represents a life touched.</p>
+            </header>
+            <p class="impact__lead"><strong>Behind every statistic is a person, a family, and a community</strong> that found support, dignity, and hope through Aleph.</p>
+            <!-- On wide screens the figures share one slot: each rises in as its photo takes the centre tile -->
+            <dl class="stats">
+              ${IMPACT.map((f, i) => `<div class="stat${i === 0 ? ' is-active' : ''}"><dt>${f.dt}</dt><dd ${f.attrs}>${f.dd}</dd></div>`).join('\n              ')}
+            </dl>
+            <div class="impact__foot">
+              <a class="btn btn--secondary" href="/programs/">See our work in action <svg class="chev"><use href="#i-chev"/></svg></a>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- DEPARTMENTS (dark band): an expanding index. Seven oversized ruled lines; hovering one shows
+         its photo following the cursor (fine pointers only), and opening one unfolds a short
+         description, its photo and the link. One open at a time. -->
+    <div class="dark-band on-dark">
+      <section class="departments" aria-labelledby="dept-title">
+        <div class="container">
+          <header class="departments__head reveal">
+            <h2 class="departments__title" id="dept-title">Our Departments</h2>
+            <p class="departments__sub">Support for every step of the journey.</p>
+          </header>
+          <ol class="dept-index" data-dept-index>
+            ${DEPTS.map((d, i) => `<li class="dept-row">
+              <h3 class="dept-row__head">
+                <button class="dept-row__trigger" type="button" aria-expanded="false" aria-controls="dept-panel-${i}" data-img="${i}">
+                  <span class="dept-row__num" aria-hidden="true">0${i + 1}</span>
+                  <span class="dept-row__name">${d.name}</span>
+                  <span class="dept-row__plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="dept-row__panel" id="dept-panel-${i}" role="region" aria-label="${d.name}">
+                <div class="dept-row__inner">
+                  <div class="dept-row__body">
+                    <p class="dept-row__desc">${d.desc}</p>
+                    <a class="btn btn--secondary btn--sm dept-row__link" href="${d.href}">Learn more<span class="visually-hidden"> about ${d.name}</span> <svg class="chev"><use href="#i-chev"/></svg></a>
+                  </div>
+                  <div class="dept-row__media media"><img src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 420px" style="--pos: ${d.pos}" /></div>
+                </div>
+              </div>
+            </li>`).join('\n            ')}
+          </ol>
+        </div>
+        <div class="dept-cursor" aria-hidden="true">
+          ${DEPTS.map((d) => `<img src="/img/${d.img}" alt="" loading="lazy" width="960" height="640" sizes="300px" style="--pos: ${d.pos}" />`).join('\n          ')}
+        </div>
+      </section>
+    </div>
+
+    <!-- OUR INITIATIVES (ref. Fourmula immersive numbered chapters): editorial rail heading, then one
+         full-height colour chapter per initiative. Chapters stack as you scroll — each slides up
+         over the previous one — and every gradient resolves into the same deep navy. -->
+    <section class="initiatives" aria-labelledby="init-title">
+      <div class="container rail-layout initiatives__head">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Initiatives</p></div>
+        <div class="rail-layout__main reveal">
+          <h2 class="initiatives__title" id="init-title">Our initiatives</h2>
+          <p class="initiatives__sub">Focused care. Shared purpose.</p>
+        </div>
+      </div>
+      <ol class="chapters">
+        ${INITIATIVES.map((c, i) => `<li class="chapter" style="--from: ${c.from}; --i: ${i}">
+          <article class="chapter__stage on-dark" data-progress="through" aria-labelledby="init-${i}">
+            <header class="chapter__top">
+              <h3 class="chapter__title" id="init-${i}">${c.title}</h3>
+            </header>
+            <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
+            <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
+            ${c.href ? `<a class="btn btn--primary chapter__btn" href="${c.href}">${c.cta} <svg class="chev"><use href="#i-chev"/></svg></a>` : ''}
+            <div class="chapter__media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 1040px" style="--pos: ${c.pos}; --zoom: ${c.zoom || 1}" /></div>
+          </article>
+        </li>`).join('\n        ')}
+      </ol>
+    </section>
+
+    <!-- STORIES & NEWS (editorial rail like Initiatives): the three latest stories from the blog
+         (content/news.json). Each row's hairline draws in; on hover a pale shell rises behind it, the
+         photo zooms and the arrow turns ahead. -->
+    <section class="news" aria-labelledby="news-title">
+      <div class="container rail-layout">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Stories</p></div>
+        <div class="rail-layout__main">
+          <header class="news__head reveal">
+            <h2 class="section-title" id="news-title">Stories &amp; News</h2>
+            <p class="section-caption">From the Aleph community.</p>
+          </header>
+          <ul class="news__list">${latest(3).map(newsRow).join('')}
+          </ul>
+          <a class="btn btn--secondary news__all reveal" href="/news/">All stories ${chev}</a>
+        </div>
+      </div>
+    </section>
+
 `,
   });
