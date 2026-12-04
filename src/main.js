@@ -30,6 +30,7 @@ const heroMedia = document.querySelector('[data-hero-media]');
 const heroContent = document.querySelector('[data-hero-content]');
 const heroVeil = document.querySelector('[data-hero-veil]');
 const heroBlur = document.querySelector('[data-hero-blur]');
+const heroBlurSoft = document.querySelector('[data-hero-blur-soft]');
 const heroVideo = document.querySelector('[data-hero-video]');
 const scrollTimelines = CSS.supports('animation-timeline: scroll()');
 
@@ -67,7 +68,7 @@ function onScroll() {
     const travel = heroTravel();
     // Solid header once the scene has dissolved into the light (or after a still hero)
     // (a still hero: once its photo has passed under the header)
-    const heroEnd = travel > 0 ? travel * 0.65 : hero ? hero.querySelector('.hero__sticky').offsetHeight - header.offsetHeight : 0;
+    const heroEnd = travel > 0 ? travel * 0.8 : hero ? hero.querySelector('.hero__sticky').offsetHeight - header.offsetHeight : 0;
     header.classList.toggle('is-solid', hero ? window.scrollY > heroEnd : window.scrollY > 40);
 
     if (!hero || reduceMotion.matches) return;
@@ -78,12 +79,13 @@ function onScroll() {
     }
     // Fallback for browsers without scroll-driven animations; same phases as home.css
     if (!scrollTimelines) {
-      if (!heroVideo) heroMedia.style.transform = `scale(${1 + 0.5 * easeInOut(phase(p, 0, 0.65))})`;
+      if (!heroVideo) heroMedia.style.transform = `scale(${1 + 2.4 * phase(p, 0, 0.85) ** 1.6})`; // gently accelerating fly-in
       const lift = phase(p, 0, 0.25) ** 2;
       heroContent.style.transform = `translateY(${-64 * lift}px)`;
       heroContent.style.opacity = String(1 - lift);
-      if (heroBlur) heroBlur.style.opacity = String(easeInOut(phase(p, 0.35, 0.65)));
-      heroVeil.style.opacity = String(easeInOut(phase(p, 0.6, 0.85)));
+      if (heroBlurSoft) heroBlurSoft.style.opacity = String(easeInOut(phase(p, 0.08, 0.45)));
+      if (heroBlur) heroBlur.style.opacity = String(easeInOut(phase(p, 0.35, 0.75)));
+      heroVeil.style.opacity = String(easeInOut(phase(p, 0.68, 0.9)));
     }
   });
 }

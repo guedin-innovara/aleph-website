@@ -59,15 +59,17 @@ for (const file of await walk(imgDir)) {
   }
 }
 // Pre-blurred copies for scroll scenes that dissolve a photo out of focus (the home hero).
+// Two strengths (Dec 4, 2026): a soft one and a deep one, crossfaded in turn as the camera flies
+// in, so the defocus grows with the zoom instead of mixing one blur with the sharp photo.
 // Crossfading to a small, already-blurred image looks like a live blur at a fraction of the
 // cost of animating `filter: blur()` on a full-screen layer.
-const BLURS = [['hero.jpg', 'hero-blur.jpg']];
-for (const [src, name] of BLURS) {
+const BLURS = [['hero.jpg', 'hero-blur-soft.jpg', 5], ['hero.jpg', 'hero-blur.jpg', 28]];
+for (const [src, name, sigma] of BLURS) {
   const file = join(imgDir, src);
   const out = join(outDir, name);
   if ((await mtime(out)) < (await mtime(file))) {
     await mkdir(outDir, { recursive: true });
-    await sharp(file).resize({ width: 640 }).blur(12).jpeg({ quality: 70, mozjpeg: true }).toFile(out);
+    await sharp(file).resize({ width: 640 }).blur(sigma).jpeg({ quality: 70, mozjpeg: true }).toFile(out);
     made++;
   }
 }
