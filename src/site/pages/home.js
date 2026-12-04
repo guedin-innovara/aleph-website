@@ -32,20 +32,20 @@ const DEPTS = [
   { name: 'The Angel Program', href: '/programs/emotional-support-programs/', img: 'need-help/family-explorer-angels.jpg', pos: '62% 45%', alt: 'An Aleph rabbi laughing with men in prison uniforms around a table', desc: 'Volunteers who keep in touch and offer a steady, caring presence over time.' },
 ];
 
-/* Initiatives: one colour chapter each. Photos from Aleph's own sites: Military from alephmilitary.org
+/* Initiatives: one frame each in the film. Photos from Aleph's own sites: Military from alephmilitary.org
    (2025 symposium), Project 432 and AIW from aleph-institute.org. AIW's photo is a generic stand-in
    (900px) until Aleph defines the initiative; its copy is still pending. */
 const INITIATIVES = [
-  { title: 'Aleph Military', from: 'var(--color-brand)', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
+  { title: 'Aleph Military', cells: ['Service members &amp; families', 'Recruitment to veteran life'],
     lead: 'Supporting Jewish service members and their families',
     rest: 'with religious and educational resources, from recruitment and deployment through life as a veteran.',
     cta: 'Find support', href: 'https://alephmilitary.org/', img: 'init-military.jpg', pos: '50% 12%', alt: 'A rabbi in a prayer shawl helps a young soldier wrap tefillin at the Aleph Military Symposium' },
-  { title: 'Project 432', from: '#6b7350', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
+  { title: 'Project 432', cells: ['Students &amp; young professionals', 'Financial &amp; legal guidance'],
     lead: 'Helping students, young professionals and businesses',
     rest: 'navigate financial and legal challenges with integrity, guided by timeless Jewish values.',
     cta: 'Explore', href: 'https://www.p432.org/', img: 'init-432.jpg', pos: '50% 50%', alt: 'Students at their desks in a wood-panelled study hall listening to a Project 432 workshop' },
-  // No page or approved copy yet: the chapter says so plainly and offers no dead link (href: '')
-  { title: 'AIW', from: '#3a747d', cells: ['New initiative', 'Launching soon'],
+  // No page or approved copy yet: the frame says so plainly and offers no dead link (href: '')
+  { title: 'AIW', cells: ['New initiative', 'Launching soon'],
     lead: 'A new Aleph initiative is on its way.',
     rest: 'Its story and how to take part will be shared here soon.',
     cta: '', href: '', img: 'init-aiw.jpg', pos: '50% 50%', alt: 'Several hands stacked together in a show of support' },
@@ -58,6 +58,44 @@ const IMPACT = [
   { dt: 'Volunteers', dd: '500+', attrs: 'data-count="500" data-suffix="+"', img: 'impact/impact-communities.jpg', pos: '50% 55%', alt: 'Volunteers packing boxes of food, aid and medicine from a van for people waiting at a table' },
   { dt: 'Countries reached through international advocacy', dd: '40+', attrs: 'data-count="40" data-suffix="+"', img: 'impact/impact-countries.jpg', pos: '56% 40%', alt: 'A man with a backpack looking out of an airport window toward the control tower' },
 ];
+
+/* OUR INITIATIVES (Dec 4, 2026): a horizontal film. No colour
+   stages: real photos full-bleed under a neutral ink scrim. On wide screens the section pins and the
+   vertical scroll slides the strip sideways (refs. Oryzo panels, Poly film strip on Mobbin); the
+   next frame peeks in at the edge. On phones and under reduced motion it is a native swipe strip
+   with scroll-snap. Focus moving into an off-screen frame scrolls the page to that frame (main.js). */
+const initiativesFilm = () => `
+    <section class="initiatives initiatives--film" aria-labelledby="init-title">
+      <div class="container rail-layout initiatives__head">
+        <div class="rail-layout__rail"><p class="rail-label reveal">Initiatives</p></div>
+        <div class="rail-layout__main reveal">
+          <h2 class="initiatives__title" id="init-title">Our initiatives</h2>
+          <p class="initiatives__sub">Focused care. Shared purpose.</p>
+        </div>
+      </div>
+      <div class="film" data-progress="pin" data-film style="--n: ${INITIATIVES.length}">
+        <div class="film__sticky">
+          <ol class="film__track">
+            ${INITIATIVES.map((c, i) => `<li class="film__frame" aria-labelledby="film-${i}">
+              <img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 86vw, 76vw" style="--pos: ${c.pos}" />
+              <div class="film__caption on-dark">
+                <p class="film__index">${String(i + 1).padStart(2, '0')} / ${String(INITIATIVES.length).padStart(2, '0')}</p>
+                <h3 class="film__title" id="film-${i}">${c.title}</h3>
+                <p class="film__cells">${c.cells.join(' · ')}</p>
+                <p class="film__copy"><strong>${c.lead}</strong> ${c.rest}</p>
+                ${c.href ? `<a class="btn film__btn" href="${c.href}">${c.cta}<span class="visually-hidden"> about ${c.title}</span> <svg class="chev"><use href="#i-chev"/></svg></a>` : ''}
+              </div>
+            </li>`).join('\n            ')}
+          </ol>
+          <div class="container film__meter" aria-hidden="true">
+            <span class="film__count" data-film-count>01</span>
+            <span class="film__bar"><span></span></span>
+            <span class="film__count">${String(INITIATIVES.length).padStart(2, '0')}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+`;
 
 const heroVideo = () =>
   HERO_VIDEO.lg
@@ -232,32 +270,7 @@ export const render = () =>
       </section>
     </div>
 
-    <!-- OUR INITIATIVES (ref. Fourmula immersive numbered chapters): editorial rail heading, then one
-         full-height colour chapter per initiative. Chapters stack as you scroll — each slides up
-         over the previous one — and every gradient resolves into the same deep navy. -->
-    <section class="initiatives" aria-labelledby="init-title">
-      <div class="container rail-layout initiatives__head">
-        <div class="rail-layout__rail"><p class="rail-label reveal">Initiatives</p></div>
-        <div class="rail-layout__main reveal">
-          <h2 class="initiatives__title" id="init-title">Our initiatives</h2>
-          <p class="initiatives__sub">Focused care. Shared purpose.</p>
-        </div>
-      </div>
-      <ol class="chapters">
-        ${INITIATIVES.map((c, i) => `<li class="chapter" style="--from: ${c.from}; --i: ${i}">
-          <article class="chapter__stage on-dark" data-progress="through" aria-labelledby="init-${i}">
-            <header class="chapter__top">
-              <h3 class="chapter__title" id="init-${i}">${c.title}</h3>
-            </header>
-            <ul class="chapter__cells">${c.cells.map((cell) => `<li>${cell}</li>`).join('')}</ul>
-            <p class="chapter__copy"><strong>${c.lead}</strong> ${c.rest}</p>
-            ${c.href ? `<a class="btn btn--primary chapter__btn" href="${c.href}">${c.cta} <svg class="chev"><use href="#i-chev"/></svg></a>` : ''}
-            <div class="chapter__media"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 92vw, 1040px" style="--pos: ${c.pos}; --zoom: ${c.zoom || 1}" /></div>
-          </article>
-        </li>`).join('\n        ')}
-      </ol>
-    </section>
-
+${initiativesFilm()}
     <!-- STORIES & NEWS (editorial rail like Initiatives): the three latest stories from the blog
          (content/news.json). Each row's hairline draws in; on hover a pale shell rises behind it, the
          photo zooms and the arrow turns ahead. -->
@@ -278,3 +291,4 @@ export const render = () =>
 
 `,
   });
+

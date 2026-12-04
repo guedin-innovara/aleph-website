@@ -212,6 +212,30 @@ function setupProgress(el) {
       set(best);
     };
   }
+  if (mode === 'pin' && el.hasAttribute('data-film')) {
+    // Initiatives film: the frame nearest the scroll position is in front; the counter
+    // follows it. Keyboard focus entering a frame scrolls the page to that frame's position.
+    const frames = [...el.querySelectorAll('.film__frame')];
+    const count = el.querySelector('[data-film-count]');
+    const stage = el.firstElementChild;
+    let current = -1;
+    el.onProgress = (p) => {
+      if (!el.pinned) return;
+      const i = Math.round(p * (frames.length - 1));
+      if (i === current) return;
+      current = i;
+      frames.forEach((f, k) => f.classList.toggle('is-active', k === i));
+      if (count) count.textContent = String(i + 1).padStart(2, '0');
+    };
+    frames.forEach((f, k) =>
+      f.addEventListener('focusin', () => {
+        if (!el.pinned) return;
+        stage.scrollLeft = 0; // focus must not scroll the clipped stage itself
+        const travel = el.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (travel * k) / (frames.length - 1), behavior: 'instant' });
+      })
+    );
+  }
   if (mode === 'pin' && el.dataset.steps) {
     // Continuous, 1:1 with the scroll: s runs 0 → steps-1 after the circle has opened (first 20%).
     // Each figure and its photo share one easing: a plateau while it is the current step, then it

@@ -729,76 +729,100 @@
 }
 .initiatives__sub { color: var(--color-text-3); } /* second line in soft ink, as in the reference */
 
-/* Chapters: full-height colour stages that stack. Each is sticky a little lower than the last,
-   so the earlier ones stay peeking above as the next slides over them. */
-.chapters { display: grid; gap: var(--space-5); padding-inline: var(--space-2); }
-.chapter { position: sticky; top: calc(88px + var(--i) * 14px); }
-.chapter__stage {
-  --to: var(--color-brand-dark);
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "top top"
-    "cells cells"
-    "copy btn"
-    "media media";
-  align-items: end;
-  gap: var(--space-6) var(--space-8);
-  min-height: calc(100svh - 120px);
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: clamp(var(--space-7), 5vw, var(--space-9)) clamp(var(--space-5), 4vw, var(--space-9)) 0;
-  border-radius: 40px;
-  overflow: hidden;
-  color: #fff;
-  background: linear-gradient(180deg, var(--from) 0%, var(--to) 88%);
-}
-.chapter__top { grid-area: top; display: flex; justify-content: space-between; align-items: start; gap: var(--space-6); }
-.chapter__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1; letter-spacing: -0.03em; }
-.chapter__cells { grid-area: cells; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / 0.2); }
-.chapter__cells li {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase;
-  color: rgb(255 255 255 / 0.85);
-  border-bottom: 1px solid rgb(255 255 255 / 0.2);
-}
-.chapter__cells li + li { padding-left: var(--space-4); border-left: 1px solid rgb(255 255 255 / 0.2); }
-.chapter__cells li::before { content: ""; width: 6px; height: 6px; background: currentColor; }
-.chapter__copy { grid-area: copy; max-width: 38ch; font-size: var(--text-lg); line-height: 1.35; color: rgb(255 255 255 / 0.6); }
-.chapter__copy strong { font-weight: 500; color: #fff; }
-.chapter__btn { grid-area: btn; justify-self: end; }
-/* Photo rises from the bottom edge and dissolves into the navy end of the gradient */
-.chapter__media {
-  grid-area: media;
-  position: relative;
-  justify-self: center;
-  width: min(100%, 1040px);
-  aspect-ratio: 16 / 8;
-  margin-top: var(--space-4);
-  border-radius: 20px 20px 0 0;
-  overflow: hidden;
-}
-.chapter__media::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(180deg, transparent, var(--to)); }
-.chapter__media img {
-  width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%);
-  transform: translateY(calc((0.5 - var(--p, 0.5)) * 8%)) scale(calc(var(--zoom, 1) * 1.08));
-  transform-origin: var(--pos, 50% 50%);
-}
-
 @media (max-width: 900px) {
   .rail-layout { grid-template-columns: 1fr; }
   .rail-layout__rail { padding: var(--space-4) 0 0; border-right: 0; }
   .rail-layout__main { padding: var(--space-4) 0 0; }
   .initiatives__title, .initiatives__sub { font-size: var(--text-4xl); }
-  .chapters { padding-inline: var(--space-2); }
-  .chapter { position: static; }
-  .chapter__stage { grid-template-columns: 1fr; grid-template-areas: "top" "cells" "copy" "btn" "media"; min-height: 0; border-radius: 28px; gap: var(--space-5); }
-  .chapter__btn { justify-self: start; }
-  .chapter__cells { grid-template-columns: 1fr; }
-  .chapter__cells li + li { padding-left: 0; border-left: 0; }
-  .chapter__media { aspect-ratio: 4 / 3; }
+}
+
+/* ================= INITIATIVES: FILM =================
+   A horizontal strip of full-bleed photo frames. Wide screens: the section pins and --p (0–1, from
+   main.js "pin") slides the strip so the last frame ends at the right gutter. Phones and reduced
+   motion: a native swipe strip with scroll-snap. No colour stages: photos under an ink scrim. */
+.initiatives--film .initiatives__head { margin-bottom: var(--space-7); }
+.film {
+  --frame: 74vw;
+  --gap: 2vw;
+  --shift: calc(var(--n) * var(--frame) + (var(--n) - 1) * var(--gap) + 2 * var(--gutter) - 100vw);
+  position: relative;
+  height: calc(100svh + (var(--n) - 1) * 90svh);
+}
+.film__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* else the wide track sets the column width */
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  padding-block: calc(88px + var(--space-3)) var(--space-5);
+  overflow: hidden;
+}
+.film__track {
+  display: flex;
+  gap: var(--gap);
+  min-height: 0;
+  padding-inline: var(--gutter);
+  transform: translate3d(calc(var(--p, 0) * -1 * var(--shift)), 0, 0);
+  will-change: transform;
+}
+.film__frame {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 var(--frame);
+  display: flex;
+  align-items: flex-end;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-surface-darkest);
+}
+.film__frame img {
+  position: absolute; inset: 0; z-index: -2;
+  width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%);
+  transition: filter var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out);
+}
+/* Neutral ink scrim so white type reads on any photo */
+.film__frame::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(10 12 16 / 0) 30%, rgb(10 12 16 / 0.78) 100%); }
+/* While pinned, frames that are not in front rest a little darker and quieter */
+.film.is-pinned .film__frame:not(.is-active) img { filter: grayscale(0.5) brightness(0.75); transform: scale(1.03); }
+.film__caption { display: grid; justify-items: start; gap: var(--space-3); max-width: 46rem; padding: clamp(var(--space-5), 3.2vw, var(--space-8)); color: #fff; }
+.film__index, .film__cells { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.8); }
+.film__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5rem); line-height: 0.98; letter-spacing: -0.03em; }
+.film__copy { font-size: var(--text-lg); line-height: 1.4; color: rgb(255 255 255 / 0.72); max-width: 38ch; }
+.film__copy strong { font-weight: 500; color: #fff; }
+.film__btn { margin-top: var(--space-2); background: #fff; color: var(--color-text); }
+.film__btn:hover { background: var(--color-shell); }
+.film__btn:focus-visible { outline-color: #fff; }
+.film__meter { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-3); font-variant-numeric: tabular-nums; }
+.film__bar { position: relative; flex: 1; height: 1px; background: var(--color-line); }
+.film__bar span { position: absolute; inset: 0; background: var(--color-text); transform: scaleX(var(--p, 0)); transform-origin: left; }
+
+/* Phones and reduced motion: a swipe strip, nothing pinned or scroll-driven */
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .film { height: auto; }
+  .film__sticky { position: static; height: auto; display: block; padding: 0; overflow: visible; }
+  .film__track {
+    transform: none;
+    will-change: auto;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding-bottom: var(--space-2);
+    scrollbar-width: none;
+  }
+  .film__track::-webkit-scrollbar { display: none; }
+  .film__frame { flex-basis: min(76vw, 900px); height: min(78svh, 680px); scroll-snap-align: start; }
+  .film__meter { display: none; }
+}
+@media (max-width: 900px) {
+  .film { --gap: var(--space-3); }
+  .film__frame { flex-basis: 86vw; height: auto; aspect-ratio: 4 / 5; min-height: 440px; }
+  .film__caption { gap: var(--space-2); padding: var(--space-5); }
+  .film__title { font-size: var(--text-3xl); }
+  .film__copy { font-size: var(--text-md); }
+  .film__cells { display: none; } /* keeps the caption short over the photo */
 }
 
 /* ================= NEWS ================= */
