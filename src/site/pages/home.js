@@ -63,7 +63,8 @@ const IMPACT = [
    stages: real photos full-bleed under a neutral ink scrim. On wide screens the section pins and the
    vertical scroll slides the strip sideways (refs. Oryzo panels, Poly film strip on Mobbin); the
    next frame peeks in at the edge. On phones and under reduced motion it is a native swipe strip
-   with scroll-snap. Focus moving into an off-screen frame scrolls the page to that frame (main.js). */
+   with scroll-snap. Focus moving into an off-screen frame scrolls the page to that frame (main.js).
+   Photos are not lazy (low priority instead): sideways frames start lazy loading too late. */
 const initiativesFilm = () => `
     <section class="initiatives initiatives--film" aria-labelledby="init-title">
       <div class="container rail-layout initiatives__head">
@@ -77,7 +78,7 @@ const initiativesFilm = () => `
         <div class="film__sticky">
           <ol class="film__track">
             ${INITIATIVES.map((c, i) => `<li class="film__frame" aria-labelledby="film-${i}">
-              <img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 86vw, 76vw" style="--pos: ${c.pos}" />
+              <img src="/img/${c.img}" alt="${c.alt}" fetchpriority="low" decoding="async" width="1200" height="800" sizes="(max-width: 900px) 86vw, 76vw" style="--pos: ${c.pos}" />
               <div class="film__caption on-dark">
                 <p class="film__index">${String(i + 1).padStart(2, '0')} / ${String(INITIATIVES.length).padStart(2, '0')}</p>
                 <h3 class="film__title" id="film-${i}">${c.title}</h3>

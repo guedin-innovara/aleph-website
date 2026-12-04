@@ -87,7 +87,8 @@
 .hero__media {
   position: absolute;
   inset: 0;
-  background: #3a3530;
+  /* Until the photo arrives, its soft blurred copy (10 KB) holds the frame instead of a dark box */
+  background: #8a7560 url("/img/_opt/hero-blur-soft.jpg") 60% 30% / cover no-repeat;
   transform-origin: var(--hero-focus);
   will-change: transform;
 }
@@ -782,7 +783,7 @@
   align-items: flex-end;
   border-radius: var(--radius-card);
   overflow: hidden;
-  background: var(--color-surface-darkest);
+  background: var(--color-placeholder); /* light, never a black box while a photo loads */
 }
 .film__frame img {
   position: absolute; inset: 0; z-index: -2;
