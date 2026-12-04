@@ -16,13 +16,12 @@
 /* ================= 1 HERO: gathering =================
    --g (0–1): scattered → mosaic · --s (0–1): "No one alone." → "No one forgotten." (main.js) */
 .gather {
-  --g: 0; --s: 0;
-  /* Photos live only in the band below the title and buttons: --safe is the head's bottom edge + a
-     margin (main.js measures it; the fallback suits a 900px-tall screen) */
-  --safe: 54svh;
-  --band: calc(100svh - var(--safe) - 16px);
+  /* Per photo, --ga moves it down and --gb across and to its mosaic size (both 0–1); a photo starts
+     moving across only once it is below the text. main.js writes them, and each photo's start (--x0 …)
+     and end (--x1 …) boxes in px from the measured text */
+  --ga: 0; --gb: 0; --g: 0; --s: 0;
   position: relative;
-  height: calc(100svh + 150svh);
+  height: calc(100svh + 230svh); /* a longer pin: a slower, smoother gathering */
 }
 .gather__stage { position: sticky; top: 0; height: 100svh; min-height: 640px; overflow: hidden; }
 .gather__head {
@@ -46,10 +45,10 @@
 .gather__photos { position: absolute; inset: 0; z-index: 1; }
 .gather__photo {
   position: absolute;
-  left: calc(var(--x0) + (var(--x1) - var(--x0)) * var(--g));
-  top: calc(var(--safe) + var(--band) * (var(--y0) + (var(--y1) - var(--y0)) * var(--g)));
-  width: calc(var(--w0) + (16.25vw - var(--w0)) * var(--g));
-  height: calc(var(--band) * (var(--h0) + (0.44 - var(--h0)) * var(--g)));
+  left: calc(var(--x0, 0px) + (var(--x1, 0px) - var(--x0, 0px)) * var(--gb));
+  top: calc(var(--y0, 0px) + (var(--y1, 0px) - var(--y0, 0px)) * var(--ga));
+  width: calc(var(--w0, 0px) + (var(--w1, 0px) - var(--w0, 0px)) * var(--gb));
+  height: calc(var(--h0, 0px) + (var(--h1, 0px) - var(--h0, 0px)) * var(--gb));
   transform: rotate(calc(var(--r0) * (1 - var(--g))));
   border-radius: calc(16px - 6px * var(--g));
   overflow: hidden;

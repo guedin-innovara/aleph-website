@@ -47,6 +47,7 @@ function heroProgress() {
 }
 const phase = (p, from, to) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // softer start and end, for slow scrubs
 
 /* Scroll-scrubbed hero video (when HERO_VIDEO is set): eases currentTime toward the scroll
    position instead of jumping, so the camera move stays smooth on coarse wheel steps. */
@@ -217,19 +218,82 @@ function setupProgress(el) {
     };
   }
   if (mode === 'pin' && el.hasAttribute('data-gather')) {
-    // Alternative home hero (preview): the scattered photos gather into one mosaic (--g), then the
-    // title turns from "No one alone." to "No one forgotten." (--s)
+    // Alternative home hero (preview): eight photos sit around the title and buttons, then gather into
+    // a 4×2 mosaic below them while "No one alone." turns into "No one forgotten.". They never cross
+    // the text: the side photos stay in columns beside it while they move down (--ga), and only once
+    // they are below it do they move across and resize (--gb). The two photos below the text stay below.
     const ph = (p, a, b) => clamp01((p - a) / (b - a));
-    // The photos' band starts below the title and buttons (+ a margin for the turned corners)
-    const head = el.querySelector('.gather__head');
-    const measure = () => el.style.setProperty('--safe', `${Math.ceil(head.offsetTop + head.offsetHeight + 28)}px`);
-    measure();
-    document.fonts?.ready.then(measure);
-    window.addEventListener('resize', measure);
+    const stage = el.firstElementChild;
+    const photos = [...el.querySelectorAll('.gather__photo')];
+    const textParts = [...el.querySelectorAll('.gather__eyebrow, .gather__title, .gather__ctas')];
+    const layout = () => {
+      if (!el.pinned) return;
+      const s = stage.getBoundingClientRect();
+      const W = s.width;
+      const H = s.height;
+      const M = 32; // clear margin around the text (covers the turned corners and the 28px title shift)
+      const box = textParts.map((n) => n.getBoundingClientRect()).reduce((u, r) => ({
+        l: Math.min(u.l, r.left - s.left), r: Math.max(u.r, r.right - s.left), t: Math.min(u.t, r.top - s.top), b: Math.max(u.b, r.bottom - s.top),
+      }), { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity });
+      box.b += 28; // the second title line rises from 28px lower
+      const top0 = 104; // below the header
+      const safe = box.b + M; // the band where everything ends, below the text
+      const band = Math.max(H - safe - 16, 160);
+      // End: 4×2 mosaic in the band
+      const cellW = W * 0.1625;
+      const end = (col, row) => ({ x: W * 0.16 + col * W * 0.1725, y: safe + band * (0.04 + row * 0.5), w: cellW, h: band * 0.44 });
+      const ends = [end(0, 0), end(1, 0), end(0, 1), end(3, 0), end(2, 0), end(3, 1), end(1, 1), end(2, 1)];
+      // Start: three in a column on each side of the text, two below it
+      const colW = Math.min(box.l - M - 12, W * 0.13);
+      const sides = colW >= 72;
+      const starts = [];
+      if (sides) {
+        const h = colW * 0.95;
+        const gap = Math.max(Math.min((H - top0 - 3 * h - 24) / 2, 28), 8);
+        const lx = (k) => (k % 2 ? 12 : box.l - M - colW);
+        const rx = (k) => (k % 2 ? W - 12 - colW : box.r + M);
+        [0, 1, 2].forEach((k) => starts.push({ x: lx(k), y: top0 + k * (h + gap), w: colW, h }));
+        [0, 1, 2].forEach((k) => starts.push({ x: rx(k), y: top0 + 18 + k * (h + gap), w: colW, h }));
+      } else {
+        // Too narrow for columns beside the text: these six start low in the band instead
+        [0.02, 0.18, 0.34, 0.52, 0.68, 0.84].forEach((fx, k) => starts.push({ x: W * fx, y: safe + band * (k % 2 ? 0.5 : 0.06), w: W * 0.13, h: band * 0.42 }));
+      }
+      starts.push({ x: W * 0.34, y: safe + band * 0.3, w: W * 0.12, h: band * 0.5 });
+      starts.push({ x: W * 0.53, y: safe + band * 0.22, w: W * 0.11, h: band * 0.5 });
+      photos.forEach((p, i) => {
+        const a = starts[i];
+        const z = ends[i];
+        // When (in down-progress) this photo's top clears the text: from then on it may also move across
+        p.clearAt = z.y > a.y ? clamp01((safe - a.y) / (z.y - a.y)) : 0;
+        p.style.setProperty('--x0', `${a.x.toFixed(1)}px`); p.style.setProperty('--y0', `${a.y.toFixed(1)}px`);
+        p.style.setProperty('--w0', `${a.w.toFixed(1)}px`); p.style.setProperty('--h0', `${a.h.toFixed(1)}px`);
+        p.style.setProperty('--x1', `${z.x.toFixed(1)}px`); p.style.setProperty('--y1', `${z.y.toFixed(1)}px`);
+        p.style.setProperty('--w1', `${z.w.toFixed(1)}px`); p.style.setProperty('--h1', `${z.h.toFixed(1)}px`);
+      });
+    };
+    document.fonts?.ready.then(() => { el.laidOut = false; requestAnimationFrame(() => el.onProgress?.(el.lastP ?? 0)); });
+    window.addEventListener('resize', () => { el.laidOut = false; });
     el.onProgress = (p) => {
       if (!el.pinned) return;
-      el.style.setProperty('--g', easeInOut(ph(p, 0.04, 0.62)).toFixed(4));
-      el.style.setProperty('--s', easeInOut(ph(p, 0.5, 0.68)).toFixed(4));
+      el.lastP = p;
+      if (!el.laidOut) { layout(); el.laidOut = true; }
+      // One slow, continuous gathering (3–80% of the pinned scroll). Each photo moves down on a gentle
+      // curve and starts moving across the moment its top is below the text, so the two motions
+      // overlap instead of running one after the other.
+      const g = ph(p, 0.03, 0.8);
+      const down = (t) => easeInOutSine(ph(t, 0, 0.7));
+      el.style.setProperty('--g', easeInOutSine(g).toFixed(4));
+      photos.forEach((ph_) => {
+        const d = down(g);
+        // first moment (in g) at which the photo is below the text
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (down(m) >= ph_.clearAt) hi = m; else lo = m; }
+        const start = ph_.clearAt <= 0 ? 0 : hi;
+        const across = start >= 1 ? 0 : easeInOutSine(ph((g - start) / (1 - start), 0, 1));
+        ph_.style.setProperty('--ga', d.toFixed(4));
+        ph_.style.setProperty('--gb', (d >= ph_.clearAt ? across : 0).toFixed(4));
+      });
+      el.style.setProperty('--s', easeInOutSine(ph(p, 0.66, 0.84)).toFixed(4));
     };
   }
   if (mode === 'pin' && el.hasAttribute('data-film')) {

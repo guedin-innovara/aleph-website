@@ -24,20 +24,20 @@ export const route = 'preview/home-alt/index.html';
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
 const ext = '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';
 
-/* Hero photos. They never cross the text: every position is inside a band below the title and
-   buttons (--safe, measured by main.js), so the straight path between start and end stays there too.
-   Start: two staggered rows across the width [left vw, top as a share of the band, width vw, height as
-   a share of the band, turn deg]. End: a 4×2 mosaic in the same band. */
+/* Hero photos: eight real photos, first around the title and buttons, then gathered into a 4×2
+   mosaic below them. main.js lays them out from the text's measured box (three in a column on each
+   side, two below) and moves each one down first and across second, so no photo crosses the text
+   at any point. Each entry: image, crop, alt, turn in degrees. */
 const GATHER = [
-  ['impact/impact-1981.jpg', '62% 38%', 'An older rabbi resting a hand on a young man’s shoulder as they talk outdoors', [2, 0.04, 13, 0.5, -4]],
-  ['need-help/reentry-1.jpg', '50% 40%', 'A father embracing his daughter', [17, 0.46, 11, 0.44, 3]],
-  ['init-military.jpg', '50% 12%', 'A rabbi helps a young soldier wrap tefillin', [31, 0.08, 12, 0.46, -2]],
-  ['need-help/loved-one-1.jpg', '50% 50%', 'Family members holding hands', [45, 0.5, 10, 0.4, 4]],
-  ['impact/impact-staff.jpg', '62% 48%', 'An Aleph rabbi laughing with men in prison uniforms around a table', [57, 0.05, 13, 0.48, -3]],
-  ['impact/impact-communities.jpg', '50% 55%', 'Volunteers unloading boxes of food and aid from a van', [71, 0.48, 12, 0.42, 2]],
-  ['need-help/religious-advocacy-1.jpg', '60% 30%', 'A rabbi in conversation', [84, 0.07, 13, 0.5, -5]],
-  ['need-help/family-explorer-angels.jpg', '62% 45%', 'Aleph volunteers sharing a meal with incarcerated men', [89, 0.5, 11, 0.42, 3]],
-].map(([img, pos, alt, from], i) => ({ img, pos, alt, from, to: [16 + (i % 4) * 17.25, 0.04 + Math.floor(i / 4) * 0.5] }));
+  ['impact/impact-1981.jpg', '62% 38%', 'An older rabbi resting a hand on a young man’s shoulder as they talk outdoors', -4],
+  ['need-help/reentry-1.jpg', '50% 40%', 'A father embracing his daughter', 3],
+  ['init-military.jpg', '50% 12%', 'A rabbi helps a young soldier wrap tefillin', -2],
+  ['impact/impact-staff.jpg', '62% 48%', 'An Aleph rabbi laughing with men in prison uniforms around a table', 4],
+  ['need-help/loved-one-1.jpg', '50% 50%', 'Family members holding hands', -3],
+  ['impact/impact-communities.jpg', '50% 55%', 'Volunteers unloading boxes of food and aid from a van', 2],
+  ['need-help/religious-advocacy-1.jpg', '60% 30%', 'A rabbi in conversation', -5],
+  ['need-help/family-explorer-angels.jpg', '62% 45%', 'Aleph volunteers sharing a meal with incarcerated men', 3],
+].map(([img, pos, alt, turn]) => ({ img, pos, alt, turn }));
 
 /* Departments: three featured, the rest as a line; a few words each (from each one's description) */
 const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));
@@ -67,7 +67,7 @@ export const render = () =>
           </div>
         </div>
         <ul class="gather__photos">
-          ${GATHER.map((p, i) => `<li class="gather__photo" style="--x0: ${p.from[0]}vw; --y0: ${p.from[1]}; --w0: ${p.from[2]}vw; --h0: ${p.from[3]}; --r0: ${p.from[4]}deg; --x1: ${p.to[0]}vw; --y1: ${p.to[1]}"><img src="/img/${p.img}" alt="${p.alt}" width="800" height="600" sizes="(max-width: 900px) 25vw, 18vw" fetchpriority="${i < 4 ? 'high' : 'low'}" style="--pos: ${p.pos}" /></li>`).join('\n          ')}
+          ${GATHER.map((p, i) => `<li class="gather__photo" style="--r0: ${p.turn}deg"><img src="/img/${p.img}" alt="${p.alt}" width="800" height="600" sizes="(max-width: 900px) 25vw, 18vw" fetchpriority="${i < 4 ? 'high' : 'low'}" style="--pos: ${p.pos}" /></li>`).join('\n          ')}
         </ul>
       </div>
       <!-- Crisis card (phones), as on the live home -->
