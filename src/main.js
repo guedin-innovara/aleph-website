@@ -9,6 +9,7 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
+import './styles/front.css'; // homepage, direction A (scoped to .page-front)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
