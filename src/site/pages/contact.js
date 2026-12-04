@@ -57,8 +57,8 @@ export const render = () =>
         <h1 class="page-head__title" id="contact-title">We’re here to listen.</h1>
         <p class="page-head__lede">Whether you need support or want to help, a real person will answer. All of Aleph’s services are free, for people of every background and faith.</p>
         <div class="page-head__actions">
-          <a class="btn btn--primary" href="tel:+13058645553"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call 305-864-5553</a>
-          <a class="btn btn--secondary" href="/i-need-help/callback/">Request a callback ${chev}</a>
+          <a class="btn btn--call" href="tel:+13058645553"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call 305-864-5553</a>
+          <a class="btn btn--help-outline" href="/i-need-help/callback/">Request a callback ${chev}</a>
           <a class="btn btn--secondary" href="mailto:info@aleph-institute.org">Email us ${chev}</a>
         </div>
       </div>

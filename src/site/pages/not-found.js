@@ -1,4 +1,4 @@
-import { layout, chev } from '../layout.js';
+import { layout, chev, PHONE, TEL } from '../layout.js';
 
 // 404 (GitHub Pages and most static hosts serve /404.html for any missing path).
 // Offers the four places most visitors are looking for instead of a dead end.
@@ -21,8 +21,12 @@ export const render = () =>
           <ol><li><a href="/">Home</a></li><li aria-current="page">Page not found</li></ol>
         </nav>
         <h1 class="page-head__title" id="nf-title">This page has moved, but help hasn’t.</h1>
-        <p class="page-head__lede">The link may be old, or the address may have a typo. Here is where most people are headed.</p>
-        <div class="page-head__actions"><a class="btn btn--primary" href="/">Back to home ${chev}</a></div>
+        <p class="page-head__lede">The link may be old, or the address may have a typo. If you need help, a person at Aleph is one call away. Here is where most people are headed.</p>
+        <div class="page-head__actions">
+          <a class="btn btn--call" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call ${PHONE}</a>
+          <a class="btn btn--help-outline" href="/i-need-help/">Get help</a>
+          <a class="btn btn--secondary" href="/">Back to home ${chev}</a>
+        </div>
       </div>
     </section>
     <section class="contact-block" aria-labelledby="nf-more">

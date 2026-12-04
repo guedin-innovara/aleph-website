@@ -92,8 +92,8 @@ ${items.map((t) => `            <li class="reveal">${check}<span>${t}</span></li
         <h1 class="page-head__title" id="prog-title">${pr.name}</h1>
         <p class="page-head__lede">${pr.lede}</p>
         <div class="page-head__actions">
-          <a class="btn btn--primary" href="${primaryHref}">${primaryLabel} ${chev}</a>${
-            c.phone ? `\n          <a class="btn btn--secondary" href="tel:${c.phone[1]}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> ${c.phone[0]}</a>` : ''
+          <a class="btn btn--call" href="${primaryHref}">${primaryLabel} ${chev}</a>${
+            c.phone ? `\n          <a class="btn btn--help-outline" href="tel:${c.phone[1]}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> ${c.phone[0]}</a>` : ''
           }
         </div>
       </div>
