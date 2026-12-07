@@ -14,8 +14,9 @@ import './styles/departments-options.css'; // /preview/departments/ comparison (
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
 import './styles/mission-places.css'; // Gathering mission, /opcion-2/ (scoped to .mission--places)
 import './styles/home-v3.css'; // alternative home "Almanac", /opcion-3/ (scoped to .page-v3)
-import './styles/home-v4.css'; // alternative home "Documentary stage", /opcion-4/ (scoped to .page-v4)
+import './styles/home-v4.css'; // alternative home "Film", /opcion-4/ (scoped to .page-v4)
 import './cart.js';
+import './v4-motion.js'; // /opcion-4/ scroll choreography (runs only on .page-v4)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

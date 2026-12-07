@@ -14,7 +14,10 @@ import { HOURS } from '../content/need-help.js';
    5 Initiatives & stories: "From the field." as a swipe strip (five cards at most).
    6 Closing call over a photo: Donate, Sponsor a need, Volunteer.
    7 Our departments: the seven programs as a plain list. The footer turns dark on this page.
-   Every section keeps to seven elements or fewer per view. Styles: src/styles/home-v4.css. */
+   Every section keeps to seven elements or fewer per view. Styles: src/styles/home-v4.css.
+   Scroll choreography (src/v4-motion.js): data-in="up|rise|words|row|stat|card" entries, staggered
+   inside data-in-group="<ms>"; data-par / data-par-rot / data-par-scale scroll-linked depth;
+   data-read lights the mission sentence word by word; the hero drifts away as it scrolls out. */
 export const route = 'opcion-4/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
@@ -49,22 +52,26 @@ export const render = () =>
     label: 'Home',
     current: '/',
     preload: `/img/${SCENES[0].img}`,
+    // Hide the entry states before the first paint (so the hero's intro plays); if the motion
+    // module has not started within 4 s, show everything as it is.
+    head: `
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('v4-motion');setTimeout(function(){if(!window.__v4)document.documentElement.classList.remove('v4-motion')},4000)}</script>`,
     main: `
     <!-- 1 HERO: four scenes, one every 6 seconds -->
     <section class="v4-hero" data-film aria-labelledby="hero-title">
-      <div class="v4-hero__scenes" aria-hidden="true">
+      <div class="v4-hero__scenes" aria-hidden="true" data-hero-scenes>
         ${SCENES.map((s, i) => `<img class="v4-hero__scene${i === 0 ? ' is-active' : ''}" src="/img/${s.img}" alt="" width="1600" height="1067" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} sizes="100vw" style="--pos: ${s.pos}" />`).join('\n        ')}
       </div>
-      <div class="container v4-hero__inner">
-        <p class="v4-label">Aleph Institute · Since 1981</p>
-        <h1 class="v4-hero__title" id="hero-title">${SCENES.map((s, i) => `<span class="v4-hero__word${i === 0 ? ' is-active' : ''}">${s.word}</span>`).join(' ')}</h1>
-        <p class="v4-hero__lede">No one alone. No one forgotten. Free and confidential, whatever your background.</p>
+      <div class="container v4-hero__inner" data-hero-inner data-in-group="110">
+        <p class="v4-label" data-in="up">Aleph Institute · Since 1981</p>
+        <h1 class="v4-hero__title" id="hero-title">${SCENES.map((s, i) => `<span class="v4-hero__word${i === 0 ? ' is-active' : ''}" data-in="rise">${s.word}</span>`).join(' ')}</h1>
+        <p class="v4-hero__lede" data-in="up">No one alone. No one forgotten. Free and confidential, whatever your background.</p>
         <div class="v4-hero__actions">
-          <a class="v4-btn v4-btn--light" href="${TEL}">Call ${PHONE} ${arrow}</a>
-          <a class="v4-btn v4-btn--ghost" href="/i-need-help/">Find help for your situation</a>
+          <a class="v4-btn v4-btn--light" href="${TEL}" data-in="up">Call ${PHONE} ${arrow}</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-need-help/" data-in="up">Find help for your situation</a>
         </div>
-        <p class="v4-hero__hours">${HOURS}</p>
-        <div class="v4-film">
+        <p class="v4-hero__hours" data-in="up">${HOURS}</p>
+        <div class="v4-film" data-in="up">
           <ol class="v4-film__bar" role="list" aria-hidden="true">${SCENES.map((_, i) => `<li${i === 0 ? ' class="is-active"' : ''}><span></span></li>`).join('')}</ol>
           <button class="v4-film__toggle" type="button" data-film-toggle aria-pressed="false">Pause</button>
         </div>
@@ -75,11 +82,11 @@ export const render = () =>
     <section class="v4-help" aria-labelledby="help-title">
       <div class="container v4-split">
         <header class="v4-split__head">
-          <p class="v4-label">Get help</p>
-          <h2 class="v4-h2" id="help-title">What is happening?</h2>
+          <p class="v4-label" data-in="up">Get help</p>
+          <h2 class="v4-h2" id="help-title" data-in="words">What is happening?</h2>
         </header>
-        <ul class="v4-rows" role="list">
-          ${SITUATIONS.map((s) => `<li><a class="v4-row" href="/i-need-help/${s.slug}/">
+        <ul class="v4-rows" role="list" data-in-group="70">
+          ${SITUATIONS.map((s) => `<li data-in="row"><a class="v4-row" href="/i-need-help/${s.slug}/">
             <img class="v4-row__thumb" src="/img/${s.img}" alt="" loading="lazy" width="160" height="160" style="--pos: ${s.pos}" />
             <span class="v4-row__title">${s.title}</span>
             <span class="v4-row__go">${arrow}</span>
@@ -90,13 +97,14 @@ export const render = () =>
 
     <!-- 3 OUR MISSION -->
     <section class="v4-mission" aria-labelledby="mission-title">
+      <div class="v4-mission__glow" aria-hidden="true" data-par="-14" data-par-rot="18"></div>
       <div class="container v4-split">
         <header class="v4-split__head">
-          <h2 class="v4-label" id="mission-title">Our mission</h2>
+          <h2 class="v4-label" id="mission-title" data-in="up">Our mission</h2>
         </header>
         <div>
-          <p class="v4-mission__text reveal">For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases and kitchen tables, walking with families in crisis with dignity and compassion.</p>
-          <ul class="v4-rows v4-rows--plain" role="list">
+          <p class="v4-mission__text" data-read>For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases and kitchen tables, walking with families in crisis with dignity and compassion.</p>
+          <ul class="v4-rows v4-rows--plain" role="list" data-in-group="80">
             <li><a class="v4-row" href="/about/our-story/"><span class="v4-row__title">Our story</span><span class="v4-row__go">${arrow}</span></a></li>
             <li><a class="v4-row" href="/programs/"><span class="v4-row__title">Our work</span><span class="v4-row__go">${arrow}</span></a></li>
             <li><a class="v4-row" href="/about/leadership/"><span class="v4-row__title">Leadership</span><span class="v4-row__go">${arrow}</span></a></li>
@@ -109,11 +117,11 @@ export const render = () =>
     <section class="v4-impact" aria-labelledby="impact-title">
       <div class="container v4-split">
         <header class="v4-split__head">
-          <p class="v4-label">Impact</p>
-          <h2 class="v4-h2" id="impact-title">Every number<br />is a person.</h2>
+          <p class="v4-label" data-in="up">Impact</p>
+          <h2 class="v4-h2" id="impact-title" data-in="words">Every number<br />is a person.</h2>
         </header>
-        <dl class="v4-stats reveal">
-          ${IMPACT.map((r) => `<div class="v4-stat"><dd class="v4-stat__num" ${r.attrs}>${r.dd}</dd><dt class="v4-stat__label">${r.dt}</dt></div>`).join('\n          ')}
+        <dl class="v4-stats reveal" data-in-group="90">
+          ${IMPACT.map((r) => `<div class="v4-stat" data-in="stat"><dd class="v4-stat__num" ${r.attrs}>${r.dd}</dd><dt class="v4-stat__label">${r.dt}</dt></div>`).join('\n          ')}
         </dl>
       </div>
     </section>
@@ -123,15 +131,15 @@ export const render = () =>
       <div class="container">
         <header class="v4-field__head">
           <div>
-            <p class="v4-label">Initiatives &amp; stories</p>
-            <h2 class="v4-h2" id="field-title">From the field.</h2>
+            <p class="v4-label" data-in="up">Initiatives &amp; stories</p>
+            <h2 class="v4-h2" id="field-title" data-in="words">From the field.</h2>
           </div>
-          <a class="v4-link" href="/news/">All stories ${arrow}</a>
+          <a class="v4-link" href="/news/" data-in="up">All stories ${arrow}</a>
         </header>
       </div>
-      <ul class="v4-field__list" role="list">
-        ${FIELD.map((f) => `<li><a class="v4-card" href="${f.href}"${f.ext ? ' target="_blank" rel="noopener"' : ''}>
-          <span class="v4-card__media"><img src="${f.img}" alt="" loading="lazy" width="800" height="600" style="--pos: ${f.pos}" /></span>
+      <ul class="v4-field__list" role="list" data-in-group="110">
+        ${FIELD.map((f) => `<li data-in="card"><a class="v4-card" href="${f.href}"${f.ext ? ' target="_blank" rel="noopener"' : ''}>
+          <span class="v4-card__media"><span class="v4-cur"><span class="v4-cur__in"><img src="${f.img}" alt="" loading="lazy" width="800" height="600" style="--pos: ${f.pos}" data-par="5" data-par-scale="1.14" /></span></span></span>
           <span class="v4-card__kind">${f.kind}</span>
           <span class="v4-card__title">${f.title}${f.ext ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}</span>
         </a></li>`).join('\n        ')}
@@ -140,13 +148,13 @@ export const render = () =>
 
     <!-- 6 CLOSING CALL over a photo -->
     <section class="v4-cta" aria-labelledby="cta-title">
-      <img class="v4-cta__bg" src="/img/hero.jpg" alt="" loading="lazy" width="2880" height="1920" sizes="100vw" />
-      <div class="container v4-cta__inner">
-        <h2 class="v4-cta__title" id="cta-title">Help someone not be forgotten.</h2>
+      <img class="v4-cta__bg" data-par="9" src="/img/hero.jpg" alt="" loading="lazy" width="2880" height="1920" sizes="100vw" />
+      <div class="container v4-cta__inner" data-in-group="90">
+        <h2 class="v4-cta__title" id="cta-title" data-in="words">Help someone not be forgotten.</h2>
         <div class="v4-cta__actions">
-          <a class="v4-btn v4-btn--coral" href="/give/">Donate ${arrow}</a>
-          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/">Sponsor a need</a>
-          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/volunteer/">Volunteer</a>
+          <a class="v4-btn v4-btn--coral" href="/give/" data-in="up">Donate ${arrow}</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/" data-in="up">Sponsor a need</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/volunteer/" data-in="up">Volunteer</a>
         </div>
       </div>
     </section>
@@ -154,9 +162,9 @@ export const render = () =>
     <!-- 7 OUR DEPARTMENTS -->
     <section class="v4-depts" aria-labelledby="depts-title">
       <div class="container">
-        <h2 class="v4-label" id="depts-title">Our departments</h2>
-        <ul class="v4-depts__list" role="list">
-          ${DEPTS.map((d) => `<li><a href="${d.href}">${d.name}</a></li>`).join('\n          ')}
+        <h2 class="v4-label" id="depts-title" data-in="up">Our departments</h2>
+        <ul class="v4-depts__list" role="list" data-in-group="50">
+          ${DEPTS.map((d) => `<li data-in="up"><a href="${d.href}">${d.name}</a></li>`).join('\n          ')}
         </ul>
       </div>
     </section>
