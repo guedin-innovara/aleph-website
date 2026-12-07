@@ -13,6 +13,7 @@ import './styles/home-alt.css'; // alternative home "Gathering", /opcion-2/ (sco
 import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
 import './styles/mission-places.css'; // Gathering mission, /opcion-2/ (scoped to .mission--places)
+import './styles/home-v3.css'; // alternative home "Almanac", /opcion-3/ (scoped to .page-v3)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -934,4 +935,32 @@ document.querySelectorAll('[data-dept-solo]').forEach((solo) => {
     x0 = null;
     if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
   });
+});
+
+/* ---------- /opcion-3/: "One family's path". The step nearest the middle of the screen is active;
+   the sticky stage on the left shows its number and name and fills the bar up to it. ---------- */
+document.querySelectorAll('[data-journey]').forEach((section) => {
+  const steps = [...section.querySelectorAll('.v3-step')];
+  const n = section.querySelector('[data-journey-n]');
+  const name = section.querySelector('[data-journey-name]');
+  const bars = [...section.querySelectorAll('.v3-path__bar li')];
+  let current = 0;
+  const show = (i) => {
+    if (i === current) return;
+    current = i;
+    steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    bars.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.classList.toggle('is-done', k < i); });
+    if (n) n.textContent = String(i + 1).padStart(2, '0');
+    if (name) {
+      name.textContent = steps[i].dataset.stage;
+      name.classList.remove('is-swap');
+      void name.offsetWidth; // restart the swap animation
+      name.classList.add('is-swap');
+    }
+  };
+  const seen = new IntersectionObserver(
+    (entries) => entries.forEach((e) => { if (e.isIntersecting) show(Number(e.target.dataset.step)); }),
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  steps.forEach((s) => seen.observe(s));
 });
