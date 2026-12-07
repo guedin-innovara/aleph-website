@@ -57,21 +57,46 @@
 }
 .gather__photo img { width: 100%; height: 100%; }
 
-/* ================= 2 START: three tall panels ================= */
-.alt-panels { display: flex; gap: var(--space-3); height: clamp(440px, 70svh, 720px); }
-.alt-panels > li { flex: 1 1 0; min-width: 0; transition: flex-grow var(--dur-menu) var(--ease-out); }
-@media (hover: hover) { .alt-panels > li:hover { flex-grow: 1.7; } }
-.alt-panels > li:focus-within { flex-grow: 1.7; }
-.alt-panel { position: relative; isolation: isolate; display: block; height: 100%; border-radius: var(--radius-card); overflow: hidden; color: #fff; background: var(--color-surface-dark); }
-.alt-panel img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; transition: transform var(--dur-menu) var(--ease-out); }
-.alt-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(10 12 16 / 0) 35%, rgb(10 12 16 / 0.78) 100%); }
-.alt-panel:hover img, .alt-panel:focus-visible img { transform: scale(1.04); }
-.alt-panel:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
-.alt-panel__body { position: absolute; inset: auto 0 0 0; display: grid; gap: var(--space-2); padding: var(--space-5); }
-.alt-panel__title { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.05; }
-.alt-panel__desc { font-size: var(--text-sm); line-height: 1.45; color: rgb(255 255 255 / 0.8); max-width: 34ch; }
-.alt-panel__cta { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-weight: 600; }
-.alt-panel__cta .icon { width: 16px; height: 16px; }
+/* ================= 2 START: three doors ================= */
+.doors-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); align-items: end; margin-bottom: var(--space-8); }
+.doors-head .alt-title { grid-column: 1 / span 7; margin: 0; max-width: 14ch; font-size: var(--text-4xl); }
+.doors-head__note { grid-column: 9 / -1; max-width: 32ch; font-size: var(--text-md); line-height: 1.5; color: var(--color-text-2); }
+.doors-head__note a { color: var(--color-text); font-weight: 600; white-space: nowrap; }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--space-5); padding: 0; list-style: none; }
+.door { min-width: 0; }
+.door__link {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-2);
+  height: 100%; padding: var(--space-5) var(--space-5) var(--space-6);
+  border-radius: var(--radius-card); text-decoration: none;
+  background: var(--door-bg); color: var(--door-ink);
+  transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
+}
+.door--navy { --door-bg: var(--color-brand-dark); --door-ink: #fff; --door-soft: rgb(255 255 255 / 0.78); --door-num: var(--color-coral); }
+.door--coral { --door-bg: var(--color-coral-deep); --door-ink: #fff; --door-soft: rgb(255 255 255 / 0.9); --door-num: #fff; }
+.door--sage { --door-bg: #dfe2d2; --door-ink: var(--color-text); --door-soft: var(--color-text-2); --door-num: #5f6847; }
+/* The photo is cut as a doorway: an arch on top */
+.door__arch {
+  grid-column: 1 / -1; aspect-ratio: 1; margin-bottom: var(--space-5);
+  border-radius: 999px 999px var(--radius-media) var(--radius-media); overflow: hidden;
+  background: rgb(0 0 0 / 0.12);
+}
+.door__arch img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: transform 900ms var(--ease-out); }
+.door__num { padding-top: 0.6em; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--door-num); }
+.door__title { font-family: var(--font-display); font-size: clamp(1.625rem, 1rem + 1.3vw, 2.25rem); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+.door__desc { grid-column: 2; max-width: 34ch; font-size: var(--text-md); line-height: 1.5; color: var(--door-soft); }
+.door__cta { grid-column: 2; display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-weight: 600; }
+.door__cta .icon { width: 16px; height: 16px; transition: transform 400ms var(--ease-out); }
+@media (hover: hover) {
+  .door__link:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -24px rgb(13 33 72 / 0.45); }
+  .door__link:hover .door__arch img { transform: scale(1.05); }
+  .door__link:hover .door__cta .icon { transform: translateX(4px); }
+}
+.door__link:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
+/* Steps like the mission columns: the three doors sit a little lower left to right */
+@media (min-width: 901px) {
+  .door:nth-child(2) { margin-top: var(--space-7); }
+  .door:nth-child(3) { margin-top: calc(var(--space-7) * 2); }
+}
 
 /* 3 MISSION: see mission-places.css */
 
@@ -175,8 +200,10 @@
 @media (max-width: 900px) {
   .gather { padding-top: calc(72px + var(--space-4)); }
   .gather__title { font-size: clamp(2.5rem, 11.5vw, 3.75rem); }
-  .alt-panels { flex-direction: column; height: auto; }
-  .alt-panels > li { flex: none; height: clamp(320px, 58svh, 460px); }
+  .doors-head .alt-title, .doors-head__note { grid-column: 1 / -1; }
+  .doors-head__note { margin-top: var(--space-4); }
+  .doors { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
+  .door__arch { aspect-ratio: 4 / 3; }
   .alt-prints { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-inline: auto; }
   .alt-mag { grid-template-columns: minmax(0, 1fr); }
 }
@@ -189,6 +216,7 @@
   .alt-stat__face { width: 56px; height: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alt-panels > li, .alt-panel img, .alt-tile img, .alt-print, .alt-link .icon, .alt-tile--all .icon, .trio__photo img, .trio__more a { transition: none; }
+  .door__link, .door__arch img, .door__cta .icon, .alt-tile img, .alt-print, .alt-link .icon, .alt-tile--all .icon, .trio__photo img, .trio__more a { transition: none; }
+  .door__link:hover { transform: none; }
   .alt-print:hover, .alt-print:focus-within { transform: rotate(var(--turn)); }
 }

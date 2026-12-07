@@ -39,6 +39,13 @@ const GATHER = [
   ['need-help/family-explorer-angels.jpg', '62% 45%', 'Aleph volunteers sharing a meal with incarcerated men', 3],
 ].map(([img, pos, alt, turn]) => ({ img, pos, alt, turn }));
 
+/* Start doors: colour, photo and a plain-language line per path (titles, links and actions from START) */
+const DOORS = [
+  { tone: 'navy', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', desc: 'Someone arrested, a loved one inside, coming home. Tell us what is happening and a person will help.' },
+  { tone: 'coral', img: 'impact/impact-communities.jpg', pos: '50% 55%', desc: 'Give, volunteer or support a program. Every gift reaches someone who is waiting.' },
+  { tone: 'sage', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', desc: 'Guidance and materials for chaplains, attorneys and officials who work with Jewish individuals.' },
+];
+
 /* Departments: three featured, the rest as a line; a few words each (from each one's description) */
 const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));
 const FEATURED = ['Alternative Sentencing', 'Prison Programs', 'Family Services'];
@@ -90,15 +97,26 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- 2 START: three tall panels -->
+    <!-- 2 START: "Three doors". Each path is a solid coloured door with an arched photo, so the words
+         sit on flat colour, not on a washed photo. The help door carries the phone line too.
+         Refs (Mobbin): Udemy (three solid colour cards), Kajabi (coloured panels with one action),
+         Patreon "Choose your adventure" (one photo per path). -->
     <section class="alt-section alt-start" aria-labelledby="alt-start-title">
       <div class="container">
-        <h2 class="alt-title alt-title--center" id="alt-start-title">Where would you like to start?</h2>
-        <ul class="alt-panels">
-          ${START.map((j) => `<li><a class="alt-panel" href="${j.href}">
-            <img src="/img/${j.img}" alt="" loading="lazy" width="560" height="560" sizes="(max-width: 900px) 92vw, 40vw" style="--pos: ${j.pos}" />
-            <span class="alt-panel__body"><span class="alt-panel__title">${j.title}</span><span class="alt-panel__desc">${j.desc}</span><span class="alt-panel__cta">${j.cta} ${arrow}</span></span>
-          </a></li>`).join('\n          ')}
+        <div class="doors-head">
+          <h2 class="alt-title" id="alt-start-title">Where would you like to start?</h2>
+          <p class="doors-head__note">Every request is free and confidential. Prefer to talk? Call <a href="${TEL}">${PHONE}</a>.</p>
+        </div>
+        <ul class="doors" role="list">
+          ${START.map((j, i) => `<li class="door door--${DOORS[i].tone} reveal">
+            <a class="door__link" href="${j.href}">
+              <span class="door__arch"><img src="/img/${DOORS[i].img}" alt="" loading="lazy" width="720" height="900" sizes="(max-width: 900px) 80vw, 28vw" style="--pos: ${DOORS[i].pos}" /></span>
+              <span class="door__num" aria-hidden="true">0${i + 1}</span>
+              <span class="door__title">${j.title}</span>
+              <span class="door__desc">${DOORS[i].desc}</span>
+              <span class="door__cta">${j.cta} ${arrow}</span>
+            </a>
+          </li>`).join('\n          ')}
         </ul>
       </div>
     </section>
