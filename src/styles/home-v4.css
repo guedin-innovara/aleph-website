@@ -206,65 +206,32 @@ body.page-v4 .site-header .header-help:hover { background: #fff; color: var(--co
   .v4-hero__word, .v4-row__thumb, .v4-card__media img, .v4-link .icon, .v4-btn .icon, .v4-row__go .icon { transition: none; }
 }
 
-/* ================= Scroll choreography (src/v4-motion.js) =================
-   Only under html.v4-motion, which the script adds when motion is allowed: without it (or under
+/* ================= Scroll choreography (src/motion.js; generic entries in src/styles/motion.css) =================
+   Only under html.has-motion, which the script adds when motion is allowed: without it (or under
    prefers-reduced-motion) nothing is hidden or moved. Transform and opacity only.
    Hierarchy: quick micro entries for text and buttons; a masked rise for headlines; slower, larger
    moves for cards and photographs; continuous scroll-linked depth for the hero, the mission and the
    pictures. */
-.page-v4 { --v4-ease: cubic-bezier(0.16, 1, 0.3, 1); --v4-ease-micro: cubic-bezier(0.2, 0.8, 0.2, 1); }
 .page-v4 .reveal { opacity: 1; transform: none; transition: none; } /* the figures keep only their count-up */
 
-.v4-motion [data-in]:not([data-in="words"]) {
-  opacity: 0;
-  transition: opacity var(--t, 600ms) var(--v4-ease-micro) var(--d, 0ms), transform var(--t, 600ms) var(--v4-ease) var(--d, 0ms);
-}
-.v4-motion [data-in="up"] { --t: 620ms; transform: translate3d(0, 16px, 0); }
-.v4-motion [data-in="rise"] {
-  --t: 1050ms; transform: translate3d(0, 0.32em, 0);
-  transition: opacity var(--t) var(--v4-ease-micro) var(--d, 0ms), transform var(--t) var(--v4-ease) var(--d, 0ms), color 900ms var(--ease-out);
-}
-.v4-motion [data-in="row"] { --t: 760ms; transform: translate3d(0, 22px, 0); }
-.v4-motion [data-in="stat"] { --t: 950ms; transform: translate3d(0, 36px, 0); }
-.v4-motion [data-in="card"] { --t: 1150ms; transform: translate3d(0, 56px, 0) rotate(1.6deg); transform-origin: 0 100%; }
-.v4-motion [data-in].is-in { opacity: 1; transform: none; }
-/* Buttons keep their own hover transitions */
-.v4-motion .v4-btn[data-in] {
-  transition: opacity var(--t) var(--v4-ease-micro) var(--d, 0ms), transform var(--t) var(--v4-ease) var(--d, 0ms),
-    background-color 250ms var(--ease-out), color 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
-}
-
-/* Headlines: each word rises from behind its own mask */
-.v4-motion [data-in="words"] .v4-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
-.v4-motion [data-in="words"] .v4-w > span {
-  display: inline-block; transform: translate3d(0, 112%, 0);
-  transition: transform 950ms var(--v4-ease) calc(var(--d, 0ms) + var(--wi, 0) * 45ms);
-}
-.v4-motion [data-in="words"].is-in .v4-w > span { transform: none; }
-
 /* Rules draw from the left as rows and figures arrive */
-.v4-motion .v4-rows li { position: relative; border-bottom-color: transparent; }
-.v4-motion .v4-rows li::after {
+.has-motion .v4-rows li { position: relative; border-bottom-color: transparent; }
+.has-motion .v4-rows li::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--v4-line);
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 1100ms var(--v4-ease) calc(var(--d, 0ms) + 120ms);
 }
-.v4-motion .v4-rows li.is-in::after { transform: scaleX(1); }
-.v4-motion .v4-row__thumb { transform: scale(0.82); transition: transform 900ms var(--v4-ease) 0ms; }
-.v4-motion .v4-rows li.is-in .v4-row__thumb { transform: none; transition-delay: calc(var(--d, 0ms) + 140ms); }
-.v4-motion .v4-rows li.is-in .v4-row:hover .v4-row__thumb { transform: scale(1.06); transition-delay: 0ms; }
-.v4-motion .v4-stat { position: relative; border-top-color: transparent; }
-.v4-motion .v4-stat::before {
+.has-motion .v4-rows li.is-in::after { transform: scaleX(1); }
+.has-motion .v4-row__thumb { transform: scale(0.82); transition: transform 900ms var(--v4-ease) 0ms; }
+.has-motion .v4-rows li.is-in .v4-row__thumb { transform: none; transition-delay: calc(var(--d, 0ms) + 140ms); }
+.has-motion .v4-rows li.is-in .v4-row:hover .v4-row__thumb { transform: scale(1.06); transition-delay: 0ms; }
+.has-motion .v4-stat { position: relative; border-top-color: transparent; }
+.has-motion .v4-stat::before {
   content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--color-line);
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 1200ms var(--v4-ease) var(--d, 0ms);
 }
-.v4-motion .v4-stat.is-in::before { transform: scaleX(1); }
+.has-motion .v4-stat.is-in::before { transform: scaleX(1); }
 
-/* Cards: the photo opens like a curtain (two counter-moving layers, transforms only) */
-.v4-cur, .v4-cur__in { display: block; height: 100%; }
-.v4-motion .v4-cur { transform: translate3d(0, 101%, 0); transition: transform 1250ms var(--v4-ease) calc(var(--d, 0ms) + 80ms); }
-.v4-motion .v4-cur__in { transform: translate3d(0, -101%, 0); transition: transform 1250ms var(--v4-ease) calc(var(--d, 0ms) + 80ms); }
-.v4-motion [data-in="card"].is-in .v4-cur, .v4-motion [data-in="card"].is-in .v4-cur__in { transform: none; }
-.v4-motion .v4-card__media img { transition: none; } /* parallax drives this transform */
+.has-motion .v4-card__media img { transition: none; } /* parallax drives this transform */
 
 /* Mission: a slow glow that turns with the scroll, and the sentence lit as it is read */
 .v4-mission { position: relative; overflow: hidden; isolation: isolate; }
@@ -273,12 +240,10 @@ body.page-v4 .site-header .header-help:hover { background: #fff; color: var(--co
   background: radial-gradient(closest-side, color-mix(in srgb, #8f9a78 50%, transparent), transparent);
   pointer-events: none; will-change: transform;
 }
-.v4-mission__text.is-reading .v4-w { opacity: 0.26; transition: opacity 420ms var(--v4-ease-micro); }
-.v4-mission__text.is-reading .v4-w.is-lit { opacity: 1; }
 
 /* Depth: the closing photo is taller than its frame so it can drift */
-.v4-motion .v4-cta__bg { top: -10%; bottom: auto; height: 120%; will-change: transform; }
-.v4-motion [data-hero-scenes] { transform-origin: 50% 0; will-change: transform; }
+.has-motion .v4-cta__bg { top: -10%; bottom: auto; height: 120%; will-change: transform; }
+.has-motion [data-hero-scenes] { transform-origin: 50% 0; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
   .v4-mission__glow { transform: none !important; }

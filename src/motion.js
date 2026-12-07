@@ -1,6 +1,8 @@
-/* Scroll choreography for the alternative home "Option 4" (/opcion-4/, body.page-v4).
-   Transform and opacity only. Nothing here runs under prefers-reduced-motion, and nothing is hidden
-   before this script adds html.v4-motion, so the page reads fine without it.
+/* Scroll choreography shared by the alternative homes (Option 2 "Gathering" /opcion-2/ and Option 4
+   "Film" /opcion-4/): it runs on any page whose markup carries data-in. Transform and opacity only.
+   Nothing here runs under prefers-reduced-motion, and nothing is hidden before html.has-motion is
+   set (by MOTION_HEAD in src/site/motion-head.js, or here), so the page reads fine without it.
+   Generic styles: src/styles/motion.css; page-specific touches live in each page's stylesheet.
 
    Entries (IntersectionObserver, once):
      data-in="up"     quick micro entry for labels, text, buttons, list items
@@ -8,7 +10,9 @@
      data-in="words"  headlines: each word rises from behind its own mask
      data-in="row"    a row slides up while its rule draws from the left
      data-in="stat"   a figure rises while its rule draws
-     data-in="card"   a card settles from a slight tilt and its photo opens like a curtain
+     data-in="card"   a card settles from a slight tilt and its photo (.m-cur) opens like a curtain
+     data-in="panel"  a block grows into place from a slightly smaller scale
+     Figures with data-count inside an entry count up as it arrives.
      data-in-group="<ms>": the stagger between siblings that enter in the same frame.
    Scroll-linked (one rAF per frame, only for elements on screen):
      data-par="<percent>"  drift against the scroll (negative goes with it)
@@ -18,9 +22,9 @@
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-if (document.body.classList.contains('page-v4') && !reduce.matches) {
-  document.documentElement.classList.add('v4-motion');
-  window.__v4 = true;
+if (document.querySelector('[data-in]') && !reduce.matches) {
+  document.documentElement.classList.add('has-motion');
+  window.__motion = true;
 
   /* ---------- Split headlines into masked words ---------- */
   const splitWords = (el) => {
@@ -44,6 +48,24 @@ if (document.body.classList.contains('page-v4') && !reduce.matches) {
   };
   document.querySelectorAll('[data-in="words"]').forEach(splitWords);
 
+  /* ---------- Count-up for figures (1.4 s, ease-out), after the entry's own delay ---------- */
+  const countUp = (el, delay = 0) => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    if (!target) return;
+    const fmt = (v) => `${Math.round(v).toLocaleString('en-US')}${suffix}`;
+    el.textContent = fmt(0);
+    setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / 1400);
+        el.textContent = fmt(target * (1 - (1 - p) ** 3));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, delay + 150);
+  };
+
   /* ---------- Entries, staggered within each frame's batch ---------- */
   const groupStep = (el) => {
     const g = el.closest('[data-in-group]');
@@ -61,7 +83,10 @@ if (document.body.classList.contains('page-v4') && !reduce.matches) {
           batches.set(g, k + 1);
           el.style.setProperty('--d', `${k * groupStep(el)}ms`);
           el.classList.add('is-in');
+          if (!el.closest('.reveal')) el.querySelectorAll('[data-count]').forEach((n) => countUp(n, k * groupStep(el)));
           obs.unobserve(el);
+          // Once settled, hovers answer at once (the stagger delay is only for the entry)
+          el.addEventListener('transitionend', (e) => { if (e.target === el) el.style.setProperty('--d', '0ms'); }, { once: false });
         });
   };
   const io = new IntersectionObserver(onEnter, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });

@@ -1,0 +1,43 @@
+/* Scroll choreography shared by the alternative homes (src/motion.js): Option 2 "Gathering"
+   (/opcion-2/) and Option 4 "Film" (/opcion-4/). Only under html.has-motion, which is set when motion
+   is allowed: without it (or under prefers-reduced-motion) nothing is hidden or moved. Transform and
+   opacity only. Hierarchy: quick micro entries for text and buttons; a masked rise for headlines;
+   slower, larger moves for cards and photographs. */
+:root { --v4-ease: cubic-bezier(0.16, 1, 0.3, 1); --v4-ease-micro: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.has-motion [data-in]:not([data-in="words"]) {
+  opacity: 0;
+  transition: opacity var(--t, 600ms) var(--v4-ease-micro) var(--d, 0ms), transform var(--t, 600ms) var(--v4-ease) var(--d, 0ms);
+}
+.has-motion [data-in="up"] { --t: 620ms; transform: translate3d(0, 16px, 0); }
+.has-motion [data-in="rise"] {
+  --t: 1050ms; transform: translate3d(0, 0.32em, 0);
+  transition: opacity var(--t) var(--v4-ease-micro) var(--d, 0ms), transform var(--t) var(--v4-ease) var(--d, 0ms), color 900ms var(--ease-out);
+}
+.has-motion [data-in="row"] { --t: 760ms; transform: translate3d(0, 22px, 0); }
+.has-motion [data-in="stat"] { --t: 950ms; transform: translate3d(0, 36px, 0); }
+.has-motion [data-in="card"] { --t: 1150ms; transform: translate3d(0, 56px, 0) rotate(1.6deg); transform-origin: 0 100%; }
+.has-motion [data-in="panel"] { --t: 1100ms; transform: translate3d(0, 40px, 0) scale(0.96); transform-origin: 50% 100%; }
+.has-motion [data-in].is-in { opacity: 1; transform: none; }
+/* Buttons keep their own hover transitions */
+.has-motion .v4-btn[data-in], .has-motion .btn[data-in] {
+  transition: opacity var(--t) var(--v4-ease-micro) var(--d, 0ms), transform var(--t) var(--v4-ease) var(--d, 0ms),
+    background-color 250ms var(--ease-out), color 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+}
+
+/* Headlines: each word rises from behind its own mask */
+.has-motion [data-in="words"] .v4-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.has-motion [data-in="words"] .v4-w > span {
+  display: inline-block; transform: translate3d(0, 112%, 0);
+  transition: transform 950ms var(--v4-ease) calc(var(--d, 0ms) + var(--wi, 0) * 45ms);
+}
+.has-motion [data-in="words"].is-in .v4-w > span { transform: none; }
+
+/* Cards: the photo opens like a curtain (two counter-moving layers, transforms only) */
+.m-cur, .m-cur__in { display: block; height: 100%; }
+.has-motion .m-cur { transform: translate3d(0, 101%, 0); transition: transform 1250ms var(--v4-ease) calc(var(--d, 0ms) + 80ms); }
+.has-motion .m-cur__in { transform: translate3d(0, -101%, 0); transition: transform 1250ms var(--v4-ease) calc(var(--d, 0ms) + 80ms); }
+.has-motion [data-in="card"].is-in .m-cur, .has-motion [data-in="card"].is-in .m-cur__in { transform: none; }
+/* The lit-as-you-read sentence (data-read) */
+[data-read].is-reading .v4-w { opacity: 0.26; transition: opacity 420ms var(--v4-ease-micro); }
+[data-read].is-reading .v4-w.is-lit { opacity: 1; }

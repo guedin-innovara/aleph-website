@@ -1,3 +1,4 @@
+import { MOTION_HEAD } from '../motion-head.js';
 import { layout, chev, PHONE, TEL } from '../layout.js';
 import { HOURS } from '../content/need-help.js';
 import { latest, fmtDate } from './news.js';
@@ -18,7 +19,9 @@ import { START, DEPTS, INITIATIVES, IMPACT } from './home.js';
      Aino Agency, Readymag)
    6 Initiatives: three prints laid on the page, slightly turned (Airtable polaroids)
    7 Stories: a three-column magazine row
-   Styles: src/styles/home-alt.css (scoped to .page-alt), mission in mission-places.css. Scroll logic: main.js, data-gather. */
+   Styles: src/styles/home-alt.css (scoped to .page-alt), mission in mission-places.css. Scroll logic: main.js, data-gather.
+   Scroll choreography below the hero: src/motion.js (data-in entries, data-par depth, data-read on the
+   mission's closing line); shared styles in src/styles/motion.css, page touches in home-alt.css. */
 export const route = 'opcion-2/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
@@ -68,6 +71,7 @@ export const render = () =>
     title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
     description: 'Alternative homepage layout for review. Not linked from the site.',
     bodyClass: 'page-alt',
+    head: MOTION_HEAD,
     label: 'Home',
     current: '/',
     main: `
@@ -104,13 +108,13 @@ export const render = () =>
     <section class="alt-section alt-start" aria-labelledby="alt-start-title">
       <div class="container">
         <div class="doors-head">
-          <h2 class="alt-title" id="alt-start-title">Where would you like to start?</h2>
-          <p class="doors-head__note">Every request is free and confidential. Prefer to talk? Call <a href="${TEL}">${PHONE}</a>.</p>
+          <h2 class="alt-title" id="alt-start-title" data-in="words">Where would you like to start?</h2>
+          <p class="doors-head__note" data-in="up">Every request is free and confidential. Prefer to talk? Call <a href="${TEL}">${PHONE}</a>.</p>
         </div>
-        <ul class="doors" role="list">
-          ${START.map((j, i) => `<li class="door door--${DOORS[i].tone} reveal">
+        <ul class="doors" role="list" data-in-group="120">
+          ${START.map((j, i) => `<li class="door door--${DOORS[i].tone}" data-in="card">
             <a class="door__link" href="${j.href}">
-              <span class="door__arch"><img src="/img/${DOORS[i].img}" alt="" loading="lazy" width="720" height="900" sizes="(max-width: 900px) 80vw, 28vw" style="--pos: ${DOORS[i].pos}" /></span>
+              <span class="door__arch"><span class="m-cur"><span class="m-cur__in"><img src="/img/${DOORS[i].img}" alt="" loading="lazy" width="720" height="900" sizes="(max-width: 900px) 80vw, 28vw" style="--pos: ${DOORS[i].pos}" /></span></span></span>
               <span class="door__num" aria-hidden="true">0${i + 1}</span>
               <span class="door__title">${j.title}</span>
               <span class="door__desc">${DOORS[i].desc}</span>
@@ -125,24 +129,24 @@ export const render = () =>
     <section class="alt-section mission--places" aria-labelledby="alt-mission-title">
       <div class="container">
         <div class="mp-head">
-          <div class="mp-head__label reveal">
+          <div class="mp-head__label" data-in="up">
             <h2 class="mp-eyebrow" id="alt-mission-title">Our mission</h2>
             <p class="mp-since">Since 1981</p>
           </div>
-          <p class="mp-lead reveal">For over 40 years, Aleph has been a constant presence in</p>
+          <p class="mp-lead" data-in="words">For over 40 years, Aleph has been a constant presence in</p>
         </div>
-        <ol class="mp-places" role="list">
-          ${PLACES.map((pl, i) => `<li class="mp-place reveal">
+        <ol class="mp-places" role="list" data-in-group="110">
+          ${PLACES.map((pl, i) => `<li class="mp-place" data-in="card">
             <a class="mp-place__link" href="${pl.href}">
-              <span class="mp-place__media media"><img src="/img/${pl.img}" alt="" loading="lazy" width="720" height="960" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 22vw" style="--pos: ${pl.pos}" /></span>
+              <span class="mp-place__media media"><span class="m-cur"><span class="m-cur__in"><img src="/img/${pl.img}" alt="" loading="lazy" width="720" height="960" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 22vw" style="--pos: ${pl.pos}" data-par="5" data-par-scale="1.14" /></span></span></span>
               <span class="mp-place__num" aria-hidden="true">0${i + 1}</span>
               <span class="mp-place__name">${pl.name}${i < PLACES.length - 1 ? '<span class="mp-place__comma" aria-hidden="true">,</span>' : ''}</span>
               <span class="mp-place__line">${pl.line}</span>
             </a>
           </li>`).join('\n          ')}
         </ol>
-        <p class="mp-rest reveal">— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
-        <div class="mp-panel on-dark reveal">
+        <p class="mp-rest" data-read>— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
+        <div class="mp-panel on-dark" data-in="panel">
           <p class="mp-panel__kicker">One principle, every chapter</p>
           <p class="mp-panel__quote">No Jew should have to face a difficult moment alone.</p>
           <a class="btn btn--primary mp-panel__cta" href="/about/our-story/">Read our story ${chev}</a>
@@ -153,11 +157,11 @@ export const render = () =>
     <!-- 4 IMPACT: giant figures, each with a portrait -->
     <section class="alt-section alt-impact" aria-labelledby="alt-impact-title">
       <div class="container">
-        <h2 class="alt-title alt-title--center" id="alt-impact-title">Every number is a person.</h2>
-        <ul class="alt-stats">
-          ${IMPACT.map((f) => `<li class="alt-stat">
+        <h2 class="alt-title alt-title--center" id="alt-impact-title" data-in="words">Every number is a person.</h2>
+        <ul class="alt-stats" data-in-group="90">
+          ${IMPACT.map((f) => `<li class="alt-stat" data-in="stat">
             <img class="alt-stat__face" src="/img/${f.img}" alt="" loading="lazy" width="160" height="160" sizes="72px" style="--pos: ${f.pos}" />
-            <p class="alt-stat__num">${f.dd}</p>
+            <p class="alt-stat__num" ${f.attrs}>${f.dd}</p>
             <p class="alt-stat__label">${f.dt}</p>
           </li>`).join('\n          ')}
         </ul>
@@ -169,24 +173,24 @@ export const render = () =>
          /preview/departments/ (refs: TinyWins, Aino Agency, Readymag). -->
     <section class="alt-section alt-depts" aria-labelledby="alt-dept-title">
       <div class="container trio">
-        <h2 class="alt-title trio__title" id="alt-dept-title">Our departments</h2>
-        <ul class="trio__photos">
-          ${FEATURED.map((n, i) => `<li class="trio__item trio__item--${i + 1}"><a href="${D[n].href}">
-            <span class="trio__photo"><img src="/img/${D[n].img}" alt="" loading="lazy" width="960" height="640" sizes="${i === 0 ? '(max-width: 720px) 92vw, 44vw' : '(max-width: 720px) 46vw, 30vw'}" style="--pos: ${D[n].pos}" /></span>
+        <h2 class="alt-title trio__title" id="alt-dept-title" data-in="words">Our departments</h2>
+        <ul class="trio__photos" data-in-group="130">
+          ${FEATURED.map((n, i) => `<li class="trio__item trio__item--${i + 1}" data-in="card"><a href="${D[n].href}"${['', ' data-par="-5"', ' data-par="9"'][i]}>
+            <span class="trio__photo"><span class="m-cur"><span class="m-cur__in"><img src="/img/${D[n].img}" alt="" loading="lazy" width="960" height="640" sizes="${i === 0 ? '(max-width: 720px) 92vw, 44vw' : '(max-width: 720px) 46vw, 30vw'}" style="--pos: ${D[n].pos}" /></span></span></span>
             <span class="trio__name">${n}</span><span class="trio__line">${SHORT[n]}</span>
           </a></li>`).join('\n          ')}
         </ul>
-        <p class="trio__more">Also beside you: ${DEPTS.filter((d) => !FEATURED.includes(d.name)).map((d) => `<a href="${d.href}">${d.name}</a>`).join(', ')}, and <a href="/programs/">all of our work</a>.</p>
+        <p class="trio__more" data-in="up">Also beside you: ${DEPTS.filter((d) => !FEATURED.includes(d.name)).map((d) => `<a href="${d.href}">${d.name}</a>`).join(', ')}, and <a href="/programs/">all of our work</a>.</p>
       </div>
     </section>
 
     <!-- 6 INITIATIVES: prints laid on the page -->
     <section class="alt-section alt-init" aria-labelledby="alt-init-title">
       <div class="container">
-        <h2 class="alt-title alt-title--center" id="alt-init-title">Our initiatives</h2>
-        <ul class="alt-prints">
-          ${INITIATIVES.map((c, i) => `<li class="alt-print" style="--turn: ${[-3, 2, -1.5][i]}deg">
-            <div class="alt-print__photo"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 80vw, 30vw" style="--pos: ${c.pos}" /></div>
+        <h2 class="alt-title alt-title--center" id="alt-init-title" data-in="words">Our initiatives</h2>
+        <ul class="alt-prints" data-in-group="140">
+          ${INITIATIVES.map((c, i) => `<li class="alt-print" style="--turn: ${[-3, 2, -1.5][i]}deg" data-in="card">
+            <div class="alt-print__photo"><span class="m-cur"><span class="m-cur__in"><img src="/img/${c.img}" alt="${c.alt}" loading="lazy" width="1200" height="800" sizes="(max-width: 900px) 80vw, 30vw" style="--pos: ${c.pos}" data-par="5" data-par-scale="1.14" /></span></span></div>
             <h3 class="alt-print__title">${c.title}</h3>
             <p class="alt-print__text">${c.lead} ${c.rest}</p>
             ${c.href ? `<a class="alt-link" href="${c.href}">${c.cta}<span class="visually-hidden"> about ${c.title} (external site)</span> ${ext}</a>` : '<p class="alt-print__soon">Launching soon</p>'}
@@ -199,11 +203,11 @@ export const render = () =>
     <section class="alt-section alt-stories" aria-labelledby="alt-stories-title">
       <div class="container">
         <div class="alt-stories__head">
-          <h2 class="alt-title" id="alt-stories-title">Stories &amp; News</h2>
-          <a class="alt-link" href="/news/">All stories ${arrow}</a>
+          <h2 class="alt-title" id="alt-stories-title" data-in="words">Stories &amp; News</h2>
+          <a class="alt-link" href="/news/" data-in="up">All stories ${arrow}</a>
         </div>
-        <ul class="alt-mag">
-          ${latest(3).map((p) => `<li><a class="alt-story" href="/news/${p.slug}/">
+        <ul class="alt-mag" data-in-group="90">
+          ${latest(3).map((p) => `<li data-in="row"><a class="alt-story" href="/news/${p.slug}/">
             ${p.image ? `<span class="alt-story__thumb"><img src="${p.image}" alt="" loading="lazy" width="240" height="240" sizes="120px" /></span>` : ''}
             <time class="alt-story__date" datetime="${p.date}">${fmtDate(p.date)}</time>
             <span class="alt-story__title">${p.title}</span>

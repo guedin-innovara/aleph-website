@@ -220,3 +220,25 @@
   .door__link:hover { transform: none; }
   .alt-print:hover, .alt-print:focus-within { transform: rotate(var(--turn)); }
 }
+
+/* ================= Scroll choreography (src/motion.js; shared entries in src/styles/motion.css) =================
+   The hero keeps its own pinned "gathering". Below it: masked headlines, doors and places that open
+   like curtains, figures that rise and count, a collage whose three photos drift at different depths,
+   prints that settle onto the page, and the mission's closing line lit as it is read. */
+/* Prints land at their own tilt, not flat */
+.has-motion .alt-print[data-in] { transform: translate3d(0, 64px, 0) rotate(calc(var(--turn) * 3.5)); transform-origin: 50% 100%; }
+.has-motion .alt-print[data-in].is-in { transform: rotate(var(--turn)); }
+.has-motion .alt-print[data-in].is-in:hover, .has-motion .alt-print[data-in].is-in:focus-within { transform: rotate(0deg) translateY(-6px); }
+/* Figures: the rule draws, the portrait grows in */
+.has-motion .alt-stat { position: relative; border-top-color: transparent; }
+.has-motion .alt-stat::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--color-line);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 1200ms var(--v4-ease) var(--d, 0ms);
+}
+.has-motion .alt-stat.is-in::before { transform: scaleX(1); }
+.has-motion .alt-stat__face { transform: scale(0.6); opacity: 0; transition: transform 900ms var(--v4-ease), opacity 500ms var(--v4-ease-micro); }
+.has-motion .alt-stat.is-in .alt-stat__face { transform: none; opacity: 1; transition-delay: calc(var(--d, 0ms) + 160ms); }
+/* Parallax drives these photos' transform (the hover zoom gives way to it) */
+.has-motion .mp-place__media img, .has-motion .alt-print__photo img { transition: filter 600ms var(--ease-out); }
+/* The collage items drift by their own depth */
+.has-motion .trio__item a { will-change: transform; }

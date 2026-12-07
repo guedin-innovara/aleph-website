@@ -2,6 +2,7 @@ import { layout, PHONE, TEL } from '../layout.js';
 import { latest, fmtDate } from './news.js';
 import { DEPTS, IMPACT, INITIATIVES } from './home.js';
 import { HOURS } from '../content/need-help.js';
+import { MOTION_HEAD } from '../motion-head.js';
 
 /* ALTERNATIVE HOME "Option 4" (/opcion-4/, Dec 2026): "Film". Built from the reference the client
    shared (a dark, cinematic mobile home). Same brand tokens on a near-black stage.
@@ -15,7 +16,7 @@ import { HOURS } from '../content/need-help.js';
    6 Closing call over a photo: Donate, Sponsor a need, Volunteer.
    7 Our departments: the seven programs as a plain list. The footer turns dark on this page.
    Every section keeps to seven elements or fewer per view. Styles: src/styles/home-v4.css.
-   Scroll choreography (src/v4-motion.js): data-in="up|rise|words|row|stat|card" entries, staggered
+   Scroll choreography (src/motion.js, src/styles/motion.css): data-in="up|rise|words|row|stat|card" entries, staggered
    inside data-in-group="<ms>"; data-par / data-par-rot / data-par-scale scroll-linked depth;
    data-read lights the mission sentence word by word; the hero drifts away as it scrolls out. */
 export const route = 'opcion-4/index.html';
@@ -52,10 +53,7 @@ export const render = () =>
     label: 'Home',
     current: '/',
     preload: `/img/${SCENES[0].img}`,
-    // Hide the entry states before the first paint (so the hero's intro plays); if the motion
-    // module has not started within 4 s, show everything as it is.
-    head: `
-  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('v4-motion');setTimeout(function(){if(!window.__v4)document.documentElement.classList.remove('v4-motion')},4000)}</script>`,
+    head: MOTION_HEAD,
     main: `
     <!-- 1 HERO: four scenes, one every 6 seconds -->
     <section class="v4-hero" data-film aria-labelledby="hero-title">
@@ -139,7 +137,7 @@ export const render = () =>
       </div>
       <ul class="v4-field__list" role="list" data-in-group="110">
         ${FIELD.map((f) => `<li data-in="card"><a class="v4-card" href="${f.href}"${f.ext ? ' target="_blank" rel="noopener"' : ''}>
-          <span class="v4-card__media"><span class="v4-cur"><span class="v4-cur__in"><img src="${f.img}" alt="" loading="lazy" width="800" height="600" style="--pos: ${f.pos}" data-par="5" data-par-scale="1.14" /></span></span></span>
+          <span class="v4-card__media"><span class="m-cur"><span class="m-cur__in"><img src="${f.img}" alt="" loading="lazy" width="800" height="600" style="--pos: ${f.pos}" data-par="5" data-par-scale="1.14" /></span></span></span>
           <span class="v4-card__kind">${f.kind}</span>
           <span class="v4-card__title">${f.title}${f.ext ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}</span>
         </a></li>`).join('\n        ')}
