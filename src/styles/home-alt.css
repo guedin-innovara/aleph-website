@@ -73,7 +73,7 @@
 }
 .door--navy { --door-bg: var(--color-brand-dark); --door-ink: #fff; --door-soft: rgb(255 255 255 / 0.78); --door-num: var(--color-coral); }
 .door--coral { --door-bg: var(--color-coral-deep); --door-ink: #fff; --door-soft: rgb(255 255 255 / 0.9); --door-num: #fff; }
-.door--sage { --door-bg: #dfe2d2; --door-ink: var(--color-text); --door-soft: var(--color-text-2); --door-num: #5f6847; }
+.door--sage { --door-bg: #dfe2d2; --door-ink: var(--color-text); --door-soft: #4e5155; --door-num: #4d5538; } /* AA on the sage */
 /* The photo is cut as a doorway: an arch on top */
 .door__arch {
   grid-column: 1 / -1; aspect-ratio: 1; margin-bottom: var(--space-5);
@@ -96,6 +96,16 @@
 @media (min-width: 901px) {
   .door:nth-child(2) { margin-top: var(--space-7); }
   .door:nth-child(3) { margin-top: calc(var(--space-7) * 2); }
+}
+/* Tablets: each door turns sideways (arch on the left, words on the right) so the three use the width */
+@media (min-width: 601px) and (max-width: 900px) {
+  .doors.doors { max-width: none; }
+  .door__link { grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; padding: var(--space-4); column-gap: var(--space-4); }
+  .door__arch { grid-column: 1; grid-row: 1 / span 3; aspect-ratio: 4 / 5; margin: 0; }
+  .door__num { grid-column: 2; grid-row: 1; padding-top: calc(var(--space-3) + 0.6em); }
+  .door__title { grid-column: 3; grid-row: 1; padding-top: var(--space-3); }
+  .door__desc { grid-column: 3; grid-row: 2; }
+  .door__cta { grid-column: 3; grid-row: 3; align-self: end; margin-bottom: var(--space-2); }
 }
 
 /* 3 MISSION: see mission-places.css */

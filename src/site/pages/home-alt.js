@@ -52,17 +52,26 @@ const DOORS = [
 /* Departments: three featured, the rest as a line; a few words each (from each one's description) */
 const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));
 const FEATURED = ['Alternative Sentencing', 'Prison Programs', 'Family Services'];
+/* Collage photos chosen so none repeats another section's (the departments' own photos are used
+   elsewhere on this page, and Prison Programs' has a painted edge) */
+const TRIO_IMG = {
+  'Alternative Sentencing': { img: 'news/project-tikvah-general-info.jpg', pos: '62% 60%' },
+  'Prison Programs': { img: 'impact/impact-staff.jpg', pos: '62% 48%' },
+  'Family Services': { img: 'need-help/reentry-1.jpg', pos: '50% 62%' },
+};
 const SHORT = { 'Alternative Sentencing': 'Alternatives to prison', 'Prison Programs': 'Study and holidays inside', 'Family Services': 'Help for the family' };
 
 /* Mission, "Four places" (Dec 2026). The statement names
    the four places Aleph shows up; here each one gets a photo, so the sentence becomes the layout.
    Refs (Mobbin): Raw Materials (label column beside a large ruled statement), Savor (large serif
    heading with photos below), sweetgreen (a coloured panel beside a photo for the principle).
-   Photos are stand-ins from the site's library until Aleph supplies one per place. */
+   Photos: Aleph's own where the library has a sharp one (the military chaplaincy training), stand-ins
+   otherwise, until Aleph supplies one per place. No photo repeats one further down the page. The
+   Georgetown alternative sentencing summit photo would suit Courtrooms but is only 800px wide. */
 const PLACES = [
   { name: 'Courtrooms', line: 'Alternative sentencing and advocacy, beside families and attorneys.', img: 'need-help/just-arrested-2.jpg', pos: '50% 40%', href: '/programs/alternative-sentencing/' },
-  { name: 'Prisons', line: 'Study, holidays and spiritual support, brought inside.', img: 'impact/impact-staff.jpg', pos: '62% 48%', href: '/programs/prison-programs/' },
-  { name: 'Military bases', line: 'Service members and their families, from deployment to veteran life.', img: 'init-military.jpg', pos: '50% 14%', href: 'https://alephmilitary.org/' },
+  { name: 'Prisons', line: 'Study, holidays and spiritual support, brought inside.', img: 'news/handcuffs-behind-my-fathers-back.jpg', pos: '34% 50%', href: '/programs/prison-programs/' },
+  { name: 'Military bases', line: 'Service members and their families, from deployment to veteran life.', img: 'news/military-chaplaincy-training-program-and-shabbaton.jpg', pos: '50% 55%', href: 'https://alephmilitary.org/' },
   { name: 'Kitchen tables', line: 'Families in crisis, at home, when the call comes.', img: 'story-2.jpg', pos: '50% 35%', href: '/programs/family-services/' },
 ];
 
@@ -176,7 +185,7 @@ export const render = () =>
         <h2 class="alt-title trio__title" id="alt-dept-title" data-in="words">Our departments</h2>
         <ul class="trio__photos" data-in-group="130">
           ${FEATURED.map((n, i) => `<li class="trio__item trio__item--${i + 1}" data-in="card"><a href="${D[n].href}"${['', ' data-par="-5"', ' data-par="9"'][i]}>
-            <span class="trio__photo"><span class="m-cur"><span class="m-cur__in"><img src="/img/${D[n].img}" alt="" loading="lazy" width="960" height="640" sizes="${i === 0 ? '(max-width: 720px) 92vw, 44vw' : '(max-width: 720px) 46vw, 30vw'}" style="--pos: ${D[n].pos}" /></span></span></span>
+            <span class="trio__photo"><span class="m-cur"><span class="m-cur__in"><img src="/img/${TRIO_IMG[n].img}" alt="" loading="lazy" width="960" height="640" sizes="${i === 0 ? '(max-width: 720px) 92vw, 44vw' : '(max-width: 720px) 46vw, 30vw'}" style="--pos: ${TRIO_IMG[n].pos}" /></span></span></span>
             <span class="trio__name">${n}</span><span class="trio__line">${SHORT[n]}</span>
           </a></li>`).join('\n          ')}
         </ul>
