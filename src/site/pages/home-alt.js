@@ -44,9 +44,9 @@ const GATHER = [
 
 /* Start doors: colour, photo and a plain-language line per path (titles, links and actions from START) */
 const DOORS = [
-  { tone: 'navy', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', desc: 'Someone arrested, a loved one inside, coming home. Tell us what is happening and a person will help.' },
-  { tone: 'coral', img: 'impact/impact-communities.jpg', pos: '50% 55%', desc: 'Give, volunteer or support a program. Every gift reaches someone who is waiting.' },
-  { tone: 'sage', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', desc: 'Guidance and materials for chaplains, attorneys and officials who work with Jewish individuals.' },
+  { tone: 'navy', tilt: '-2deg', img: 'need-help/loved-one-1.jpg', pos: '50% 50%', desc: 'Someone arrested, a loved one inside, coming home. Tell us what is happening and a person will help.' },
+  { tone: 'coral', tilt: '1.6deg', img: 'impact/impact-communities.jpg', pos: '50% 55%', desc: 'Give, volunteer or support a program. Every gift reaches someone who is waiting.' },
+  { tone: 'sage', tilt: '-1.2deg', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%', desc: 'Guidance and materials for chaplains, attorneys and officials who work with Jewish individuals.' },
 ];
 
 /* Departments: three featured, the rest as a line; a few words each (from each one's description) */
@@ -110,8 +110,9 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- 2 START: "Three doors". Each path is a solid coloured door with an arched photo, so the words
-         sit on flat colour, not on a washed photo. The help door carries the phone line too.
+    <!-- 2 START: "Three doors". Each path is a solid coloured door; its photo sits on top like a print
+         (rounded, with a paper ring, slightly turned, breaking out of the card's top and one side, as in
+         the departments collage), so the words sit on flat colour, not on a washed photo.
          Refs (Mobbin): Udemy (three solid colour cards), Kajabi (coloured panels with one action),
          Patreon "Choose your adventure" (one photo per path). -->
     <section class="alt-section alt-start" aria-labelledby="alt-start-title">
@@ -123,7 +124,7 @@ export const render = () =>
         <ul class="doors" role="list" data-in-group="120">
           ${START.map((j, i) => `<li class="door door--${DOORS[i].tone}" data-in="card">
             <a class="door__link" href="${j.href}">
-              <span class="door__arch"><span class="m-cur"><span class="m-cur__in"><img src="/img/${DOORS[i].img}" alt="" loading="lazy" width="720" height="900" sizes="(max-width: 900px) 80vw, 28vw" style="--pos: ${DOORS[i].pos}" /></span></span></span>
+              <span class="door__photo" style="--tilt: ${DOORS[i].tilt}"><span class="m-cur"><span class="m-cur__in"><img src="/img/${DOORS[i].img}" alt="" loading="lazy" width="720" height="900" sizes="(max-width: 900px) 80vw, 28vw" style="--pos: ${DOORS[i].pos}" data-par="4" data-par-scale="1.1" /></span></span></span>
               <span class="door__num" aria-hidden="true">0${i + 1}</span>
               <span class="door__title">${j.title}</span>
               <span class="door__desc">${DOORS[i].desc}</span>
