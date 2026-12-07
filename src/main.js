@@ -11,6 +11,7 @@ import './styles/want-to-help.css';
 import './styles/pages.css';
 import './styles/home-alt.css'; // alternative home, /preview/home-alt/ (scoped to .page-alt)
 import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
+import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -215,6 +216,25 @@ function setupProgress(el) {
         if (d < bestD) { bestD = d; best = k; }
       });
       set(best);
+    };
+  }
+  if (mode === 'pin' && el.hasAttribute('data-cine')) {
+    // Alternative "cinema" hero (preview): one eased value per beat, written as custom properties
+    const easeIn = (t) => t ** 1.6;
+    const ph = (p, a, b) => clamp01((p - a) / (b - a));
+    const set = (k, v) => el.style.setProperty(k, v.toFixed(4));
+    el.onProgress = (p) => {
+      if (!el.pinned) { el.classList.remove('is-past-copy'); return; }
+      const t1 = easeInOut(ph(p, 0, 0.16));
+      set('--t1', t1);
+      set('--open', easeInOut(ph(p, 0.04, 0.36)));
+      set('--push', easeIn(ph(p, 0.34, 0.92)));
+      set('--t2', easeInOut(ph(p, 0.3, 0.42)) * (1 - easeInOut(ph(p, 0.6, 0.7))));
+      set('--lift2', easeInOut(ph(p, 0.6, 0.7)));
+      set('--b1', easeInOut(ph(p, 0.46, 0.66)));
+      set('--b2', easeInOut(ph(p, 0.56, 0.78)));
+      set('--veil', easeInOut(ph(p, 0.66, 0.86)));
+      el.classList.toggle('is-past-copy', t1 > 0.98);
     };
   }
   if (mode === 'pin' && el.hasAttribute('data-gather')) {
