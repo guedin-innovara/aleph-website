@@ -189,9 +189,71 @@ const heroCinema = () => `
     </section>
 `;
 
-export const render = ({ cinema = false } = {}) =>
+
+/* OUR MISSION, live version: the statement reads word by word as it scrolls past */
+const missionRead = () => `
+    <!-- OUR MISSION (merged with Our story, UX review Dec 2026): the statement reads word by word as it
+         scrolls past (ref. Flim); Aleph's founding principle sits beside the link to the full story. -->
+    <section class="mission" aria-labelledby="mission-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <h2 class="section-title" id="mission-title">Our mission</h2>
+          <p class="section-caption">Standing beside people in life’s hardest moments.</p>
+        </header>
+        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
+        <div class="mission__foot">
+          <a class="btn btn--primary reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
+          <p class="mission__quote mission__principle reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
+        </div>
+      </div>
+    </section>
+`;
+
+/* OUR MISSION, alternative "Four places" (preview, /preview/mission/, Dec 2026). The statement names
+   the four places Aleph shows up; here each one gets a photo, so the sentence becomes the layout.
+   Refs (Mobbin): Raw Materials (label column beside a large ruled statement), Savor (large serif
+   heading with photos below), sweetgreen (a coloured panel beside a photo for the principle).
+   Photos are stand-ins from the site's library until Aleph supplies one per place. */
+const PLACES = [
+  { name: 'Courtrooms', line: 'Alternative sentencing and advocacy, beside families and attorneys.', img: 'need-help/just-arrested-2.jpg', pos: '50% 40%', href: '/programs/alternative-sentencing/' },
+  { name: 'Prisons', line: 'Study, holidays and spiritual support, brought inside.', img: 'impact/impact-staff.jpg', pos: '62% 48%', href: '/programs/prison-programs/' },
+  { name: 'Military bases', line: 'Service members and their families, from deployment to veteran life.', img: 'init-military.jpg', pos: '50% 14%', href: 'https://alephmilitary.org/' },
+  { name: 'Kitchen tables', line: 'Families in crisis, at home, when the call comes.', img: 'story-2.jpg', pos: '50% 35%', href: '/programs/family-services/' },
+];
+const missionPlaces = () => `
+    <!-- OUR MISSION, "Four places" (preview) -->
+    <section class="mission mission--places" aria-labelledby="mission-title">
+      <div class="container">
+        <div class="mp-head">
+          <div class="mp-head__label reveal">
+            <h2 class="mp-eyebrow" id="mission-title">Our mission</h2>
+            <p class="mp-since">Since 1981</p>
+          </div>
+          <p class="mp-lead reveal">For over 40 years, Aleph has been a constant presence in</p>
+        </div>
+        <ol class="mp-places" role="list">
+          ${PLACES.map((pl, i) => `<li class="mp-place reveal">
+            <a class="mp-place__link" href="${pl.href}">
+              <span class="mp-place__media media"><img src="/img/${pl.img}" alt="" loading="lazy" width="720" height="960" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 22vw" style="--pos: ${pl.pos}" /></span>
+              <span class="mp-place__num" aria-hidden="true">0${i + 1}</span>
+              <span class="mp-place__name">${pl.name}${i < PLACES.length - 1 ? '<span class="mp-place__comma" aria-hidden="true">,</span>' : ''}</span>
+              <span class="mp-place__line">${pl.line}</span>
+            </a>
+          </li>`).join('\n          ')}
+        </ol>
+        <p class="mp-rest reveal">— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
+        <div class="mp-panel on-dark reveal">
+          <p class="mp-panel__kicker">One principle, every chapter</p>
+          <p class="mp-panel__quote">No Jew should have to face a difficult moment alone.</p>
+          <a class="btn btn--primary mp-panel__cta" href="/about/our-story/">Read our story ${chev}</a>
+        </div>
+      </div>
+    </section>
+`;
+
+export const render = ({ cinema = false, mission = 'read' } = {}) =>
   layout({
-    title: `${cinema ? '[Preview] ' : ''}Aleph Institute — No one alone. No one forgotten.`,
+    title: `${cinema || mission !== 'read' ? '[Preview] ' : ''}Aleph Institute — No one alone. No one forgotten.`,
     description:
       'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
     bodyClass: cinema ? 'page-home-cine' : 'page-home',
@@ -233,21 +295,7 @@ ${cinema ? heroCinema() : heroPhoto()}
       </div>
     </section>
 
-    <!-- OUR MISSION (merged with Our story, UX review Dec 2026): the statement reads word by word as it
-         scrolls past (ref. Flim); Aleph's founding principle sits beside the link to the full story. -->
-    <section class="mission" aria-labelledby="mission-title">
-      <div class="container">
-        <header class="section-head reveal">
-          <h2 class="section-title" id="mission-title">Our mission</h2>
-          <p class="section-caption">Standing beside people in life’s hardest moments.</p>
-        </header>
-        <p class="mission__statement" data-progress="read">${words('For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases, and kitchen tables')} <span class="mission__rest">${words('— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.')}</span></p>
-        <div class="mission__foot">
-          <a class="btn btn--primary reveal" href="/about/our-story/">Read our story <svg class="chev"><use href="#i-chev"/></svg></a>
-          <p class="mission__quote mission__principle reveal">Through every chapter, one principle has remained at the center: <em>no Jew should have to face a difficult moment alone.</em></p>
-        </div>
-      </div>
-    </section>
+${mission === 'places' ? missionPlaces() : missionRead()}
 
     <!-- IMPACT (pinned; visual language ref. Fourmula): a pale rounded shell on the light canvas.
          Left, an "orbit": the active photo in a rounded tile at the centre, the four photos as small
@@ -349,4 +397,5 @@ ${initiativesFilm()}
 export const pages = () => [
   { route, html: render() },
   { route: 'preview/hero/index.html', html: render({ cinema: true }) },
+  { route: 'preview/mission/index.html', html: render({ mission: 'places' }) },
 ];

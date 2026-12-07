@@ -12,6 +12,7 @@ import './styles/pages.css';
 import './styles/home-alt.css'; // alternative home, /preview/home-alt/ (scoped to .page-alt)
 import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
+import './styles/mission-places.css'; // alternative mission, /preview/mission/ (scoped to .mission--places)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
