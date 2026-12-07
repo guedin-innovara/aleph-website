@@ -14,6 +14,7 @@ import './styles/departments-options.css'; // /preview/departments/ comparison (
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
 import './styles/mission-places.css'; // Gathering mission, /opcion-2/ (scoped to .mission--places)
 import './styles/home-v3.css'; // alternative home "Almanac", /opcion-3/ (scoped to .page-v3)
+import './styles/home-v4.css'; // alternative home "Documentary stage", /opcion-4/ (scoped to .page-v4)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -937,13 +938,13 @@ document.querySelectorAll('[data-dept-solo]').forEach((solo) => {
   });
 });
 
-/* ---------- /opcion-3/: "One family's path". The step nearest the middle of the screen is active;
+/* ---------- /opcion-3/ and /opcion-4/: "One family's path". The step nearest the middle of the screen is active;
    the sticky stage on the left shows its number and name and fills the bar up to it. ---------- */
 document.querySelectorAll('[data-journey]').forEach((section) => {
-  const steps = [...section.querySelectorAll('.v3-step')];
+  const steps = [...section.querySelectorAll('[data-step]')];
   const n = section.querySelector('[data-journey-n]');
   const name = section.querySelector('[data-journey-name]');
-  const bars = [...section.querySelectorAll('.v3-path__bar li')];
+  const bars = [...section.querySelectorAll('[data-journey-bar] li')];
   let current = 0;
   const show = (i) => {
     if (i === current) return;
@@ -963,4 +964,36 @@ document.querySelectorAll('[data-journey]').forEach((section) => {
     { rootMargin: '-45% 0px -45% 0px' },
   );
   steps.forEach((s) => seen.observe(s));
+});
+
+/* ---------- /opcion-4/: programs, one per view. On wide screens the section is pinned and the
+   scroll steps through the programs; on phones and under reduced motion CSS turns it into a swipe
+   strip and nothing here runs. ---------- */
+document.querySelectorAll('[data-programs]').forEach((section) => {
+  const sticky = section.querySelector('.v4-progs__sticky');
+  const items = [...section.querySelectorAll('[data-prog]')];
+  let current = 0;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (getComputedStyle(sticky).position !== 'sticky') return;
+    const r = section.getBoundingClientRect();
+    const travel = r.height - window.innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(travel, 1)));
+    section.style.setProperty('--pp', p.toFixed(4));
+    const i = Math.min(items.length - 1, Math.floor(p * items.length));
+    if (i === current) return;
+    current = i;
+    items.forEach((el, k) => el.classList.toggle('is-active', k === i));
+  };
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
+  update();
+  // Keyboard focus on a hidden program's link scrolls the page to that program
+  items.forEach((el, k) => el.addEventListener('focusin', () => {
+    if (getComputedStyle(sticky).position !== 'sticky' || k === current) return;
+    const travel = section.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: section.offsetTop + (travel * (k + 0.5)) / items.length, behavior: 'instant' });
+  }));
 });

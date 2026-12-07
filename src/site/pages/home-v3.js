@@ -152,7 +152,7 @@ export const render = () =>
           <p class="v3-label">02 · One family’s path</p>
           <h2 class="v3-title" id="path-title">From the first phone call to coming home.</h2>
           <p class="v3-path__now" aria-hidden="true"><span class="v3-path__n" data-journey-n>01</span><span class="v3-path__name" data-journey-name>${PATH[0].stage}</span></p>
-          <ol class="v3-path__bar" role="list" aria-hidden="true">${PATH.map((_, i) => `<li${i === 0 ? ' class="is-active"' : ''}></li>`).join('')}</ol>
+          <ol class="v3-path__bar" data-journey-bar role="list" aria-hidden="true">${PATH.map((_, i) => `<li${i === 0 ? ' class="is-active"' : ''}></li>`).join('')}</ol>
         </div>
         <ol class="v3-path__steps" role="list">
           ${PATH.map((s, i) => `<li class="v3-step${i === 0 ? ' is-active' : ''}" data-step="${i}" data-stage="${s.stage}">
