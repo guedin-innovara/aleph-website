@@ -1,50 +1,45 @@
-import { layout, chev, PHONE, TEL } from '../layout.js';
+import { layout, PHONE, TEL } from '../layout.js';
 import { latest, fmtDate } from './news.js';
-import { DEPTS, IMPACT } from './home.js';
+import { DEPTS, IMPACT, INITIATIVES } from './home.js';
+import { HOURS } from '../content/need-help.js';
 
-/* ALTERNATIVE HOME "Option 4" (/opcion-4/, Dec 2026): "Documentary stage". Same brand tokens; a
-   different register from Options 1–3 (paper, cards, rules): the brand's dark navy is the stage,
-   photographs run edge to edge and carry the colour, the serif is set very large, mono labels stay
-   small, and there are no cards, boxes or bento tiles.
-   Rhythm: navy (hero + programs) → paper (family path + figures) → navy (stories + close).
-   1 Hero: a centred promise on navy with a thin help strip, then a full-bleed documentary photo.
-   2 Programs: ONE program per view (UX: at most 7 elements on screen). Pinned on wide screens, the
-     scroll moves through the seven; phones get a swipe strip, one program per view (main.js,
-     data-programs).
-   3 One family's path as reportage: a sticky stage and five photographic chapters that open as they
-     arrive (main.js, data-journey).
-   4 The figures inside one large sentence, numbers in coral, counting up.
-   5 Stories as portrait photographs, then the closing actions.
-   Refs: Refero styles Airbnb.org (promise then full-bleed documentary photo, people-first stories),
-   Josephmark and Numbered (dark stage, images as the colour); Mobbin A24 and metic. (typographic
-   index). Styles: src/styles/home-v4.css (.page-v4). */
+/* ALTERNATIVE HOME "Option 4" (/opcion-4/, Dec 2026): "Film". Built from the reference the client
+   shared (a dark, cinematic mobile home). Same brand tokens on a near-black stage.
+   1 Hero: four scenes ("Courtrooms. Prison cells. Military bases. Kitchen tables.") cross-fade every
+     6 seconds; the phrase of the current scene lights up; a progress bar and a Pause button
+     (main.js, data-film). Then the call button, "Find help" and the phone hours.
+   2 Get help: "What is happening?" as six rows with a photo, the same situations as /i-need-help/.
+   3 Our mission: one sentence on a dark sage gradient, with three links.
+   4 Impact on paper: "Every number is a person." and the four figures, counting up.
+   5 Initiatives & stories: "From the field." as a swipe strip (five cards at most).
+   6 Closing call over a photo: Donate, Sponsor a need, Volunteer.
+   7 Our departments: the seven programs as a plain list. The footer turns dark on this page.
+   Every section keeps to seven elements or fewer per view. Styles: src/styles/home-v4.css. */
 export const route = 'opcion-4/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
-const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));
-const n2 = (i) => String(i + 1).padStart(2, '0');
-const fig = (k) => {
-  const r = IMPACT[k];
-  return `<span class="v4-fig" ${r.attrs}>${r.dd}</span>`;
-};
 
-const WAYS_IN = [
-  { label: 'Someone was just arrested', href: '/i-need-help/just-arrested/' },
-  { label: 'A loved one is in prison', href: '/i-need-help/loved-one/' },
-  { label: 'Coming home', href: '/i-need-help/reentry/' },
+const SCENES = [
+  { word: 'Courtrooms.', img: 'need-help/just-arrested-2.jpg', pos: '50% 40%' },
+  { word: 'Prison cells.', img: 'impact/impact-staff.jpg', pos: '62% 45%' },
+  { word: 'Military bases.', img: 'init-military.jpg', pos: '50% 20%' },
+  { word: 'Kitchen tables.', img: 'story-2.jpg', pos: '50% 35%' },
 ];
 
-/* One family's path (copy from the program descriptions; the first step is written for this page) */
-const PATH = [
-  { stage: 'The arrest', text: 'The first hours are the hardest. A person at Aleph listens, explains what happens next and finds the right help, free and confidential.', program: 'I Need Help', href: '/i-need-help/just-arrested/', img: 'need-help/just-arrested-1.jpg', pos: '50% 50%' },
-  { stage: 'In court', text: D['Alternative Sentencing'].desc, program: 'Alternative Sentencing', href: D['Alternative Sentencing'].href, img: D['Alternative Sentencing'].img, pos: D['Alternative Sentencing'].pos },
-  { stage: 'Inside', text: D['Prison Programs'].desc, program: 'Prison Programs', href: D['Prison Programs'].href, img: 'impact/impact-staff.jpg', pos: '62% 48%' },
-  { stage: 'At home', text: D['Family Services'].desc, program: 'Family Services', href: D['Family Services'].href, img: D['Family Services'].img, pos: D['Family Services'].pos },
-  { stage: 'Coming home', text: D['Reentry Services'].desc, program: 'Reentry Services', href: D['Reentry Services'].href, img: D['Reentry Services'].img, pos: D['Reentry Services'].pos },
+const SITUATIONS = [
+  { title: 'Someone was just arrested', slug: 'just-arrested', img: 'need-help/just-arrested-2.jpg', pos: '50% 35%' },
+  { title: 'Someone I love is in prison', slug: 'loved-one', img: 'need-help/loved-one-2.jpg', pos: '50% 50%' },
+  { title: 'My family is struggling', slug: 'family-support', img: 'need-help/loved-one-1.jpg', pos: '50% 50%' },
+  { title: 'Someone is coming home', slug: 'reentry', img: 'need-help/reentry-1.jpg', pos: '50% 40%' },
+  { title: 'Their religious or medical needs are ignored', slug: 'religious-advocacy', img: 'need-help/religious-advocacy-1.jpg', pos: '60% 30%' },
+  { title: 'Someone is held in another country', slug: 'international', img: 'impact/impact-countries.jpg', pos: '56% 40%' },
 ];
 
-/* Stories: the news photos where there is one, a library photo otherwise */
-const STORY_FALLBACK = ['impact/impact-1981.jpg', 'need-help/reentry-1.jpg', 'init-military.jpg', 'impact/impact-communities.jpg'];
+/* From the field: the two live initiatives, then the latest stories (five cards in all) */
+const FIELD = [
+  ...INITIATIVES.filter((i) => i.href).map((i) => ({ kind: 'Initiative', title: i.title, href: i.href, img: `/img/${i.img}`, pos: i.pos, ext: true })),
+  ...latest(3).map((p, k) => ({ kind: fmtDate(p.date), title: p.title, href: `/news/${p.slug}/`, img: p.image || `/img/${['impact/impact-1981.jpg', 'need-help/reentry-1.jpg', 'impact/impact-communities.jpg'][k]}`, pos: '50% 40%' })),
+];
 
 export const render = () =>
   layout({
@@ -53,103 +48,116 @@ export const render = () =>
     bodyClass: 'page-v4',
     label: 'Home',
     current: '/',
-    preload: '/img/hero.jpg',
+    preload: `/img/${SCENES[0].img}`,
     main: `
-    <!-- 1 HERO: promise on navy, help strip, then a full-bleed documentary photo -->
-    <section class="v4-hero v4-dark" data-progress="through" aria-labelledby="hero-title">
-      <div class="container v4-hero__text">
+    <!-- 1 HERO: four scenes, one every 6 seconds -->
+    <section class="v4-hero" data-film aria-labelledby="hero-title">
+      <div class="v4-hero__scenes" aria-hidden="true">
+        ${SCENES.map((s, i) => `<img class="v4-hero__scene${i === 0 ? ' is-active' : ''}" src="/img/${s.img}" alt="" width="1600" height="1067" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} sizes="100vw" style="--pos: ${s.pos}" />`).join('\n        ')}
+      </div>
+      <div class="container v4-hero__inner">
         <p class="v4-label">Aleph Institute · Since 1981</p>
-        <h1 class="v4-hero__title" id="hero-title">No one alone.<br />No one forgotten.</h1>
-        <p class="v4-hero__lede">Free support for people in prison, in the military, in crisis, and for their families, regardless of background or faith.</p>
-        <nav class="v4-help" aria-label="Get help now">
-          <a class="v4-help__phone" href="${TEL}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> ${PHONE}</a>
-          <ul class="v4-help__ways" role="list">
-            ${WAYS_IN.map((w) => `<li><a href="${w.href}">${w.label}</a></li>`).join('')}
-          </ul>
-        </nav>
-      </div>
-      <figure class="v4-hero__photo">
-        <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
-      </figure>
-    </section>
-
-    <!-- 2 PROGRAMS: one at a time (pinned on wide screens, a swipe strip on phones) -->
-    <section class="v4-progs v4-dark" data-programs aria-labelledby="progs-title" style="--count: ${DEPTS.length}">
-      <div class="v4-progs__sticky">
-        <div class="container v4-progs__head">
-          <h2 class="v4-label" id="progs-title">What we do · ${DEPTS.length} programs</h2>
+        <h1 class="v4-hero__title" id="hero-title">${SCENES.map((s, i) => `<span class="v4-hero__word${i === 0 ? ' is-active' : ''}">${s.word}</span>`).join(' ')}</h1>
+        <p class="v4-hero__lede">No one alone. No one forgotten. Free and confidential, whatever your background.</p>
+        <div class="v4-hero__actions">
+          <a class="v4-btn v4-btn--light" href="${TEL}">Call ${PHONE} ${arrow}</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-need-help/">Find help for your situation</a>
         </div>
-        <ol class="v4-progs__list" role="list">
-          ${DEPTS.map((d, i) => `<li class="v4-prog${i === 0 ? ' is-active' : ''}" data-prog="${i}">
-            <div class="v4-prog__text">
-              <p class="v4-prog__count" aria-hidden="true">${n2(i)} <span>/ ${String(DEPTS.length).padStart(2, '0')}</span></p>
-              <h3 class="v4-prog__name">${d.name}</h3>
-              <p class="v4-prog__desc">${d.desc}</p>
-              <a class="v4-link" href="${d.href}">Explore the program<span class="visually-hidden">: ${d.name}</span> ${arrow}</a>
-            </div>
-            <figure class="v4-prog__photo"><img src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="1200" height="1500" sizes="(max-width: 900px) 86vw, 50vw" style="--pos: ${d.pos}" /></figure>
-          </li>`).join('\n          ')}
-        </ol>
-        <div class="v4-progs__bar" aria-hidden="true"><span></span></div>
-      </div>
-    </section>
-
-    <!-- 3 ONE FAMILY'S PATH: reportage chapters on paper -->
-    <section class="v4-path" data-journey aria-labelledby="path-title">
-      <div class="container v4-path__grid">
-        <div class="v4-path__stage">
-          <p class="v4-label">One family’s path</p>
-          <h2 class="v4-path__title" id="path-title">From the first phone call to coming home.</h2>
-          <p class="v4-path__now" aria-hidden="true"><span data-journey-n>01</span> <span class="v4-path__name" data-journey-name>${PATH[0].stage}</span></p>
-          <ol class="v4-path__bar" data-journey-bar role="list" aria-hidden="true">${PATH.map((_, i) => `<li${i === 0 ? ' class="is-active"' : ''}></li>`).join('')}</ol>
+        <p class="v4-hero__hours">${HOURS}</p>
+        <div class="v4-film">
+          <ol class="v4-film__bar" role="list" aria-hidden="true">${SCENES.map((_, i) => `<li${i === 0 ? ' class="is-active"' : ''}><span></span></li>`).join('')}</ol>
+          <button class="v4-film__toggle" type="button" data-film-toggle aria-pressed="false">Pause</button>
         </div>
-        <ol class="v4-path__steps" role="list">
-          ${PATH.map((s, i) => `<li class="v4-step${i === 0 ? ' is-active' : ''}" data-step="${i}" data-stage="${s.stage}">
-            <figure class="v4-step__photo reveal reveal--curtain"><img src="/img/${s.img}" alt="" loading="lazy" width="1200" height="900" sizes="(max-width: 900px) 100vw, 58vw" style="--pos: ${s.pos}" /></figure>
-            <div class="v4-step__body">
-              <p class="v4-label">${n2(i)} · ${s.stage}</p>
-              <p class="v4-step__text">${s.text}</p>
-              <a class="v4-link v4-link--ink" href="${s.href}">How Aleph helps: ${s.program} ${arrow}</a>
-            </div>
-          </li>`).join('\n          ')}
-        </ol>
       </div>
     </section>
 
-    <!-- 4 FIGURES: one sentence -->
-    <section class="v4-figures" aria-labelledby="fig-title">
-      <div class="container">
-        <h2 class="v4-label" id="fig-title">Since 1981</h2>
-        <p class="v4-figures__sentence reveal">Aleph has stood beside ${fig(0)} people, with ${fig(1)} staff and ${fig(2)} volunteers, and its advocacy reaches ${fig(3)} countries.</p>
-        <a class="v4-link v4-link--ink" href="/about/our-story/">Read our story ${arrow}</a>
-      </div>
-    </section>
-
-    <!-- 5 STORIES as portraits, then the close -->
-    <section class="v4-stories v4-dark" aria-labelledby="stories-title">
-      <div class="container">
-        <header class="v4-stories__head">
-          <h2 class="v4-stories__title" id="stories-title">Stories from Aleph</h2>
-          <a class="v4-link" href="/news/">All stories ${arrow}</a>
+    <!-- 2 GET HELP: six situations -->
+    <section class="v4-help" aria-labelledby="help-title">
+      <div class="container v4-split">
+        <header class="v4-split__head">
+          <p class="v4-label">Get help</p>
+          <h2 class="v4-h2" id="help-title">What is happening?</h2>
         </header>
-        <ul class="v4-stories__list" role="list">
-          ${latest(4).map((p, i) => `<li><a class="v4-story" href="/news/${p.slug}/">
-            <img src="${p.image || `/img/${STORY_FALLBACK[i]}`}" alt="" loading="lazy" width="600" height="800" sizes="(max-width: 900px) 70vw, 24vw" />
-            <span class="v4-story__cap"><time datetime="${p.date}">${fmtDate(p.date)}</time><span class="v4-story__title">${p.title}</span></span>
+        <ul class="v4-rows" role="list">
+          ${SITUATIONS.map((s) => `<li><a class="v4-row" href="/i-need-help/${s.slug}/">
+            <img class="v4-row__thumb" src="/img/${s.img}" alt="" loading="lazy" width="160" height="160" style="--pos: ${s.pos}" />
+            <span class="v4-row__title">${s.title}</span>
+            <span class="v4-row__go">${arrow}</span>
           </a></li>`).join('\n          ')}
         </ul>
-        <div class="v4-close">
-          <div class="v4-close__col">
-            <p class="v4-label">Need help?</p>
-            <p class="v4-close__title">Talk to a person at Aleph. It is free and confidential.</p>
-            <a class="btn btn--primary" href="/i-need-help/">Get help ${chev}</a>
-          </div>
-          <div class="v4-close__col">
-            <p class="v4-label">Want to help?</p>
-            <p class="v4-close__title">Give, volunteer, or support a program.</p>
-            <a class="btn btn--primary" href="/give/">Give ${chev}</a>
-          </div>
+      </div>
+    </section>
+
+    <!-- 3 OUR MISSION -->
+    <section class="v4-mission" aria-labelledby="mission-title">
+      <div class="container v4-split">
+        <header class="v4-split__head">
+          <h2 class="v4-label" id="mission-title">Our mission</h2>
+        </header>
+        <div>
+          <p class="v4-mission__text reveal">For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases and kitchen tables, walking with families in crisis with dignity and compassion.</p>
+          <ul class="v4-rows v4-rows--plain" role="list">
+            <li><a class="v4-row" href="/about/our-story/"><span class="v4-row__title">Our story</span><span class="v4-row__go">${arrow}</span></a></li>
+            <li><a class="v4-row" href="/programs/"><span class="v4-row__title">Our work</span><span class="v4-row__go">${arrow}</span></a></li>
+            <li><a class="v4-row" href="/about/leadership/"><span class="v4-row__title">Leadership</span><span class="v4-row__go">${arrow}</span></a></li>
+          </ul>
         </div>
+      </div>
+    </section>
+
+    <!-- 4 IMPACT on paper -->
+    <section class="v4-impact" aria-labelledby="impact-title">
+      <div class="container v4-split">
+        <header class="v4-split__head">
+          <p class="v4-label">Impact</p>
+          <h2 class="v4-h2" id="impact-title">Every number<br />is a person.</h2>
+        </header>
+        <dl class="v4-stats reveal">
+          ${IMPACT.map((r) => `<div class="v4-stat"><dd class="v4-stat__num" ${r.attrs}>${r.dd}</dd><dt class="v4-stat__label">${r.dt}</dt></div>`).join('\n          ')}
+        </dl>
+      </div>
+    </section>
+
+    <!-- 5 INITIATIVES & STORIES -->
+    <section class="v4-field" aria-labelledby="field-title">
+      <div class="container">
+        <header class="v4-field__head">
+          <div>
+            <p class="v4-label">Initiatives &amp; stories</p>
+            <h2 class="v4-h2" id="field-title">From the field.</h2>
+          </div>
+          <a class="v4-link" href="/news/">All stories ${arrow}</a>
+        </header>
+      </div>
+      <ul class="v4-field__list" role="list">
+        ${FIELD.map((f) => `<li><a class="v4-card" href="${f.href}"${f.ext ? ' target="_blank" rel="noopener"' : ''}>
+          <span class="v4-card__media"><img src="${f.img}" alt="" loading="lazy" width="800" height="600" style="--pos: ${f.pos}" /></span>
+          <span class="v4-card__kind">${f.kind}</span>
+          <span class="v4-card__title">${f.title}${f.ext ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}</span>
+        </a></li>`).join('\n        ')}
+      </ul>
+    </section>
+
+    <!-- 6 CLOSING CALL over a photo -->
+    <section class="v4-cta" aria-labelledby="cta-title">
+      <img class="v4-cta__bg" src="/img/hero.jpg" alt="" loading="lazy" width="2880" height="1920" sizes="100vw" />
+      <div class="container v4-cta__inner">
+        <h2 class="v4-cta__title" id="cta-title">Help someone not be forgotten.</h2>
+        <div class="v4-cta__actions">
+          <a class="v4-btn v4-btn--coral" href="/give/">Donate ${arrow}</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/">Sponsor a need</a>
+          <a class="v4-btn v4-btn--ghost" href="/i-want-to-help/volunteer/">Volunteer</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 OUR DEPARTMENTS -->
+    <section class="v4-depts" aria-labelledby="depts-title">
+      <div class="container">
+        <h2 class="v4-label" id="depts-title">Our departments</h2>
+        <ul class="v4-depts__list" role="list">
+          ${DEPTS.map((d) => `<li><a href="${d.href}">${d.name}</a></li>`).join('\n          ')}
+        </ul>
       </div>
     </section>
 `,

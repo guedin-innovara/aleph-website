@@ -938,7 +938,7 @@ document.querySelectorAll('[data-dept-solo]').forEach((solo) => {
   });
 });
 
-/* ---------- /opcion-3/ and /opcion-4/: "One family's path". The step nearest the middle of the screen is active;
+/* ---------- /opcion-3/: "One family's path". The step nearest the middle of the screen is active;
    the sticky stage on the left shows its number and name and fills the bar up to it. ---------- */
 document.querySelectorAll('[data-journey]').forEach((section) => {
   const steps = [...section.querySelectorAll('[data-step]')];
@@ -966,34 +966,49 @@ document.querySelectorAll('[data-journey]').forEach((section) => {
   steps.forEach((s) => seen.observe(s));
 });
 
-/* ---------- /opcion-4/: programs, one per view. On wide screens the section is pinned and the
-   scroll steps through the programs; on phones and under reduced motion CSS turns it into a swipe
-   strip and nothing here runs. ---------- */
-document.querySelectorAll('[data-programs]').forEach((section) => {
-  const sticky = section.querySelector('.v4-progs__sticky');
-  const items = [...section.querySelectorAll('[data-prog]')];
-  let current = 0;
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    if (getComputedStyle(sticky).position !== 'sticky') return;
-    const r = section.getBoundingClientRect();
-    const travel = r.height - window.innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / Math.max(travel, 1)));
-    section.style.setProperty('--pp', p.toFixed(4));
-    const i = Math.min(items.length - 1, Math.floor(p * items.length));
-    if (i === current) return;
-    current = i;
-    items.forEach((el, k) => el.classList.toggle('is-active', k === i));
+/* ---------- /opcion-4/ ("Film"): the hero changes scene every 6 seconds. The phrase of the current
+   scene lights up and its bar fills; Pause stops both (and resumes where it left off). Under reduced
+   motion it starts paused. ---------- */
+document.querySelectorAll('[data-film]').forEach((hero) => {
+  const MS = 6000;
+  const scenes = [...hero.querySelectorAll('.v4-hero__scene')];
+  const words = [...hero.querySelectorAll('.v4-hero__word')];
+  const bars = [...hero.querySelectorAll('.v4-film__bar li')];
+  const film = hero.querySelector('.v4-film');
+  const toggle = hero.querySelector('[data-film-toggle]');
+  hero.style.setProperty('--film-ms', `${MS}ms`);
+  let i = 0;
+  let timer = 0;
+  let started = 0;
+  let left = MS;
+  let paused = false;
+  const show = (n) => {
+    i = n;
+    scenes.forEach((el, k) => el.classList.toggle('is-active', k === i));
+    words.forEach((el, k) => el.classList.toggle('is-active', k === i));
+    bars.forEach((el, k) => {
+      el.classList.remove('is-active');
+      el.classList.toggle('is-done', k < i);
+    });
+    void bars[i].offsetWidth; // restart the fill animation
+    bars[i].classList.add('is-active');
   };
-  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  window.addEventListener('scroll', request, { passive: true });
-  window.addEventListener('resize', request);
-  update();
-  // Keyboard focus on a hidden program's link scrolls the page to that program
-  items.forEach((el, k) => el.addEventListener('focusin', () => {
-    if (getComputedStyle(sticky).position !== 'sticky' || k === current) return;
-    const travel = section.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: section.offsetTop + (travel * (k + 0.5)) / items.length, behavior: 'instant' });
-  }));
+  const run = (ms) => {
+    clearTimeout(timer);
+    started = performance.now();
+    left = ms;
+    timer = setTimeout(() => { show((i + 1) % scenes.length); run(MS); }, ms);
+  };
+  const setPaused = (p) => {
+    paused = p;
+    film.classList.toggle('is-paused', p);
+    toggle.textContent = p ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-pressed', String(p));
+    if (p) { clearTimeout(timer); left = Math.max(0, left - (performance.now() - started)); }
+    else run(left);
+  };
+  toggle.addEventListener('click', () => setPaused(!paused));
+  show(0);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { left = MS; started = performance.now(); setPaused(true); }
+  else run(MS);
 });
