@@ -3,7 +3,7 @@ import { HOURS } from '../content/need-help.js';
 import { latest, fmtDate } from './news.js';
 import { START, DEPTS, INITIATIVES, IMPACT } from './home.js';
 
-/* ALTERNATIVE HOME (preview, /preview/home-alt/, Dec 4, 2026): "Gathering". The same content as
+/* ALTERNATIVE HOME "Option 2" (/opcion-2/, was /preview/home-alt/, Dec 4, 2026): "Gathering". The same content as
    the live home in a different layout, linked from nowhere. Where the live home is one photo and
    editorial ruled lists, this one is many people and typographic, centred compositions:
    1 Hero: the title centred on paper with eight real photos scattered round it; on wide screens it
@@ -19,7 +19,7 @@ import { START, DEPTS, INITIATIVES, IMPACT } from './home.js';
    6 Initiatives: three prints laid on the page, slightly turned (Airtable polaroids)
    7 Stories: a three-column magazine row
    Styles: src/styles/home-alt.css (scoped to .page-alt), mission in mission-places.css. Scroll logic: main.js, data-gather. */
-export const route = 'preview/home-alt/index.html';
+export const route = 'opcion-2/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
 const ext = '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';

@@ -2,7 +2,7 @@ import { layout } from '../layout.js';
 import { DEPTS } from './home.js';
 
 /* COMPARISON PAGE (preview, /preview/departments/, Dec 4, 2026): four ways to lay out "Our departments"
-   for the alternative home (/preview/home-alt/). Option 0 is home-alt's bento as it stands; 1–3 change
+   for the alternative home (/opcion-2/). Option 0 is home-alt's bento as it stands; 1–3 change
    the structure, not just the styling. Linked from nowhere. Styles: src/styles/departments-options.css
    (scoped to .page-depts; option 0 reuses home-alt.css). Behaviour: main.js (data-dept-cover, data-dept-solo).
    Round 2 (Dec 4): options 1–3 replaced after feedback that the first set looked generic and wordy
@@ -116,7 +116,7 @@ export const render = () =>
     <div class="container opt-intro">
       <p class="alt-eyebrow">Preview · Alternative home "Gathering"</p>
       <h1 class="opt-intro__title">Our departments: four ways to lay it out</h1>
-      <p class="opt-intro__lede">Same seven departments, same photos and copy. Option 0 is the section as it is on /preview/home-alt/; options 1 to 3 keep its boldness with far fewer things on screen at once.</p>
+      <p class="opt-intro__lede">Same seven departments, same photos and copy. Option 0 is the section as it is on /opcion-2/; options 1 to 3 keep its boldness with far fewer things on screen at once.</p>
     </div>
 ${opt0()}
 ${opt1()}

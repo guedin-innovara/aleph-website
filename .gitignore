@@ -27,3 +27,7 @@ dist
 /public/robots.txt
 /public/sitemap.xml
 /resources/
+
+# Generated alternative-home pages (scripts/generate.mjs)
+/preview/
+/opcion-2/

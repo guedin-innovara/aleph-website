@@ -9,10 +9,10 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
-import './styles/home-alt.css'; // alternative home, /preview/home-alt/ (scoped to .page-alt)
+import './styles/home-alt.css'; // alternative home "Gathering", /opcion-2/ (scoped to .page-alt)
 import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
-import './styles/mission-places.css'; // Gathering mission, /preview/home-alt/ (scoped to .mission--places)
+import './styles/mission-places.css'; // Gathering mission, /opcion-2/ (scoped to .mission--places)
 import './cart.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
