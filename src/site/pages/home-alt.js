@@ -11,14 +11,14 @@ import { START, DEPTS, INITIATIVES, IMPACT } from './home.js';
      (refs on Mobbin: Shopify "Meet the people", Oyster, Readymag collage, IFTTT and Retool face grids)
    2 Start: three tall photo panels side by side; the one under the pointer or focus widens (Eventbrite
      type over photo, Dropbox split)
-   3 Mission: one centred sentence with small photos set inline between its words (Ada, Creative
-     Intelligence Company)
+   3 Mission, "Four places": the sentence as the layout, its four places as stepped photo columns,
+     the principle in a navy panel (Raw Materials, Savor, sweetgreen)
    4 Impact: four giant figures in a row, each with a round portrait (Retool faces)
    5 Departments: three photos in an uneven collage, the other four as one serif sentence (TinyWins,
      Aino Agency, Readymag)
    6 Initiatives: three prints laid on the page, slightly turned (Airtable polaroids)
    7 Stories: a three-column magazine row
-   Styles: src/styles/home-alt.css (scoped to .page-alt). Scroll logic: main.js, data-gather. */
+   Styles: src/styles/home-alt.css (scoped to .page-alt), mission in mission-places.css. Scroll logic: main.js, data-gather. */
 export const route = 'preview/home-alt/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
@@ -44,8 +44,17 @@ const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));
 const FEATURED = ['Alternative Sentencing', 'Prison Programs', 'Family Services'];
 const SHORT = { 'Alternative Sentencing': 'Alternatives to prison', 'Prison Programs': 'Study and holidays inside', 'Family Services': 'Help for the family' };
 
-/* Mission: small photos set between the words */
-const pill = (img, pos) => `<span class="alt-pill" aria-hidden="true"><img src="/img/${img}" alt="" loading="lazy" width="320" height="200" sizes="120px" style="--pos: ${pos}" /></span>`;
+/* Mission, "Four places" (Dec 2026). The statement names
+   the four places Aleph shows up; here each one gets a photo, so the sentence becomes the layout.
+   Refs (Mobbin): Raw Materials (label column beside a large ruled statement), Savor (large serif
+   heading with photos below), sweetgreen (a coloured panel beside a photo for the principle).
+   Photos are stand-ins from the site's library until Aleph supplies one per place. */
+const PLACES = [
+  { name: 'Courtrooms', line: 'Alternative sentencing and advocacy, beside families and attorneys.', img: 'need-help/just-arrested-2.jpg', pos: '50% 40%', href: '/programs/alternative-sentencing/' },
+  { name: 'Prisons', line: 'Study, holidays and spiritual support, brought inside.', img: 'impact/impact-staff.jpg', pos: '62% 48%', href: '/programs/prison-programs/' },
+  { name: 'Military bases', line: 'Service members and their families, from deployment to veteran life.', img: 'init-military.jpg', pos: '50% 14%', href: 'https://alephmilitary.org/' },
+  { name: 'Kitchen tables', line: 'Families in crisis, at home, when the call comes.', img: 'story-2.jpg', pos: '50% 35%', href: '/programs/family-services/' },
+];
 
 export const render = () =>
   layout({
@@ -94,12 +103,32 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- 3 MISSION: one sentence with photos between the words -->
-    <section class="alt-section alt-mission" aria-labelledby="alt-mission-title">
+    <!-- 3 MISSION: "Four places", the sentence as the layout -->
+    <section class="alt-section mission--places" aria-labelledby="alt-mission-title">
       <div class="container">
-        <h2 class="alt-eyebrow" id="alt-mission-title">Our mission</h2>
-        <p class="alt-mission__text">For over 40 years, Aleph has been a constant presence in courtrooms, ${pill('departments.jpg', '45% 40%')} prisons, military bases ${pill('init-military.jpg', '50% 20%')} and kitchen tables, walking with families ${pill('need-help/loved-one-2.jpg', '50% 40%')} in crisis with dignity and compassion.</p>
-        <a class="btn btn--secondary alt-mission__link" href="/about/our-story/">Read our story ${chev}</a>
+        <div class="mp-head">
+          <div class="mp-head__label reveal">
+            <h2 class="mp-eyebrow" id="alt-mission-title">Our mission</h2>
+            <p class="mp-since">Since 1981</p>
+          </div>
+          <p class="mp-lead reveal">For over 40 years, Aleph has been a constant presence in</p>
+        </div>
+        <ol class="mp-places" role="list">
+          ${PLACES.map((pl, i) => `<li class="mp-place reveal">
+            <a class="mp-place__link" href="${pl.href}">
+              <span class="mp-place__media media"><img src="/img/${pl.img}" alt="" loading="lazy" width="720" height="960" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 22vw" style="--pos: ${pl.pos}" /></span>
+              <span class="mp-place__num" aria-hidden="true">0${i + 1}</span>
+              <span class="mp-place__name">${pl.name}${i < PLACES.length - 1 ? '<span class="mp-place__comma" aria-hidden="true">,</span>' : ''}</span>
+              <span class="mp-place__line">${pl.line}</span>
+            </a>
+          </li>`).join('\n          ')}
+        </ol>
+        <p class="mp-rest reveal">— walking with individuals and families in crisis with dignity, compassion, and unwavering commitment.</p>
+        <div class="mp-panel on-dark reveal">
+          <p class="mp-panel__kicker">One principle, every chapter</p>
+          <p class="mp-panel__quote">No Jew should have to face a difficult moment alone.</p>
+          <a class="btn btn--primary mp-panel__cta" href="/about/our-story/">Read our story ${chev}</a>
+        </div>
       </div>
     </section>
 
