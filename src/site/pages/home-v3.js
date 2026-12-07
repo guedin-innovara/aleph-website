@@ -84,7 +84,7 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- 2 BENTO: what Aleph does (programs, figures and the principle in one grid) -->
+    <!-- 2 BENTO: what Aleph does. Six tiles at most (UX: no more than 7 elements per view, header included) -->
     <section class="v3-section v3-bento-wrap" aria-labelledby="bento-title">
       <div class="container">
         <header class="v3-head">
@@ -111,11 +111,7 @@ export const render = () =>
               <span class="v3-tile__go">${arrow}</span>
             </a>
           </li>
-          <li class="v3-tile v3-tile--stat v3-tile--sage reveal">
-            <span class="v3-tile__num">${DEPTS.length}</span>
-            <span class="v3-tile__desc">programs, one phone number</span>
-          </li>
-          <li class="v3-tile v3-tile--program reveal">
+          <li class="v3-tile v3-tile--program v3-tile--wide reveal">
             <a href="${D['Family Services'].href}">
               <span class="v3-label">At home</span>
               <span class="v3-tile__name">Family Services</span>
@@ -126,17 +122,6 @@ export const render = () =>
             <p class="v3-label">Our founding principle</p>
             <p class="v3-tile__quote">No Jew should have to face a difficult moment alone.</p>
             <a class="v3-textlink v3-textlink--inverse" href="/about/our-story/">Read our story ${arrow}</a>
-          </li>
-          <li class="v3-tile v3-tile--program reveal">
-            <a href="${D['Reentry Services'].href}">
-              <span class="v3-label">Coming home</span>
-              <span class="v3-tile__name">Reentry Services</span>
-              <span class="v3-tile__go">${arrow}</span>
-            </a>
-          </li>
-          <li class="v3-tile v3-tile--stat v3-tile--line reveal">
-            <span class="v3-tile__num">40+</span>
-            <span class="v3-tile__desc">countries reached</span>
           </li>
           <li class="v3-tile v3-tile--all reveal">
             <a href="/programs/"><span class="v3-tile__name">All ${DEPTS.length} programs</span><span class="v3-tile__go">${arrow}</span></a>
