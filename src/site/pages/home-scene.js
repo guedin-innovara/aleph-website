@@ -8,9 +8,10 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    scroll, giant type, an isometric wall of photos, a list that steps with the scroll, a sentence that
    travels sideways, rolling figures and a ring of cards. Same brand tokens, same content as the live
    home; the previous Option 2 ("Gathering") is kept at /opcion-2/anterior/.
-   A Hero + wall: "No one alone. / No one (forgotten)." split to both edges over real photos drifting
-     towards the viewer in 3D (src/drift.js, WebGL: depth blur, colour fringes; the title inverts over
-     them, as in premotio's hero); the scroll parts it and a
+   A Hero + wall: "No one alone. / No one (forgotten)." centred, with the previous Option 2's eight
+     photos at its sides, floating in depth (src/drift.js, WebGL: they fly in on arrival, drift, blur
+     and split colour as they come near; the title inverts over them, as in premotio's hero). The scroll
+     throws them past the viewer, parts the title and a
      tilted wall of real photos rises, then the mission sentence lands beside it.
    B What is happening? The six situations as giant lines; the scroll steps through them, the photo,
      a short line and the link follow the active one (premotio "presets" list).
@@ -42,6 +43,15 @@ const WALL = [
   'news/a-quest-to-visit-every-jewish-inmate-in-america-4.jpg', 'impact/impact-countries.jpg', 'news/in-prison-but-not-alone-anymore.jpg',
   'need-help/just-arrested-2.jpg', 'news/project-tikvah-general-info.jpg', 'news/for-one-afternoon-they-were-just-dads.jpg',
 ];
+
+/* A: the hero photos, the same eight as the previous Option 2's hero ("Gathering"), placed where it
+   placed them: three down each side of the centred title, two below the buttons. src/drift.js lays
+   them out (fractions of the screen) and floats them in depth. [image, x, y, tilt in degrees] */
+const SEEDS = [
+  ['impact/impact-1981.jpg', 0.145, 0.24, -4], ['need-help/reentry-1.jpg', 0.07, 0.52, 3], ['init-military.jpg', 0.145, 0.8, -2],
+  ['impact/impact-staff.jpg', 0.85, 0.25, 4], ['need-help/loved-one-1.jpg', 0.93, 0.53, -3], ['impact/impact-communities.jpg', 0.85, 0.81, 2],
+  ['need-help/religious-advocacy-1.jpg', 0.4, 0.87, -5], ['need-help/family-explorer-angels.jpg', 0.6, 0.84, 3],
+].map(([img, x, y, turn]) => ({ img, x, y, turn }));
 
 /* B: the six situations, with the picker's own short lines */
 const SITS = [
@@ -83,21 +93,23 @@ export const render = () =>
             ${[...WALL, ...WALL.slice(0, 18)].map((img, i) => `<img class="s2-a__tile" src="/img/${img}" alt="" width="320" height="400" sizes="240px" ${i < 12 ? '' : 'loading="lazy" '}/>`).join('\n            ')}
           </div>
         </div>
-        <canvas class="s2-a__drift" data-drift aria-hidden="true"></canvas>
+        <canvas class="s2-a__drift" data-drift aria-hidden="true" data-seeds='${JSON.stringify(SEEDS.map(({ x, y, turn }) => [x, y, turn]))}'></canvas>
+        <div class="s2-a__seeds" aria-hidden="true">
+          ${SEEDS.map((g) => `<img src="/img/${g.img}" alt="" width="360" height="360" sizes="220px" />`).join('\n          ')}
+        </div>
         <div class="s2-a__hero">
+          <p class="s2-label s2-a__kicker">Since 1981 · Free and confidential</p>
           <h1 class="s2-a__title" id="s2-title" aria-label="No one alone. No one forgotten.">
-            <span class="s2-a__l">${chars('No one')}<br />${chars('alone.')}</span>
-            <span class="s2-a__r">${chars('No one')}<br /><span class="s2-paren">(${chars('forgotten')})</span></span>
+            <span class="s2-a__l">${chars('No one alone.')}</span>
+            <span class="s2-a__r">${chars('No one')} <span class="s2-paren">(${chars('forgotten')})</span></span>
           </h1>
           <div class="s2-a__cols">
-            <p class="s2-a__lede">Aleph Institute walks with Jewish individuals and families through arrest, prison, military life and the road home.</p>
-            <p class="s2-a__sub">Free and confidential, whatever your background. Prefer to talk? Call <a href="${TEL}">${PHONE}</a>.</p>
             <div class="s2-a__actions">
               <a class="btn btn--call" href="/i-need-help/">Get help now ${chev}</a>
               <a class="btn btn--secondary" href="/i-want-to-help/">I want to help ${chev}</a>
             </div>
-            <button class="s2-a__pause" type="button" data-drift-toggle aria-pressed="false" aria-label="Pause the moving photos">Pause</button>
           </div>
+          <button class="s2-a__pause" type="button" data-drift-toggle aria-pressed="false" aria-label="Pause the moving photos">Pause</button>
         </div>
         <div class="s2-a__veil" aria-hidden="true"></div>
         <div class="s2-a__copy">

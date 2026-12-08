@@ -51,7 +51,8 @@ if (stages.length && !reduce.matches) {
         l.style.opacity = r.style.opacity = 1 - part;
         cols.style.transform = `translate3d(0,${-part * 60}px,0)`;
         cols.style.opacity = 1 - io(p, 0, 0.18);
-        drift.style.opacity = String(Math.round((1 - io(p, 0, 0.24)) * 1000) / 1000); // the floating photos give way to the wall
+        drift.__p = io(p, 0, 0.3);  // the hero photos are thrown past the viewer (src/drift.js)…
+        drift.style.opacity = String(Math.round((1 - io(p, 0.2, 0.34)) * 1000) / 1000); // …and give way to the wall
         const x = wide() ? -side * 26 : 0; // vw
         const y = (1 - rise) * 105 - p * 30 - (wide() ? 0 : side * 22); // vh: rise, a steady drift, and up on phones
         const s = 1 - side * (wide() ? 0.12 : 0.2);

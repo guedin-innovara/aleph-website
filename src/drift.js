@@ -1,12 +1,14 @@
-/* Option 2 "Escena" hero (/opcion-2/): real photos drift through 3D space towards the viewer, in the
-   manner of the premotio.com hero the client sent. Plain WebGL 1, no library: one textured quad per
+/* Option 2 "Escena" hero (/opcion-2/): the centred title with eight real photos at its sides, where the
+   previous Option 2 placed them, now floating in 3D in the manner of the premotio.com hero the client
+   sent: they fly in from deep behind the page, drift slowly in depth, follow the pointer a little, and
+   the scroll throws them past the viewer. Plain WebGL 1, no library: one textured quad per
    photo, drawn far to near. The fragment shader rounds the corners (--radius-media), blurs a card
    that is far away or very close (depth of field) and splits its colour channels sideways
    (chromatic aberration) inside the photo, never round its edge, more when the scroll speeds the field up. The title above blends with
    mix-blend-mode: difference, so it inverts where a photo passes behind it (home-scene.css).
    Runs only where [data-drift] is present, with WebGL, and not under reduced motion. It stops while
    the hero is off screen or the tab is hidden, and the Pause button stops it for good
-   (WCAG 2.2.2). The textures are the hero wall's own first photos, already loaded by the page. */
+   (WCAG 2.2.2). The textures are the hero's own photos (.s2-a__seeds), loaded by the page. */
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.querySelector('[data-drift]');
@@ -88,11 +90,11 @@ function start(canvas) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1i(U.uTex, 0);
 
-  /* ---------- textures: the wall's first photos ---------- */
-  const imgs = [...document.querySelectorAll('.s2-a__tile')].slice(0, 12);
+  /* ---------- textures: the hero's own photos (.s2-a__seeds), in order ---------- */
+  const imgs = [...document.querySelectorAll('.s2-a__seeds img')];
   const textures = [];
-  const CARD = 3 / 4; // card aspect, width / height
-  imgs.forEach((img) => {
+  const CARD = 0.94; // card aspect, width / height (the previous hero's near-square prints)
+  imgs.forEach((img, i) => {
     const ready = () => {
       if (!img.naturalWidth) return;
       const t = gl.createTexture();
@@ -104,30 +106,25 @@ function start(canvas) {
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch { return; }
       const ia = img.naturalWidth / img.naturalHeight;
       const crop = ia > CARD ? [CARD / ia, 1] : [1, ia / CARD];
-      textures.push({ t, crop, shift: [(1 - crop[0]) / 2, (1 - crop[1]) / 2] });
+      textures[i] = { t, crop, shift: [(1 - crop[0]) / 2, (1 - crop[1]) / 2], born: performance.now() };
       kick();
     };
     if (img.complete) ready(); else img.addEventListener('load', ready, { once: true });
   });
 
-  /* ---------- the field ---------- */
-  const FAR = -3200, NEAR = -170;
+  /* ---------- the cards: anchored where the previous hero put its photos ---------- */
+  const SEEDS = JSON.parse(canvas.dataset.seeds || '[]'); // [x, y, tilt] as fractions of the stage
+  /* phones: six photos, round the edges of a narrow screen, clear of the centred title */
+  const PHONE = [[0.14, 0.14, -4], [0.88, 0.17, 4], [0.06, 0.72, 3], [0.94, 0.68, -3], [0.28, 0.9, -2], [0.72, 0.88, 2]];
   let W = 1, H = 1, D = 1000; // D: the depth at which one world unit is one CSS pixel
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const spawn = (c, z) => {
-    let sx, sy;
-    do { sx = rnd(-1, 1); sy = rnd(-1, 1); } while (Math.abs(sx) < 0.22 && Math.abs(sy) < 0.3); // keep the very centre clear-ish
-    c.x = sx * W * 0.55; c.y = sy * H * 0.55; c.z = z;
-    c.rz = rnd(-0.45, 0.45); c.ry = rnd(-0.6, 0.6); c.rx = rnd(-0.3, 0.3);
-    c.vz = rnd(-0.06, 0.06); c.vy = rnd(-0.1, 0.1);
-    c.tex = (c.tex ?? Math.floor(rnd(0, 12))) + 5;
-    c.s = rnd(0.85, 1.2);
-  };
   const cards = [];
   const build = () => {
     cards.length = 0;
-    const n = phone() ? 8 : 16;
-    for (let i = 0; i < n; i++) { const c = { tex: i }; spawn(c, FAR + ((NEAR - FAR) * i) / n); cards.push(c); }
+    const list = phone() ? PHONE : SEEDS;
+    list.forEach(([fx, fy, turn], i) => cards.push({
+      i, fx, fy, tilt: (turn * Math.PI) / 180, ph: i * 1.7 + 0.4, par: 0.6 + (i % 3) * 0.25,
+      out: fx < 0.33 ? -1 : fx > 0.67 ? 1 : 0, delay: 120 + i * 90,
+    }));
   };
 
   /* ---------- tiny matrix helpers (column-major) ---------- */
@@ -170,43 +167,50 @@ function start(canvas) {
   addEventListener('scroll', () => { boost = Math.min(9, boost + Math.abs(scrollY - lastY) * 0.02); lastY = scrollY; kick(); }, { passive: true });
 
   /* ---------- loop ---------- */
+  const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   function frame(now) {
     raf = 0;
     if (!visible || paused || document.hidden || canvas.style.opacity === '0') { last = 0; return; }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
-    const intro = 6 * Math.exp(-(now - t0) / 900);          // the field rushes in on arrival, then settles
+    const t = (now - t0) / 1000;
     boost *= Math.pow(0.04, dt);                              // scroll speed decays fast
-    const speed = 150 * (1 + intro + boost);
-    camx += (px * 70 - camx) * Math.min(1, dt * 3);
-    camy += (-py * 45 - camy) * Math.min(1, dt * 3);
+    camx += (px * 26 - camx) * Math.min(1, dt * 3);
+    camy += (-py * 18 - camy) * Math.min(1, dt * 3);
+    const go = canvas.__p || 0;                               // 0–1 as the scroll parts the title (src/scene.js)
+    const size = phone() ? 92 : Math.min(210, Math.max(130, W * 0.12));
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (textures.length) {
-      cards.forEach((c) => {
-        c.z += speed * dt;
-        c.rz += c.vz * dt; c.ry += c.vy * dt;
-        if (c.z > NEAR) spawn(c, FAR);
-      });
-      [...cards].sort((a, b) => a.z - b.z).forEach((c) => {
-        const tx = textures[c.tex % textures.length];
-        const near = Math.max(0, (c.z + 900) / 730);           // 0 until -900, 1 at the camera
-        const far = Math.max(0, (-1700 - c.z) / 1500);          // 0 nearer than -1700, 1 at the back
-        const alpha = Math.min(1, (c.z - FAR) / 500) * Math.min(1, (NEAR - c.z) / 480);
-        gl.bindTexture(gl.TEXTURE_2D, tx.t);
-        gl.uniformMatrix4fv(U.uMVP, false, model(c, camx, camy));
-        const size = phone() ? 150 : 230;
-        gl.uniform2f(U.uSize, size * c.s * CARD * 1.25, size * c.s * 1.25 * -1); // y flipped: textures are top-down
-        gl.uniform2fv(U.uCrop, tx.crop);
-        gl.uniform2fv(U.uShift, tx.shift);
-        gl.uniform1f(U.uAspect, CARD);
-        gl.uniform1f(U.uAb, 0.003 + near * 0.03 + far * 0.01 + Math.min(boost, 6) * 0.005);
-        gl.uniform1f(U.uBlur, near * near * 0.022 + Math.max(0, far - 0.25) * 0.016 + Math.min(boost, 6) * 0.002);
-        gl.uniform1f(U.uAlpha, alpha);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      });
-    }
+    const live = cards.filter((c) => textures[c.i]).map((c) => {
+      const tx = textures[c.i];
+      const arrive = ease((now - tx.born - c.delay) / 1500);   // flies in from deep behind the page
+      const away = 1 - arrive;
+      const bob = Math.sin(t * 0.55 + c.ph);                   // idle: a slow float in depth
+      c.x = (c.fx - 0.5) * W * (1 + go * 0.7) + Math.sin(t * 0.37 + c.ph) * 7 + c.out * go * W * 0.15;
+      c.y = (0.5 - c.fy) * H * (1 + go * 0.35) + Math.cos(t * 0.43 + c.ph) * 9;
+      c.z = -D + bob * 60 - away * 2600 + go * (D - 140);
+      c.rz = c.tilt + Math.sin(t * 0.3 + c.ph) * 0.035 + away * 0.7 * (c.i % 2 ? 1 : -1) + go * c.out * 0.5;
+      c.ry = Math.sin(t * 0.35 + c.ph * 1.3) * 0.16 + go * c.out * 0.6;
+      c.rx = Math.cos(t * 0.31 + c.ph) * 0.1;
+      c.near = Math.max(0, bob) * 0.25 + go * go;                // 0 at rest, 1 when thrown at the viewer
+      c.away = away;
+      c.alpha = Math.min(1, arrive * 2.5) * (1 - Math.max(0, (go - 0.75) / 0.25));
+      return c;
+    });
+    live.sort((a, b) => a.z - b.z).forEach((c) => {
+      const tx = textures[c.i];
+      gl.bindTexture(gl.TEXTURE_2D, tx.t);
+      gl.uniformMatrix4fv(U.uMVP, false, model(c, camx * c.par, camy * c.par));
+      gl.uniform2f(U.uSize, size * CARD, -size); // y flipped: textures are top-down
+      gl.uniform2fv(U.uCrop, tx.crop);
+      gl.uniform2fv(U.uShift, tx.shift);
+      gl.uniform1f(U.uAspect, CARD);
+      gl.uniform1f(U.uAb, 0.002 + c.near * 0.03 + c.away * 0.03 + Math.min(boost, 6) * 0.004);
+      gl.uniform1f(U.uBlur, c.near * c.near * 0.02 + c.away * c.away * 0.02 + Math.min(boost, 6) * 0.0015);
+      gl.uniform1f(U.uAlpha, c.alpha);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    });
     raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf && visible && !paused) raf = requestAnimationFrame(frame); }
