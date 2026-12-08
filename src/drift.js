@@ -25,8 +25,7 @@ function start(canvas) {
   const stage = canvas.closest('.s2-a__stage') || canvas.parentElement;
   const toggle = document.querySelector('[data-drift-toggle]');
   const phone = () => innerWidth <= 700;
-  let raf = 0, last = 0, visible = true, paused = false;
-  const t0 = performance.now();
+  let raf = 0, last = 0, visible = true, paused = false, clock = 0;
 
   /* ---------- shaders ---------- */
   const VS = `
@@ -213,14 +212,15 @@ function start(canvas) {
   const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   function frame(now) {
     raf = 0;
-    if (!visible || paused || document.hidden || canvas.style.opacity === '0') { last = 0; return; }
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    const go = canvas.__p || 0;                               // 0–1: the photos fly into their places in the wall (src/scene.js)
+    if (!visible || (paused && go === 0) || document.hidden || canvas.style.opacity === '0') { last = 0; return; }
+    const dt = paused ? 0 : last ? Math.min(0.05, (now - last) / 1000) : 0.016; // paused: held still, but the scroll still assembles the wall
     last = now;
-    const t = (now - t0) / 1000;
+    clock += dt;
+    const t = clock;
     boost *= Math.pow(0.04, dt);                              // scroll speed decays fast
     camx += (px * 26 - camx) * Math.min(1, dt * 3);
     camy += (-py * 18 - camy) * Math.min(1, dt * 3);
-    const go = canvas.__p || 0;                               // 0–1: the photos fly into their places in the wall (src/scene.js)
     const size = phone() ? 100 : Math.min(210, Math.max(130, W * 0.12));
 
     gl.clearColor(0, 0, 0, 0);
@@ -259,7 +259,7 @@ function start(canvas) {
       if (go > 0) {
         if (c.slotFor !== c.i) { c.slotFor = c.i; c.slots = slotsOf(tx.src); }
         let best = null, bd = Infinity;
-        if (alpha > 0.05 || c.slot) {
+        if (c.slot || (born * close > 0.05 && arrive > 0.5)) {         // faded behind the title or not, a photo on screen flies to its slot
           c.slots.forEach((el) => {
             const b = el.getBoundingClientRect();
             const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
@@ -304,10 +304,12 @@ function start(canvas) {
       gl.uniform1f(U.uAlpha, c.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
+    if (paused && go === 0) { last = 0; return; }
     raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf && visible && !paused) raf = requestAnimationFrame(frame); }
+  function kick() { if (!raf && visible && (!paused || canvas.__p > 0)) raf = requestAnimationFrame(frame); }
 
+  canvas.__kick = kick;                                       // src/scene.js wakes the loop as the scroll moves
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(canvas);
   document.addEventListener('visibilitychange', kick);
   let rt;

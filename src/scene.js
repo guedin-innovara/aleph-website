@@ -52,7 +52,7 @@ if (stages.length && !reduce.matches) {
         cols.style.transform = `translate3d(0,${-part * 60}px,0)`;
         cols.style.opacity = 1 - io(p, 0, 0.18);
         const assemble = document.documentElement.classList.contains('has-drift');
-        drift.__p = clamp(p / 0.3);  // the hero photos fly into their own slots in the wall (src/drift.js)…
+        drift.__p = clamp(p / 0.3); drift.__kick?.();  // the hero photos fly into their own slots in the wall (src/drift.js)…
         drift.style.opacity = String(Math.round((1 - clamp((p - 0.3) / 0.05)) * 1000) / 1000); // …which then takes over
         const x = wide() ? -side * 26 : 0; // vw
         const y = (assemble ? 0 : (1 - rise) * 105) - p * 30 - (wide() ? 0 : side * 22); // vh: rise, a steady drift, and up on phones
