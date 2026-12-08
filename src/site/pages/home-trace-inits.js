@@ -77,7 +77,7 @@ export const render = () =>
 
     ${label('B', 'Carpetas', 'Humble, folder cards')}
     <!-- B: folders that stack (Humble) -->
-    <section class="t3-ib" data-t3-ib aria-labelledby="t3-ib-title">
+    <section class="t3-ib" data-t3-ib style="--n: ${INITIATIVES.length}" aria-labelledby="t3-ib-title">
       <div class="container t3-ib__grid">
         <div class="t3-ib__side">
           ${pill('Our initiatives')}
