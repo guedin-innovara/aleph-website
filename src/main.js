@@ -17,8 +17,10 @@ import './styles/home-v3.css'; // alternative home "Almanac", /opcion-3/ (scoped
 import './styles/motion.css'; // shared entries for src/motion.js (only under html.has-motion)
 import './styles/home-v4.css'; // alternative home "Film", /opcion-4/ (scoped to .page-v4)
 import './styles/guide.css'; // radius guide, /guia/ (scoped to .page-guide)
+import './styles/home-scene.css'; // Option 2 "Escena", /opcion-2/ (scoped to .page-s2)
 import './cart.js';
 import './motion.js'; // scroll choreography for the alternative homes (runs only where data-in is present)
+import './scene.js'; // staged scroll for Option 2 "Escena" (runs only where data-scene is present)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

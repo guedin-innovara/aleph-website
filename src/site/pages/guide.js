@@ -14,19 +14,16 @@ const SCALE = [
 ];
 
 const MAP = [
-  ['Botones (Get help now, Donate, Call…)', '--radius-full'],
-  ['Puertas "Where to start" (tarjeta)', '--radius-card'],
-  ['Foto dentro de cada puerta', '--radius-media'],
-  ['Panel "One principle, every chapter"', '--radius-card'],
-  ['Tarjeta de crisis (llamar)', '--radius-card'],
-  ['Fotos de los lugares (Courtrooms, Prisons…)', '--radius-media'],
-  ['Fotos de programas (trío)', '--radius-media'],
-  ['Fotos del hero (escritorio)', '--radius-media'],
-  ['Fotos del hero (móvil, pequeñas)', '--radius-thumb'],
-  ['Miniaturas de historias', '--radius-thumb'],
+  ['Botones (Get help now, Donate, Read our story…)', '--radius-full'],
+  ['Tarjetas de iniciativas', '--radius-card'],
+  ['Foto dentro de cada tarjeta de iniciativa', '--radius-media'],
+  ['Fotos del muro del inicio', '--radius-media'],
+  ['Foto de cada situación ("What is happening?")', '--radius-media'],
+  ['Foto de cada situación en móvil (96 px)', '--radius-thumb'],
+  ['Fotos dentro de la frase "Courtrooms. Prisons…"', '--radius-media'],
+  ['Tarjetas del anillo de departamentos', '--radius-media'],
   ['Caras de impacto', '50%'],
-  ['Copias de las iniciativas', '0 · excepción'],
-];
+]
 
 export const render = () =>
   layout({
@@ -102,7 +99,7 @@ export const render = () =>
           <li><strong>Por tamaño, no por gusto.</strong> Una foto de 160 px o más lleva <code>--radius-media</code>; si es más pequeña, <code>--radius-thumb</code>.</li>
           <li><strong>Esquinas anidadas.</strong> Si algo redondeado va dentro de otra cosa redondeada: radio interior = radio exterior − margen (mínimo 8 px). Así las curvas quedan paralelas.</li>
           <li><strong>Todo lo que se pulsa es una píldora.</strong> Botones, enlaces tipo botón y conmutadores llevan <code>--radius-full</code>, a cualquier tamaño.</li>
-          <li><strong>Una excepción documentada.</strong> Las copias de las iniciativas mantienen esquinas rectas a propósito: imitan papel fotográfico. Las fotos de las puertas usan 16 px con un marco de papel de 10 px y una inclinación de ±2°.</li>
+          <li><strong>Sin excepciones.</strong> La versión nueva de la Opción 2 usa solo la escala. En la versión anterior (/opcion-2/anterior/) las copias de las iniciativas tienen esquinas rectas a propósito, porque imitan papel fotográfico.</li>
         </ol>
 
         <div class="g-dd">
@@ -129,7 +126,7 @@ export const render = () =>
         </table>
         <h3 class="g-h3">Para revisar el código</h3>
         <p class="g-note">Este comando muestra cualquier radio que no use un token (debe devolver solo <code>50%</code>):</p>
-        <pre class="g-pre"><code>grep -n "border-radius" src/styles/home-alt.css src/styles/mission-places.css | grep -v "var(--radius"</code></pre>
+        <pre class="g-pre"><code>grep -n "border-radius" src/styles/home-scene.css | grep -v "var(--radius"</code></pre>
       </div>
     </section>
 `,

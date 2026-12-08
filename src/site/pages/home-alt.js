@@ -22,7 +22,7 @@ import { START, DEPTS, INITIATIVES, IMPACT } from './home.js';
    Styles: src/styles/home-alt.css (scoped to .page-alt), mission in mission-places.css. Scroll logic: main.js, data-gather.
    Scroll choreography below the hero: src/motion.js (data-in entries, data-par depth, data-read on the
    mission's closing line); shared styles in src/styles/motion.css, page touches in home-alt.css. */
-export const route = 'opcion-2/index.html';
+export const route = 'opcion-2/anterior/index.html'; // kept for comparison when the new Option 2 "Escena" (home-scene.js) took /opcion-2/
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
 const ext = '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';
