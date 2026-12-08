@@ -17,7 +17,9 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    4 Impact (Coda): one figure at a time on a dashed arc, pinned, with a counter and dots.
    5 What happens when you call (Humble roadmap): three steps rising as a staircase, then the phone.
    6 Departments (Coda pill tabs): a tab bar, one department at a time.
-   7 Initiatives (Coda cards): three colour cards.
+   7 Initiatives (Humble folder cards): a sticky index beside three folders that stack as the page
+     scrolls, each with "Who it is for" and "How Aleph helps" (labels mine, Aleph to review). Picked
+     from the three options on /opcion-3/iniciativas/.
    8 The letter (illoca "An open letter"): on a navy band, Aleph's mission rises out of an envelope,
      then the three actions.
    Copy: everything is the site's own, except the headings "Where we show up" and "What happens when
@@ -170,22 +172,32 @@ export const render = () =>
       </div>
     </section>
 
-    <!-- 7 INITIATIVES, COLOUR CARDS -->
-    <section class="t3-inits" aria-labelledby="t3-inits-title">
-      <div class="container">
-        <div class="t3-head" data-in-group="90">
+    <!-- 7 INITIATIVES, FOLDERS THAT STACK (Humble) -->
+    <section class="t3-ib" data-t3-ib aria-labelledby="t3-ib-title">
+      <div class="container t3-ib__grid">
+        <div class="t3-ib__side">
           ${pill('Our initiatives')}
-          <h2 class="t3-h2" id="t3-inits-title" data-in="up">Focused care. <span class="t3-soft">Shared purpose.</span></h2>
+          <h2 class="t3-ib__title" id="t3-ib-title">Focused care. <span class="t3-soft">Shared purpose.</span></h2>
+          <ol class="t3-ib__index" role="list">
+            ${INITIATIVES.map((c, i) => `<li${i === 0 ? ' class="is-on"' : ''}><a href="#t3-ib-${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span> ${c.title}</a></li>`).join('\n            ')}
+          </ol>
         </div>
-        <ul class="t3-inits__cards" role="list" data-in-group="120">
-          ${INITIATIVES.map((c, i) => `<li class="t3-init t3-init--${i + 1}" data-in="up">
-            ${sheet({ img: c.img, alt: c.alt, fig: 5 + DEPTS.length + i, name: c.title, sizes: '(max-width: 900px) 90vw, 30vw', cls: 't3-init__sheet' })}
-            <p class="t3-init__kicker">${c.cells[0]}</p>
-            <h3 class="t3-init__name">${c.title}</h3>
-            <p class="t3-init__text">${c.lead} ${c.rest}</p>
-            ${c.href ? `<a class="t3-init__go" href="${c.href}" target="_blank" rel="noopener">${c.cta} ${arrow}<span class="visually-hidden"> (opens in a new tab)</span></a>` : '<p class="t3-init__soon">Launching soon</p>'}
-          </li>`).join('\n          ')}
-        </ul>
+        <div class="t3-ib__stack">
+          ${INITIATIVES.map((c, i) => `<article class="t3-ib__folder" id="t3-ib-${i + 1}" style="--i: ${i}" aria-labelledby="t3-ib-n${i + 1}">
+            <h3 class="t3-ib__tab" id="t3-ib-n${i + 1}">${c.title}</h3>
+            <div class="t3-ib__sheet">
+              <div class="t3-ib__block">
+                <p class="t3-ib__k">Who it is for</p>
+                <p class="t3-ib__v">${c.cells[0]}<span> · ${c.cells[1]}</span></p>
+              </div>
+              <div class="t3-ib__block t3-ib__block--mark">
+                <p class="t3-ib__k">How Aleph helps</p>
+                <p class="t3-ib__v">${c.lead} ${c.rest}</p>
+              </div>
+              ${c.href ? `<a class="t3-ib__go" href="${c.href}" target="_blank" rel="noopener">${c.cta} ${arrow}<span class="visually-hidden"> about ${c.title} (opens in a new tab)</span></a>` : '<p class="t3-ib__go is-soon">Launching soon</p>'}
+            </div>
+          </article>`).join('\n          ')}
+        </div>
       </div>
     </section>
 

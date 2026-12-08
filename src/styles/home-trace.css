@@ -147,21 +147,6 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-panel__desc { margin: 0 0 var(--space-3); max-width: 34ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-text-2); }
 
 /* ---------- 7 Initiatives (Coda colour cards) ---------- */
-.t3-inits { padding-block: var(--space-section); }
-.t3-inits__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.t3-init { position: relative; display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-height: 400px; padding: var(--space-7) var(--space-6); border-radius: var(--radius-card); color: #fff; }
-.t3-init--1 { background: var(--color-brand-dark); }
-.t3-init--2 { background: var(--color-brand); }
-.t3-init--3 { background: var(--color-surface-dark); }
-.t3-init__sheet { justify-self: stretch; margin-bottom: var(--space-3); }
-.t3-init__sheet .t3-sheet__paper { aspect-ratio: 4 / 3; box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.5); }
-.t3-init__sheet .t3-sheet__xy { color: rgb(255 255 255 / 0.75); }
-.t3-init__kicker { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
-.t3-init__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-3xl); line-height: 1.05; }
-.t3-init__text { margin: 0; flex: 1; font-size: var(--text-md); line-height: 1.55; color: rgb(255 255 255 / 0.85); }
-.t3-init__go { align-self: end; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-top: auto; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 5px; }
-.t3-init__soon { align-self: end; margin: auto 0 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
-.t3-init { grid-template-rows: auto auto auto auto 1fr auto; padding-top: var(--space-6); }
 
 /* ---------- 8 The letter (illoca) ---------- */
 .t3-letter { background-color: var(--color-brand-dark); background-image: linear-gradient(var(--t3-grid-dark) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid-dark) 1px, transparent 1px); background-size: 28px 28px; color: #fff; }
@@ -232,13 +217,12 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 @media (max-width: 900px) {
   .page-t3 { --t3-top: 96px; }
   .t3-trace__stage, .t3-panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-  .t3-facts__cards, .t3-inits__cards { grid-template-columns: minmax(0, 1fr); }
+  .t3-facts__cards { grid-template-columns: minmax(0, 1fr); }
   .t3-fact { min-height: 0; padding-top: var(--space-9); }
   .t3-stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .t3-stairs { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-3); }
   .t3-stair { min-height: 0; border-radius: var(--radius-card); margin-left: calc(var(--i) * 14px); }
   .t3-stair__rule { height: 32px; }
-  .t3-init { min-height: 0; }
   .t3-tabs { justify-content: flex-start; width: auto; margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding-inline: var(--gutter); background: transparent; }
   .t3-tab { background: var(--color-shell); }
   .has-t3 .t3-trace__stage { grid-template-rows: auto 1fr; align-content: start; gap: var(--space-5); }
@@ -274,10 +258,6 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
    REVIEW PAGE /opcion-3/iniciativas/ (src/site/pages/home-trace-inits.js): three options for the
    initiatives section. A Titular (Coda), B Carpetas (Humble), C Cuadrícula (Daylight).
    ========================================================================================== */
-.t3-inits-intro { padding: calc(var(--t3-top) + var(--space-7)) 0 var(--space-8); text-align: center; }
-.t3-inits-intro .container { display: grid; justify-items: center; gap: var(--space-3); }
-.t3-inits-intro .t3-h2 { max-width: 22ch; }
-.t3-inits-intro p:last-child { margin: 0; max-width: 46ch; color: var(--color-text-2); font-size: var(--text-md); }
 .t3-opt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--gutter); background: var(--color-brand-dark); color: #fff; font-family: var(--font-mono); font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; }
 .t3-opt__k { padding: 3px 10px; border-radius: var(--radius-full); background: #fff; color: var(--color-brand-dark); }
 .t3-opt__ref { margin-left: auto; color: rgb(255 255 255 / 0.75); text-transform: none; letter-spacing: 0; }
