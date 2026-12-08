@@ -51,12 +51,13 @@ if (stages.length && !reduce.matches) {
         l.style.opacity = r.style.opacity = 1 - part;
         cols.style.transform = `translate3d(0,${-part * 60}px,0)`;
         cols.style.opacity = 1 - io(p, 0, 0.18);
-        drift.__p = io(p, 0, 0.3);  // the hero photos are thrown past the viewer (src/drift.js)…
-        drift.style.opacity = String(Math.round((1 - io(p, 0.2, 0.34)) * 1000) / 1000); // …and give way to the wall
+        const assemble = document.documentElement.classList.contains('has-drift');
+        drift.__p = clamp(p / 0.3);  // the hero photos fly into their own slots in the wall (src/drift.js)…
+        drift.style.opacity = String(Math.round((1 - clamp((p - 0.3) / 0.05)) * 1000) / 1000); // …which then takes over
         const x = wide() ? -side * 26 : 0; // vw
-        const y = (1 - rise) * 105 - p * 30 - (wide() ? 0 : side * 22); // vh: rise, a steady drift, and up on phones
+        const y = (assemble ? 0 : (1 - rise) * 105) - p * 30 - (wide() ? 0 : side * 22); // vh: rise, a steady drift, and up on phones
         const s = 1 - side * (wide() ? 0.12 : 0.2);
-        plane.style.opacity = io(p, 0.03, 0.22); // the hero opens on type alone
+        plane.style.opacity = assemble ? clamp((p - 0.28) / 0.04) : io(p, 0.03, 0.22); // the hero opens on type alone
         plane.style.transform = `translate3d(-50%,-50%,0) translate3d(${x}vw,${y}vh,0) rotateX(52deg) rotateZ(-36deg) scale(${s})`;
         veil.style.transform = wide() ? `translate3d(${(1 - side) * 115}%,0,0)` : `translate3d(0,${(1 - side) * 115}%,0)`;
         copy.style.opacity = land;

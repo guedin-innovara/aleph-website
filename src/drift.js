@@ -108,11 +108,16 @@ function start(canvas) {
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch { return; }
       const ia = img.naturalWidth / img.naturalHeight;
       const crop = ia > CARD ? [CARD / ia, 1] : [1, ia / CARD];
-      textures[i] = { t, crop, shift: [(1 - crop[0]) / 2, (1 - crop[1]) / 2], born: performance.now() };
+      textures[i] = { t, crop, shift: [(1 - crop[0]) / 2, (1 - crop[1]) / 2], born: performance.now(), ia, src: img.getAttribute('src') };
       kick();
     };
     if (img.complete) ready(); else img.addEventListener('load', ready, { once: true });
   });
+
+  /* ---------- the wall below: each photo knows its slot(s) there ---------- */
+  const tiles = [...document.querySelectorAll('.s2-a__tile')];
+  const slotsOf = (src) => tiles.filter((el) => el.getAttribute('src') === src);
+  const TILT_X = (-52 * Math.PI) / 180, TILT_Z = (36 * Math.PI) / 180; // the wall's rotateX(52deg) rotateZ(-36deg), in GL axes (y up)
 
   /* ---------- the cards: anchored where the previous hero put its photos ---------- */
   const SEEDS = JSON.parse(canvas.dataset.seeds || '[]'); // [x, y, tilt] as fractions of the stage
@@ -215,25 +220,26 @@ function start(canvas) {
     boost *= Math.pow(0.04, dt);                              // scroll speed decays fast
     camx += (px * 26 - camx) * Math.min(1, dt * 3);
     camy += (-py * 18 - camy) * Math.min(1, dt * 3);
-    const go = canvas.__p || 0;                               // 0–1 as the scroll parts the title (src/scene.js)
+    const go = canvas.__p || 0;                               // 0–1: the photos fly into their places in the wall (src/scene.js)
     const size = phone() ? 100 : Math.min(210, Math.max(130, W * 0.12));
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const speed = SPEED * (1 + Math.min(boost, 8) * 1.5);
+    const speed = SPEED * (1 + Math.min(boost, 8) * 1.5) * (1 - Math.min(1, go * 3)); // the stream holds still while they assemble
     const live = [];
+    let order = 0;
     cards.forEach((c) => {
       const tx = textures[c.i];
       if (!tx) return;
       /* the resting row waits for the fly-in to land before it moves on */
       const arrive = c.anchor ? ease((now - tx.born - c.delay) / 1500) : 1;
       if (arrive >= 1 || !c.anchor) c.z += speed * dt;
-      if (c.z > NEAR) respawn(c);
+      if (c.z > NEAR && go === 0) respawn(c);
       const away = 1 - arrive;
       const bob = Math.sin(t * 0.55 + c.ph);
-      const z = c.z + bob * 40 - away * 2600 + go * (D - 140);
-      const x = c.x * (1 + go * 0.7) + Math.sin(t * 0.37 + c.ph) * 7 + c.out * go * W * 0.15;
-      const y = c.y * (1 + go * 0.35) + Math.cos(t * 0.43 + c.ph) * 9;
+      let z = c.z + bob * 40 - away * 2600;
+      let x = c.x + Math.sin(t * 0.37 + c.ph) * 7;
+      let y = c.y + Math.cos(t * 0.43 + c.ph) * 9;
       /* screen position, -1…1 from the centre: fade in at the centre, out towards the edges */
       const sx = ((x - camx * c.par) * D) / -z / (W / 2);
       const sy = ((y - camy * c.par) * D) / -z / (H / 2);
@@ -243,23 +249,58 @@ function start(canvas) {
       const [ex, ey] = phone() ? [0.95, 0.42] : [0.56, 0.44];            // the title and buttons, roughly
       const centre = Math.min(1, Math.max(0, (Math.hypot(sx / ex, sy / ey) - 0.6) / 0.45)); // appears out of the centre, clear of the title
       const close = Math.min(1, Math.max(0, (NEAR - z) / 380));
-      const alpha = Math.min(1, arrive * 2.5) * born * centre * edge * close * (1 - Math.max(0, (go - 0.75) / 0.25));
+      let alpha = Math.min(1, arrive * 2.5) * born * centre * edge * close;
+      let rz = c.tilt + Math.sin(t * 0.3 + c.ph) * 0.035 + away * 0.7 * (c.i % 2 ? 1 : -1);
+      let ry = Math.sin(t * 0.35 + c.ph * 1.3) * 0.16;
+      let rx = Math.cos(t * 0.31 + c.ph) * 0.1;
+      let w = size * CARD, h = size, m = 0;
+
+      /* ---- the scroll: a photo on screen flies to its own slot in the wall; the others fade ---- */
+      if (go > 0) {
+        if (c.slotFor !== c.i) { c.slotFor = c.i; c.slots = slotsOf(tx.src); }
+        let best = null, bd = Infinity;
+        if (alpha > 0.05 || c.slot) {
+          c.slots.forEach((el) => {
+            const b = el.getBoundingClientRect();
+            const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+            if (cx < -40 || cx > W + 40 || cy < -40 || cy > H + 40) return;  // only slots the reader will see
+            const d = Math.hypot(cx - W / 2 - sx * W / 2, cy - H / 2 + sy * H / 2);
+            if (d < bd) { bd = d; best = { el, cx, cy }; }
+          });
+        }
+        if (best) {
+          c.slot = true;
+          c.lag = c.lag ?? (order++ % 8) * 0.035;                       // a short stagger, not a long journey
+          m = ease((go - c.lag) / (1 - 0.28));
+          const tw = best.el.offsetWidth, th = best.el.offsetHeight;      // the slot's own size (the wall is not scaled yet)
+          x += ((best.cx - W / 2) + camx * c.par - x) * m;
+          y += ((H / 2 - best.cy) + camy * c.par - y) * m;
+          z += (-D - z) * m;
+          rx += (TILT_X - rx) * m; rz += (TILT_Z - rz) * m; ry += (0 - ry) * m;
+          w += (tw - w) * m; h += (th - h) * m;
+          alpha += (1 - alpha) * Math.min(1, m * 2);
+        } else {
+          alpha *= 1 - Math.min(1, go * 2.2);
+        }
+      } else { c.slot = false; c.lag = undefined; }
       if (alpha <= 0.003) return;
-      Object.assign(c, { dx: x, dy: y, dz: z, rz: c.tilt + Math.sin(t * 0.3 + c.ph) * 0.035 + away * 0.7 * (c.i % 2 ? 1 : -1) + go * c.out * 0.5,
-        ry: Math.sin(t * 0.35 + c.ph * 1.3) * 0.16 + go * c.out * 0.6, rx: Math.cos(t * 0.31 + c.ph) * 0.1, alpha, away,
-        near: Math.max(0, (z + D * 0.75) / (D * 0.6)), far: Math.max(0, (-D * 1.6 - z) / 1600) });
+      Object.assign(c, { dx: x, dy: y, dz: z, rz, ry, rx, alpha, w, h, m, away: away * (1 - m),
+        near: Math.max(0, (z + D * 0.75) / (D * 0.6)) * (1 - m), far: Math.max(0, (-D * 1.6 - z) / 1600) * (1 - m) });
       live.push(c);
     });
     live.sort((a, b) => a.dz - b.dz).forEach((c) => {
       const tx = textures[c.i];
+      const A = c.w / c.h;
+      const crop = tx.ia > A ? [A / tx.ia, 1] : [1, tx.ia / A];
       gl.bindTexture(gl.TEXTURE_2D, tx.t);
       gl.uniformMatrix4fv(U.uMVP, false, model({ x: c.dx, y: c.dy, z: c.dz, rx: c.rx, ry: c.ry, rz: c.rz }, camx * c.par, camy * c.par));
-      gl.uniform2f(U.uSize, size * CARD, -size); // y flipped: textures are top-down
-      gl.uniform2fv(U.uCrop, tx.crop);
-      gl.uniform2fv(U.uShift, tx.shift);
-      gl.uniform1f(U.uAspect, CARD);
-      gl.uniform1f(U.uAb, 0.002 + Math.min(1, c.near) * 0.03 + c.away * 0.03 + c.far * 0.008 + Math.min(boost, 6) * 0.004);
-      gl.uniform1f(U.uBlur, Math.min(1, c.near) ** 2 * 0.02 + c.away * c.away * 0.02 + Math.min(1, c.far) * 0.01 + Math.min(boost, 6) * 0.0015);
+      gl.uniform2f(U.uSize, c.w, -c.h); // y flipped: textures are top-down
+      gl.uniform2fv(U.uCrop, crop);
+      gl.uniform2f(U.uShift, (1 - crop[0]) / 2, (1 - crop[1]) / 2);
+      gl.uniform1f(U.uAspect, A);
+      const calm = 1 - c.m;
+      gl.uniform1f(U.uAb, (0.002 + Math.min(1, c.near) * 0.03 + c.away * 0.03 + c.far * 0.008 + Math.min(boost, 6) * 0.004) * calm);
+      gl.uniform1f(U.uBlur, (Math.min(1, c.near) ** 2 * 0.02 + c.away * c.away * 0.02 + Math.min(1, c.far) * 0.01 + Math.min(boost, 6) * 0.0015) * calm);
       gl.uniform1f(U.uAlpha, c.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
