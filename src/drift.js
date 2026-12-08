@@ -125,19 +125,26 @@ function start(canvas) {
      band below the buttons, never the title. A card keeps its world x, y, so on screen it comes out
      of the centre, small and faint, and grows towards the corners as it nears (premotio's tunnel). */
   const zone = () => (phone()
-    ? (Math.random() < 0.7 ? [Math.random() < 0.5 ? rnd(0.02, 0.2) : rnd(0.8, 0.98), rnd(0.1, 0.95)] : [rnd(0.2, 0.8), rnd(0.86, 0.96)])
-    : (Math.random() < 0.72 ? [Math.random() < 0.5 ? rnd(0.04, 0.2) : rnd(0.8, 0.96), rnd(0.15, 0.9)] : [rnd(0.3, 0.7), rnd(0.84, 0.94)]));
+    ? ((q) => (q < 0.45 ? [rnd(0.04, 0.96), rnd(0.72, 0.97)] : q < 0.75 ? [rnd(0.04, 0.96), rnd(0.07, 0.2)] : [Math.random() < 0.5 ? rnd(0.0, 0.16) : rnd(0.84, 1.0), rnd(0.2, 0.72)]))(Math.random()) // phones: above and below the title
+    : (Math.random() < 0.7 ? [Math.random() < 0.5 ? rnd(0.02, 0.27) : rnd(0.73, 0.98), rnd(0.1, 0.94)] : [rnd(0.25, 0.75), Math.random() < 0.65 ? rnd(0.83, 0.96) : rnd(0.07, 0.15)]));
   const cards = [];
   let nextTex = 0;
   const place = (c, fx, fy, z) => {
     c.x = (fx - 0.5) * W; c.y = (0.5 - fy) * H; c.z = z;
     c.out = fx < 0.4 ? -1 : fx > 0.6 ? 1 : 0;
   };
+  /* each card takes a photo no other card is showing */
+  const freeTex = () => {
+    const used = new Set(cards.map((k) => k.i));
+    for (let n = 0; n < imgs.length; n++) { const i = nextTex++ % imgs.length; if (!used.has(i)) return i; }
+    return nextTex++ % imgs.length;
+  };
   const respawn = (c) => {
     const [fx, fy] = zone();
     place(c, fx, fy, FAR);
     c.tilt = rnd(-0.09, 0.09); c.anchor = false;
-    c.i = nextTex++ % Math.max(1, imgs.length);
+    c.i = -1;
+    c.i = freeTex();
   };
   const build = () => {
     cards.length = 0;
@@ -148,14 +155,14 @@ function start(canvas) {
       place(c, fx, fy, -D);
       cards.push(c);
     });
-    const extra = phone() ? 8 : 9;
+    nextTex = list.length;
+    const extra = Math.min(imgs.length - list.length, phone() ? 20 : 22);
     for (let k = 0; k < extra; k++) {
       const c = { ph: 9 + k * 2.3, par: 0.5 + (k % 3) * 0.25, delay: 0 };
       respawn(c);
-      c.z = FAR + ((-D * 1.25 - FAR) * (k + 0.5)) / extra; // spread between the back and just behind the resting row
       cards.push(c);
+      c.z = FAR + ((-D * 1.1 - FAR) * (k + 0.5)) / extra; // spread between the back and just behind the resting row
     }
-    nextTex = list.length;
   };
 
   /* ---------- tiny matrix helpers (column-major) ---------- */
@@ -209,7 +216,7 @@ function start(canvas) {
     camx += (px * 26 - camx) * Math.min(1, dt * 3);
     camy += (-py * 18 - camy) * Math.min(1, dt * 3);
     const go = canvas.__p || 0;                               // 0–1 as the scroll parts the title (src/scene.js)
-    const size = phone() ? 92 : Math.min(210, Math.max(130, W * 0.12));
+    const size = phone() ? 100 : Math.min(210, Math.max(130, W * 0.12));
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);

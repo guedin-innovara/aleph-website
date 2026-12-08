@@ -53,6 +53,9 @@ const SEEDS = [
   ['need-help/religious-advocacy-1.jpg', 0.4, 0.87, -5], ['need-help/family-explorer-angels.jpg', 0.6, 0.84, 3],
 ].map(([img, x, y, turn]) => ({ img, x, y, turn }));
 
+/* A: the stream behind them, every other photo of the wall, so no photo shows twice at once */
+const POOL = WALL.filter((img) => !SEEDS.some((g) => g.img === img));
+
 /* B: the six situations, with the picker's own short lines */
 const SITS = [
   { slug: 'just-arrested', title: picker.arrest.title, line: 'The first hours and days, before trial.', img: 'need-help/just-arrested-2.jpg', pos: '50% 40%' },
@@ -95,7 +98,7 @@ export const render = () =>
         </div>
         <canvas class="s2-a__drift" data-drift aria-hidden="true" data-seeds='${JSON.stringify(SEEDS.map(({ x, y, turn }) => [x, y, turn]))}'></canvas>
         <div class="s2-a__seeds" aria-hidden="true">
-          ${SEEDS.map((g) => `<img src="/img/${g.img}" alt="" width="360" height="360" sizes="220px" />`).join('\n          ')}
+          ${[...SEEDS.map((g) => g.img), ...POOL].map((img) => `<img src="/img/${img}" alt="" width="360" height="360" sizes="220px" />`).join('\n          ')}
         </div>
         <div class="s2-a__hero">
           <p class="s2-label s2-a__kicker">Since 1981 · Free and confidential</p>
