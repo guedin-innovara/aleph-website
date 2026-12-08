@@ -2,7 +2,7 @@
    manner of the premotio.com hero the client sent. Plain WebGL 1, no library: one textured quad per
    photo, drawn far to near. The fragment shader rounds the corners (--radius-media), blurs a card
    that is far away or very close (depth of field) and splits its colour channels sideways
-   (chromatic aberration), more when the scroll speeds the field up. The title above blends with
+   (chromatic aberration) inside the photo, never round its edge, more when the scroll speeds the field up. The title above blends with
    mix-blend-mode: difference, so it inverts where a photo passes behind it (home-scene.css).
    Runs only where [data-drift] is present, with WebGL, and not under reduced motion. It stops while
    the hero is off screen or the tab is hidden, and the Pause button stops it for good
@@ -66,9 +66,8 @@ function start(canvas) {
         }
         c /= 5.0;
       }
-      float mr = mask(vUv + ab), mg = mask(vUv), mb = mask(vUv - ab);
-      vec3 col = c * vec3(mr, mg, mb);
-      float a = max(mg, max(mr, mb));
+      float a = mask(vUv);                     // one shape for every channel: no coloured rim round the card
+      vec3 col = c * a;
       gl_FragColor = vec4(col, a) * uAlpha;
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -202,7 +201,7 @@ function start(canvas) {
         gl.uniform2fv(U.uCrop, tx.crop);
         gl.uniform2fv(U.uShift, tx.shift);
         gl.uniform1f(U.uAspect, CARD);
-        gl.uniform1f(U.uAb, 0.006 + near * 0.035 + far * 0.012 + Math.min(boost, 6) * 0.006);
+        gl.uniform1f(U.uAb, 0.003 + near * 0.03 + far * 0.01 + Math.min(boost, 6) * 0.005);
         gl.uniform1f(U.uBlur, near * near * 0.022 + Math.max(0, far - 0.25) * 0.016 + Math.min(boost, 6) * 0.002);
         gl.uniform1f(U.uAlpha, alpha);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
