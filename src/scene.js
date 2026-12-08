@@ -40,6 +40,7 @@ if (stages.length && !reduce.matches) {
       const plane = el.querySelector('.s2-a__plane');
       const copy = el.querySelector('.s2-a__copy');
       const veil = el.querySelector('.s2-a__veil');
+      const drift = el.querySelector('.s2-a__drift');
       return (p) => {
         const part = io(p, 0, 0.3);
         const rise = io(p, 0, 0.5);
@@ -50,12 +51,13 @@ if (stages.length && !reduce.matches) {
         l.style.opacity = r.style.opacity = 1 - part;
         cols.style.transform = `translate3d(0,${-part * 60}px,0)`;
         cols.style.opacity = 1 - io(p, 0, 0.18);
+        drift.style.opacity = String(Math.round((1 - io(p, 0, 0.24)) * 1000) / 1000); // the floating photos give way to the wall
         const x = wide() ? -side * 26 : 0; // vw
         const y = (1 - rise) * 105 - p * 30 - (wide() ? 0 : side * 22); // vh: rise, a steady drift, and up on phones
         const s = 1 - side * (wide() ? 0.12 : 0.2);
         plane.style.opacity = io(p, 0.03, 0.22); // the hero opens on type alone
         plane.style.transform = `translate3d(-50%,-50%,0) translate3d(${x}vw,${y}vh,0) rotateX(52deg) rotateZ(-36deg) scale(${s})`;
-        veil.style.transform = wide() ? `translate3d(${(1 - side) * 101}%,0,0)` : `translate3d(0,${(1 - side) * 101}%,0)`;
+        veil.style.transform = wide() ? `translate3d(${(1 - side) * 115}%,0,0)` : `translate3d(0,${(1 - side) * 115}%,0)`;
         copy.style.opacity = land;
         copy.style.transform = `translate3d(0,${(1 - land) * 48}px,0)`;
         copy.style.visibility = land > 0.01 ? 'visible' : 'hidden';

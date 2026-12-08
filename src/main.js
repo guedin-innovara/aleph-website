@@ -21,6 +21,7 @@ import './styles/home-scene.css'; // Option 2 "Escena", /opcion-2/ (scoped to .p
 import './cart.js';
 import './motion.js'; // scroll choreography for the alternative homes (runs only where data-in is present)
 import './scene.js'; // staged scroll for Option 2 "Escena" (runs only where data-scene is present)
+import './drift.js'; // Option 2 "Escena" hero: photos drifting in 3D (WebGL, only where data-drift is present)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

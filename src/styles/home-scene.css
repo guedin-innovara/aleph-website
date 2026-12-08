@@ -143,15 +143,23 @@ body.page-s2 .site-header { color: var(--color-text); }
 
 /* A */
 .has-motion .s2-a { height: 360svh; }
-.has-motion .s2-a__hero { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s2-top) var(--gutter) var(--space-8); pointer-events: none; }
-.has-motion .s2-a__hero a, .has-motion .s2-a__hero .btn { pointer-events: auto; }
+.has-motion .s2-a__hero { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s2-top) var(--gutter) var(--space-8); pointer-events: none; }
+.has-motion .s2-a__hero a, .has-motion .s2-a__hero .btn, .has-motion .s2-a__hero button { pointer-events: auto; }
 .has-motion .s2-a__l, .has-motion .s2-a__r, .has-motion .s2-a__cols { will-change: transform, opacity; }
 .has-motion .s2-a__cols { margin-top: 0; }
-.has-motion .s2-a__wall { position: absolute; inset: 0; margin: 0; z-index: 1; }
+.has-motion .s2-a__wall { position: absolute; inset: 0; margin: 0; z-index: 0; }
+.s2-a__drift, .s2-a__pause { display: none; }
+.has-drift .s2-a__drift { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the title inverts where a photo drifts behind it (premotio's hero); the hero itself must not isolate it */
+.has-drift .s2-a__l, .has-drift .s2-a__r { color: var(--color-bg); mix-blend-mode: difference; }
+.has-drift .s2-a__stage { background: var(--color-bg); }
+.has-drift .s2-a__lede, .has-drift .s2-a__sub { text-shadow: 0 0 3px var(--color-bg), 0 0 10px var(--color-bg), 0 0 18px var(--color-bg); } /* readable over a passing photo */ /* the sticky stage is its own group: give the blend a paper to invert */
+.has-drift .s2-a__pause { display: inline-flex; align-items: center; justify-self: end; align-self: end; grid-column: 12 / -1; grid-row: 1; min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-full); background: rgb(251 250 247 / 0.8); box-shadow: inset 0 0 0 1px var(--color-line); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text); cursor: pointer; }
+.has-drift .s2-a__pause:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 .has-motion .s2-a__plane { position: absolute; left: 50%; top: 50%; width: max(190vw, 1900px); grid-template-columns: repeat(8, minmax(0, 1fr)); gap: max(1.6vw, 18px); transform: translate3d(-50%, -50%, 0) translate3d(0, 105vh, 0) rotateX(52deg) rotateZ(-36deg); opacity: 0; will-change: transform, opacity; }
 .has-motion .s2-a__plane > :nth-child(n) { display: contents; }
 .has-motion .s2-a__tile { display: block; }
-.has-motion .s2-a__veil { position: absolute; z-index: 2; inset: 0 0 0 auto; width: 44vw; background: var(--color-bg); box-shadow: -40px 0 80px -20px rgb(13 33 72 / 0.12); transform: translate3d(101%, 0, 0); will-change: transform; }
+.has-motion .s2-a__veil { position: absolute; z-index: 2; inset: 0 0 0 auto; width: 44vw; background: var(--color-bg); box-shadow: -40px 0 80px -20px rgb(13 33 72 / 0.12); transform: translate3d(115%, 0, 0); will-change: transform; }
 .has-motion .s2-a__copy { position: absolute; z-index: 3; right: var(--gutter); top: 50%; width: min(34rem, calc(44vw - var(--gutter) * 2)); margin: 0; translate: 0 -50%; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 
 /* B */
@@ -219,8 +227,9 @@ body.page-s2 .site-header { color: var(--color-text); }
 @media (max-width: 900px) {
   .page-s2 { --s2-top: 96px; }
   .has-motion .s2-a { height: 320svh; }
+  .has-drift .s2-a__pause { grid-column: 1; grid-row: auto; justify-self: start; }
   .has-motion .s2-a__plane { width: 330vw; }
-  .has-motion .s2-a__veil { inset: auto 0 0 0; width: auto; height: 46svh; box-shadow: 0 -40px 80px -20px rgb(13 33 72 / 0.12); transform: translate3d(0, 101%, 0); }
+  .has-motion .s2-a__veil { inset: auto 0 0 0; width: auto; height: 46svh; box-shadow: 0 -40px 80px -20px rgb(13 33 72 / 0.12); transform: translate3d(0, 115%, 0); }
   .has-motion .s2-a__copy { left: var(--gutter); right: var(--gutter); top: auto; bottom: var(--space-7); width: auto; translate: none; }
   .has-motion .s2-a__mission { font-size: var(--text-2xl); }
   .has-motion .s2-b { height: calc(var(--n) * 45svh + 100svh); }

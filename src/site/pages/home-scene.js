@@ -8,7 +8,9 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    scroll, giant type, an isometric wall of photos, a list that steps with the scroll, a sentence that
    travels sideways, rolling figures and a ring of cards. Same brand tokens, same content as the live
    home; the previous Option 2 ("Gathering") is kept at /opcion-2/anterior/.
-   A Hero + wall: "No one alone. / No one (forgotten)." split to both edges; the scroll parts it and a
+   A Hero + wall: "No one alone. / No one (forgotten)." split to both edges over real photos drifting
+     towards the viewer in 3D (src/drift.js, WebGL: depth blur, colour fringes; the title inverts over
+     them, as in premotio's hero); the scroll parts it and a
      tilted wall of real photos rises, then the mission sentence lands beside it.
    B What is happening? The six situations as giant lines; the scroll steps through them, the photo,
      a short line and the link follow the active one (premotio "presets" list).
@@ -81,6 +83,7 @@ export const render = () =>
             ${[...WALL, ...WALL.slice(0, 18)].map((img, i) => `<img class="s2-a__tile" src="/img/${img}" alt="" width="320" height="400" sizes="240px" ${i < 12 ? '' : 'loading="lazy" '}/>`).join('\n            ')}
           </div>
         </div>
+        <canvas class="s2-a__drift" data-drift aria-hidden="true"></canvas>
         <div class="s2-a__hero">
           <h1 class="s2-a__title" id="s2-title" aria-label="No one alone. No one forgotten.">
             <span class="s2-a__l">${chars('No one')}<br />${chars('alone.')}</span>
@@ -93,6 +96,7 @@ export const render = () =>
               <a class="btn btn--call" href="/i-need-help/">Get help now ${chev}</a>
               <a class="btn btn--secondary" href="/i-want-to-help/">I want to help ${chev}</a>
             </div>
+            <button class="s2-a__pause" type="button" data-drift-toggle aria-pressed="false" aria-label="Pause the moving photos">Pause</button>
           </div>
         </div>
         <div class="s2-a__veil" aria-hidden="true"></div>
