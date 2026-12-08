@@ -19,6 +19,40 @@ if (stages.length && !reduce.matches) {
   let vh = innerHeight;
   const wide = () => vw > 900;
 
+  /* Letter by letter, as premotio does it: the text becomes words of single letters (behind a visually
+     hidden copy, so it is still read as words), each with its own random threshold; show(q) lights the
+     letters whose threshold q has passed, so they appear in a random order, not left to right */
+  let seed = 0;
+  const rnd = () => { const v = Math.sin(++seed * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
+  const split = (el) => {
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    const hidden = document.createElement('span');
+    hidden.className = 'visually-hidden';
+    hidden.textContent = text;
+    const box = document.createElement('span');
+    box.setAttribute('aria-hidden', 'true');
+    text.split(' ').forEach((word, k) => {
+      if (k) box.append(' ');
+      const w = document.createElement('span');
+      w.className = 's2-w';
+      [...word].forEach((ch) => {
+        const d = document.createElement('span');
+        d.className = 's2-lt';
+        d.textContent = ch;
+        d.style.setProperty('--r', rnd().toFixed(3));
+        w.append(d);
+      });
+      box.append(w);
+    });
+    el.replaceChildren(hidden, box);
+    return letters(box.querySelectorAll('.s2-lt'));
+  };
+  const letters = (els) => [...els].map((s) => ({ s, r: Number(s.style.getPropertyValue('--r')) || rnd(), o: -1, t: -1 }));
+  const show = (list, q) => list.forEach((c) => {
+    const o = Math.round(clamp((q - c.r * 0.7) / 0.3) * 50) / 50;
+    if (o !== c.o) { c.o = o; c.s.style.opacity = o; }
+  });
+
   /* Step scenes (B, D, E) toggle .is-on on a set of parallel lists */
   const stepper = (lists, n, onStep) => {
     let cur = -1;
@@ -41,6 +75,7 @@ if (stages.length && !reduce.matches) {
       const copy = el.querySelector('.s2-a__copy');
       const veil = el.querySelector('.s2-a__veil');
       const drift = el.querySelector('.s2-a__drift');
+      const mission = split(el.querySelector('.s2-a__mission'));
       return (p) => {
         const part = io(p, 0, 0.3);
         const rise = io(p, 0, 0.5);
@@ -60,8 +95,9 @@ if (stages.length && !reduce.matches) {
         plane.style.opacity = assemble ? clamp((p - 0.28) / 0.04) : io(p, 0.03, 0.22); // the hero opens on type alone
         plane.style.transform = `translate3d(-50%,-50%,0) translate3d(${x}vw,${y}vh,0) rotateX(52deg) rotateZ(-36deg) scale(${s})`;
         veil.style.transform = wide() ? `translate3d(${(1 - side) * 115}%,0,0)` : `translate3d(0,${(1 - side) * 115}%,0)`;
-        copy.style.opacity = land;
+        copy.style.opacity = io(p, 0.56, 0.64);
         copy.style.transform = `translate3d(0,${(1 - land) * 48}px,0)`;
+        show(mission, land);                                      // the sentence appears letter by letter
         copy.style.visibility = land > 0.01 ? 'visible' : 'hidden';
       };
     },
@@ -77,12 +113,14 @@ if (stages.length && !reduce.matches) {
       const line = el.querySelector('.s2-c__line');
       const words = [...el.querySelectorAll('.s2-c__word')];
       const photos = [...el.querySelectorAll('.s2-c__photo')];
+      const chars = words.flatMap((w) => split(w));
       let W = 0, wc = [], pc = [];
       const measure = () => {
         line.style.transform = 'none';
         W = line.scrollWidth;
         wc = words.map((w) => w.offsetLeft + w.offsetWidth / 2);
         pc = photos.map((ph) => ph.offsetLeft + ph.offsetWidth / 2);
+        chars.forEach((c) => { c.x = c.s.offsetLeft + c.s.offsetWidth / 2; c.t = -1; });
       };
       measure();
       const fn = (p) => {
@@ -91,6 +129,14 @@ if (stages.length && !reduce.matches) {
         const x = from + (to - from) * p;
         line.style.transform = `translate3d(${x}px,-50%,0)`;
         words.forEach((w, k) => w.classList.toggle('is-on', x + wc[k] < vw * 0.62));
+        /* letters come in from the right sunk below the line and tilted, and settle as they travel */
+        chars.forEach((c) => {
+          const t = Math.round(clamp((x + c.x - vw * 0.56) / (vw * 0.44)) * 200) / 200;
+          if (t === c.t) return;
+          c.t = t;
+          c.s.style.transform = t ? `translate3d(0,${(t * (0.12 + 0.34 * c.r)).toFixed(3)}em,0) rotate(${(t * (c.r - 0.5) * 40).toFixed(1)}deg)` : '';
+          c.s.style.opacity = t ? (1 - t * 0.55).toFixed(3) : '';
+        });
         photos.forEach((ph, k) => {
           const d = Math.min(1, Math.abs(x + pc[k] - vw / 2) / (vw * 0.6));
           ph.style.transform = `scale(${0.62 + 0.38 * (1 - d)}) rotate(${(k % 2 ? 1 : -1) * 3 * d}deg)`;
@@ -113,6 +159,7 @@ if (stages.length && !reduce.matches) {
       const ring = el.querySelector('.s2-e__ring');
       const cards = [...el.querySelectorAll('.s2-e__card')];
       const count = el.querySelector('[data-ring-count]');
+      el.querySelectorAll('.s2-e__title').forEach(split);           // each name dissolves in (CSS, by --r)
       const n = cards.length;
       const step = stepper([[...el.querySelectorAll('.s2-e__name')]], n, (i) => { count.textContent = String(i + 1).padStart(2, '0'); });
       return (p) => {
@@ -128,6 +175,26 @@ if (stages.length && !reduce.matches) {
   };
 
   const items = stages.map((el) => ({ el, fn: SCENES[el.dataset.scene](el), top: 0, len: 1, p: -1, t: 0, on: false }));
+
+  /* Headings outside the pinned scenes: letter by letter as they come up the screen, and gone again,
+     the same way, as they leave at the top. p runs 0–1 over the whole pass across the viewport */
+  document.querySelectorAll('[data-dissolve]').forEach((el) => {
+    const list = el.querySelector('.s2-ch') ? letters(el.querySelectorAll('.s2-ch > span')) : split(el);
+    let q = -1;
+    const fn = () => {                                            // read from the screen: some sit in pinned stages
+      const b = el.getBoundingClientRect();
+      const end = scrollY >= document.documentElement.scrollHeight - vh - 2;
+      const enter = end ? 1 : clamp((vh * 0.96 - b.top) / (vh * 0.36));
+      const leave = clamp(b.bottom / (vh * 0.24));
+      const target = Math.min(enter, leave);
+      q = q < 0 ? target : q + (target - q) * 0.14;               // eased, like the scenes
+      if (Math.abs(target - q) < 0.002) q = target;
+      show(list, q);
+      return q !== target;                                        // still moving
+    };
+    fn.view = true;
+    items.push({ el, fn, top: 0, len: 1, p: -1, t: 0, on: false });
+  });
 
   const measure = () => {
     vw = innerWidth;
@@ -147,6 +214,7 @@ if (stages.length && !reduce.matches) {
     let moving = false;
     items.forEach((it) => {
       if (!it.on && it.p >= 0) return;
+      if (it.fn.view) { it.p = 0; if (it.fn()) moving = true; return; }
       it.t = clamp((scrollY - it.top) / it.len);
       const next = it.p < 0 ? it.t : it.p + (it.t - it.p) * 0.12;
       const p = Math.abs(it.t - next) < 0.0004 ? it.t : next;
@@ -182,10 +250,4 @@ if (stages.length && !reduce.matches) {
     it.p = -1;
     kick();
   });
-
-  /* Closing words roll in once the section arrives */
-  const roll = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); roll.unobserve(e.target); }
-  }), { threshold: 0.35 });
-  document.querySelectorAll('[data-roll]').forEach((el) => roll.observe(el));
 }

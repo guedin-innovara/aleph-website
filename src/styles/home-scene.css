@@ -127,10 +127,14 @@ body.page-s2 .site-header { color: var(--color-text); }
 .has-motion .s2-a .s2-ch > span { animation: s2-up 1.1s var(--v4-ease) both; animation-delay: calc(var(--b, 0ms) + var(--c) * 32ms); }
 .has-motion .s2-a__r { --b: 260ms; }
 .has-motion .s2-paren .s2-ch > span { animation-name: s2-down; --b: 520ms; }
-.has-motion .s2-g .s2-ch > span { transform: translateY(108%); }
-.has-motion .s2-g .s2-paren .s2-ch > span { transform: translateY(-108%); }
-.has-motion .s2-g.is-in .s2-ch > span { animation: s2-up 1s var(--v4-ease) both; animation-delay: calc(var(--c) * 28ms); }
-.has-motion .s2-g.is-in .s2-paren .s2-ch > span { animation-name: s2-down; animation-delay: calc(420ms + var(--c) * 40ms); }
+/* Letter by letter (premotio): src/scene.js splits the text into .s2-w words of .s2-lt letters, behind a
+   visually hidden copy, and sets each letter's opacity from the scroll in a random order */
+.page-s2 .s2-w { display: inline-block; white-space: nowrap; }
+.page-s2 .s2-lt { display: inline-block; }
+.has-motion [data-dissolve] .s2-lt, .has-motion .s2-g .s2-ch > span { opacity: 0; }
+.has-motion .s2-c__word .s2-lt { will-change: transform; }
+.s2-g__l1, .s2-g__l2 { display: block; }
+@media (min-width: 901px) { .s2-g__l1 { translate: -0.7em 0; } .s2-g__l2 { translate: 0.9em 0; } } /* a staircase */
 
 /* the stages stick for the length of their section */
 .has-motion .s2-a, .has-motion .s2-b, .has-motion .s2-c, .has-motion .s2-d, .has-motion .s2-e { padding: 0; }
@@ -167,8 +171,9 @@ body.page-s2 .site-header { color: var(--color-text); }
 .has-motion .s2-b__row.is-on .s2-b__item { transform: none; }
 .has-motion .s2-b__row.is-on .s2-b__arrow { opacity: 1; }
 .has-motion .s2-b__media { width: 100%; max-height: 64svh; justify-self: end; }
-.has-motion .s2-b__photo { transform: scale(1.08) rotate(1.5deg); transition: opacity 650ms var(--v4-ease-micro), transform 1100ms var(--v4-ease); }
-.has-motion .s2-b__photo.is-on { transform: none; }
+/* each photo is revealed from the bottom up over the last; the last one leaves once it is covered */
+.has-motion .s2-b__photo { opacity: 1; z-index: 1; clip-path: inset(100% 0 0 0); transform: scale(1.12); transition: clip-path 0s linear 950ms, transform 0s linear 950ms; }
+.has-motion .s2-b__photo.is-on { z-index: 2; clip-path: inset(0 0 0 0); transform: none; transition: clip-path 900ms var(--v4-ease), transform 1400ms var(--v4-ease); }
 .has-motion .s2-b__notes { position: relative; align-content: start; }
 .has-motion .s2-b__note { display: block; grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 400ms var(--v4-ease-micro), transform 600ms var(--v4-ease); }
 .has-motion .s2-b__note.is-on { opacity: 1; transform: none; }
@@ -211,6 +216,8 @@ body.page-s2 .site-header { color: var(--color-text); }
 .has-motion .s2-e__names { display: grid; }
 .has-motion .s2-e__name { grid-area: 1 / 1; opacity: 0; transform: translateY(16px); transition: opacity 400ms var(--v4-ease-micro), transform 700ms var(--v4-ease); }
 .has-motion .s2-e__name.is-on { opacity: 1; transform: none; }
+.has-motion .s2-e__title .s2-lt { opacity: 0; transition: opacity 240ms var(--v4-ease-micro) calc(var(--r) * 480ms); }
+.has-motion .s2-e__name.is-on .s2-e__title .s2-lt { opacity: 1; }
 .has-motion .s2-e__ring {
   --w: clamp(200px, 21vw, 330px); --R: calc(var(--w) * 1.5);
   display: block; position: relative; height: 100%; min-height: 60svh; transform-style: preserve-3d; transform: translateZ(calc(var(--R) * -1)); will-change: transform;

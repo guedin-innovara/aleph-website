@@ -21,7 +21,10 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
      odometer, its face beside it.
    E Our departments: seven photo cards on a turning ring; the front one is named on the left.
    F Initiatives: three cards (premotio pricing cards).
-   G Closing call: "Help someone not be (forgotten)." with the three actions.
+   G Closing call: "Help someone not be (forgotten)." set as a staircase, with the three actions.
+   Throughout, as in premotio: headings appear letter by letter in a random order as they scroll in, and
+   dissolve the same way as they leave at the top; the giant sentence's letters arrive sunk and tilted
+   and settle as they travel; the situation photos are revealed from the bottom up.
    Scenes A to E pin (position: sticky) while the scroll drives them: src/scene.js reads each one's
    progress and eases it (a lerp, like a smooth-scroll library, without taking over the scroll).
    Under reduced motion, or with no JS, nothing pins: every scene is a plain static layout.
@@ -155,7 +158,7 @@ export const render = () =>
       <div class="s2-d__stage container">
         <div class="s2-d__head">
           <p class="s2-label">Impact</p>
-          <h2 class="s2-d__title" id="s2-d-title">Every number is a person.</h2>
+          <h2 class="s2-d__title" id="s2-d-title" data-dissolve>Every number is a person.</h2>
         </div>
         <div class="s2-d__figure" aria-hidden="true">
           ${IMPACT.map((f, i) => `<div class="s2-d__fig${i === 0 ? ' is-on' : ''}">
@@ -194,8 +197,8 @@ export const render = () =>
     <section class="s2-f" aria-labelledby="s2-f-title">
       <div class="container">
         <div class="s2-f__head">
-          <h2 class="s2-f__title" id="s2-f-title" data-in="words">Our initiatives</h2>
-          <p class="s2-f__sub" data-in="up">Focused care. Shared purpose.</p>
+          <h2 class="s2-f__title" id="s2-f-title" data-dissolve>Our initiatives</h2>
+          <p class="s2-f__sub" data-dissolve>Focused care. Shared purpose.</p>
         </div>
         <ul class="s2-f__cards" role="list" data-in-group="110">
           ${INITIATIVES.map((c) => `<li class="s2-f__card" data-in="card">
@@ -210,9 +213,9 @@ export const render = () =>
     </section>
 
     <!-- G CLOSING CALL -->
-    <section class="s2-g" aria-labelledby="s2-g-title" data-roll>
+    <section class="s2-g" aria-labelledby="s2-g-title">
       <div class="container s2-g__inner">
-        <h2 class="s2-g__title" id="s2-g-title" aria-label="Help someone not be forgotten.">${chars('Help someone')}<br />${chars('not be')} <span class="s2-paren">(${chars('forgotten')})</span></h2>
+        <h2 class="s2-g__title" id="s2-g-title" aria-label="Help someone not be forgotten." data-dissolve><span class="s2-g__l1">${chars('Help someone')}</span> <span class="s2-g__l2">${chars('not be')} <span class="s2-paren">(${chars('forgotten')})</span></span></h2>
         <p class="s2-g__sub" data-in="up">Every gift reaches someone who is waiting.</p>
         <div class="s2-g__actions" data-in-group="90">
           <a class="btn btn--primary" href="/give/" data-in="up">Donate ${chev}</a>
