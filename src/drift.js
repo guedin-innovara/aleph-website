@@ -1,7 +1,9 @@
 /* Option 2 "Escena" hero (/opcion-2/): the centred title with eight real photos at its sides, where the
    previous Option 2 placed them, now floating in 3D in the manner of the premotio.com hero the client
-   sent: they fly in from deep behind the page, drift slowly in depth, follow the pointer a little, and
-   the scroll throws them past the viewer. Plain WebGL 1, no library: one textured quad per
+   sent: they fly in from deep behind the page and settle there, then the whole field keeps travelling
+   towards the viewer: new photos appear faint at the centre, grow as they come forward and fade out
+   towards the corners. They follow the pointer a little, and the scroll speeds them and throws them
+   past the viewer. Plain WebGL 1, no library: one textured quad per
    photo, drawn far to near. The fragment shader rounds the corners (--radius-media), blurs a card
    that is far away or very close (depth of field) and splits its colour channels sideways
    (chromatic aberration) inside the photo, never round its edge, more when the scroll speeds the field up. The title above blends with
@@ -117,14 +119,43 @@ function start(canvas) {
   /* phones: six photos, round the edges of a narrow screen, clear of the centred title */
   const PHONE = [[0.14, 0.14, -4], [0.88, 0.17, 4], [0.06, 0.72, 3], [0.94, 0.68, -3], [0.28, 0.9, -2], [0.72, 0.88, 2]];
   let W = 1, H = 1, D = 1000; // D: the depth at which one world unit is one CSS pixel
+  const FAR = -3400, NEAR = -160, SPEED = 85; // world units per second, towards the viewer
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  /* Where a card crosses depth -D (its resting size), as fractions of the stage: the sides and the
+     band below the buttons, never the title. A card keeps its world x, y, so on screen it comes out
+     of the centre, small and faint, and grows towards the corners as it nears (premotio's tunnel). */
+  const zone = () => (phone()
+    ? (Math.random() < 0.7 ? [Math.random() < 0.5 ? rnd(0.02, 0.2) : rnd(0.8, 0.98), rnd(0.1, 0.95)] : [rnd(0.2, 0.8), rnd(0.86, 0.96)])
+    : (Math.random() < 0.72 ? [Math.random() < 0.5 ? rnd(0.04, 0.2) : rnd(0.8, 0.96), rnd(0.15, 0.9)] : [rnd(0.3, 0.7), rnd(0.84, 0.94)]));
   const cards = [];
+  let nextTex = 0;
+  const place = (c, fx, fy, z) => {
+    c.x = (fx - 0.5) * W; c.y = (0.5 - fy) * H; c.z = z;
+    c.out = fx < 0.4 ? -1 : fx > 0.6 ? 1 : 0;
+  };
+  const respawn = (c) => {
+    const [fx, fy] = zone();
+    place(c, fx, fy, FAR);
+    c.tilt = rnd(-0.09, 0.09); c.anchor = false;
+    c.i = nextTex++ % Math.max(1, imgs.length);
+  };
   const build = () => {
     cards.length = 0;
     const list = phone() ? PHONE : SEEDS;
-    list.forEach(([fx, fy, turn], i) => cards.push({
-      i, fx, fy, tilt: (turn * Math.PI) / 180, ph: i * 1.7 + 0.4, par: 0.6 + (i % 3) * 0.25,
-      out: fx < 0.33 ? -1 : fx > 0.67 ? 1 : 0, delay: 120 + i * 90,
-    }));
+    /* first the photos at their places in the previous hero, then a stream already on its way */
+    list.forEach(([fx, fy, turn], i) => {
+      const c = { i, tilt: (turn * Math.PI) / 180, ph: i * 1.7 + 0.4, par: 0.6 + (i % 3) * 0.25, delay: 120 + i * 90, anchor: true };
+      place(c, fx, fy, -D);
+      cards.push(c);
+    });
+    const extra = phone() ? 8 : 9;
+    for (let k = 0; k < extra; k++) {
+      const c = { ph: 9 + k * 2.3, par: 0.5 + (k % 3) * 0.25, delay: 0 };
+      respawn(c);
+      c.z = FAR + ((-D * 1.25 - FAR) * (k + 0.5)) / extra; // spread between the back and just behind the resting row
+      cards.push(c);
+    }
+    nextTex = list.length;
   };
 
   /* ---------- tiny matrix helpers (column-major) ---------- */
@@ -182,32 +213,46 @@ function start(canvas) {
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const live = cards.filter((c) => textures[c.i]).map((c) => {
+    const speed = SPEED * (1 + Math.min(boost, 8) * 1.5);
+    const live = [];
+    cards.forEach((c) => {
       const tx = textures[c.i];
-      const arrive = ease((now - tx.born - c.delay) / 1500);   // flies in from deep behind the page
+      if (!tx) return;
+      /* the resting row waits for the fly-in to land before it moves on */
+      const arrive = c.anchor ? ease((now - tx.born - c.delay) / 1500) : 1;
+      if (arrive >= 1 || !c.anchor) c.z += speed * dt;
+      if (c.z > NEAR) respawn(c);
       const away = 1 - arrive;
-      const bob = Math.sin(t * 0.55 + c.ph);                   // idle: a slow float in depth
-      c.x = (c.fx - 0.5) * W * (1 + go * 0.7) + Math.sin(t * 0.37 + c.ph) * 7 + c.out * go * W * 0.15;
-      c.y = (0.5 - c.fy) * H * (1 + go * 0.35) + Math.cos(t * 0.43 + c.ph) * 9;
-      c.z = -D + bob * 60 - away * 2600 + go * (D - 140);
-      c.rz = c.tilt + Math.sin(t * 0.3 + c.ph) * 0.035 + away * 0.7 * (c.i % 2 ? 1 : -1) + go * c.out * 0.5;
-      c.ry = Math.sin(t * 0.35 + c.ph * 1.3) * 0.16 + go * c.out * 0.6;
-      c.rx = Math.cos(t * 0.31 + c.ph) * 0.1;
-      c.near = Math.max(0, bob) * 0.25 + go * go;                // 0 at rest, 1 when thrown at the viewer
-      c.away = away;
-      c.alpha = Math.min(1, arrive * 2.5) * (1 - Math.max(0, (go - 0.75) / 0.25));
-      return c;
+      const bob = Math.sin(t * 0.55 + c.ph);
+      const z = c.z + bob * 40 - away * 2600 + go * (D - 140);
+      const x = c.x * (1 + go * 0.7) + Math.sin(t * 0.37 + c.ph) * 7 + c.out * go * W * 0.15;
+      const y = c.y * (1 + go * 0.35) + Math.cos(t * 0.43 + c.ph) * 9;
+      /* screen position, -1…1 from the centre: fade in at the centre, out towards the edges */
+      const sx = ((x - camx * c.par) * D) / -z / (W / 2);
+      const sy = ((y - camy * c.par) * D) / -z / (H / 2);
+      const r = Math.max(Math.abs(sx), Math.abs(sy));
+      const edge = 1 - Math.min(1, Math.max(0, (r - 0.9) / 0.3));       // fades out past the resting places, gone by the corners
+      const born = Math.min(1, Math.max(0, (z - FAR) / 900));           // grows out of nothing at the back
+      const [ex, ey] = phone() ? [0.95, 0.42] : [0.56, 0.44];            // the title and buttons, roughly
+      const centre = Math.min(1, Math.max(0, (Math.hypot(sx / ex, sy / ey) - 0.6) / 0.45)); // appears out of the centre, clear of the title
+      const close = Math.min(1, Math.max(0, (NEAR - z) / 380));
+      const alpha = Math.min(1, arrive * 2.5) * born * centre * edge * close * (1 - Math.max(0, (go - 0.75) / 0.25));
+      if (alpha <= 0.003) return;
+      Object.assign(c, { dx: x, dy: y, dz: z, rz: c.tilt + Math.sin(t * 0.3 + c.ph) * 0.035 + away * 0.7 * (c.i % 2 ? 1 : -1) + go * c.out * 0.5,
+        ry: Math.sin(t * 0.35 + c.ph * 1.3) * 0.16 + go * c.out * 0.6, rx: Math.cos(t * 0.31 + c.ph) * 0.1, alpha, away,
+        near: Math.max(0, (z + D * 0.75) / (D * 0.6)), far: Math.max(0, (-D * 1.6 - z) / 1600) });
+      live.push(c);
     });
-    live.sort((a, b) => a.z - b.z).forEach((c) => {
+    live.sort((a, b) => a.dz - b.dz).forEach((c) => {
       const tx = textures[c.i];
       gl.bindTexture(gl.TEXTURE_2D, tx.t);
-      gl.uniformMatrix4fv(U.uMVP, false, model(c, camx * c.par, camy * c.par));
+      gl.uniformMatrix4fv(U.uMVP, false, model({ x: c.dx, y: c.dy, z: c.dz, rx: c.rx, ry: c.ry, rz: c.rz }, camx * c.par, camy * c.par));
       gl.uniform2f(U.uSize, size * CARD, -size); // y flipped: textures are top-down
       gl.uniform2fv(U.uCrop, tx.crop);
       gl.uniform2fv(U.uShift, tx.shift);
       gl.uniform1f(U.uAspect, CARD);
-      gl.uniform1f(U.uAb, 0.002 + c.near * 0.03 + c.away * 0.03 + Math.min(boost, 6) * 0.004);
-      gl.uniform1f(U.uBlur, c.near * c.near * 0.02 + c.away * c.away * 0.02 + Math.min(boost, 6) * 0.0015);
+      gl.uniform1f(U.uAb, 0.002 + Math.min(1, c.near) * 0.03 + c.away * 0.03 + c.far * 0.008 + Math.min(boost, 6) * 0.004);
+      gl.uniform1f(U.uBlur, Math.min(1, c.near) ** 2 * 0.02 + c.away * c.away * 0.02 + Math.min(1, c.far) * 0.01 + Math.min(boost, 6) * 0.0015);
       gl.uniform1f(U.uAlpha, c.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
