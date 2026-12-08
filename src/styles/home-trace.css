@@ -94,8 +94,6 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .has-sheets .t3-sheet__paper img { opacity: 0; }                               /* still read by screen readers */
 .has-sheets .t3-sheet__paper canvas { display: block; }
 .t3-sheet__xy { display: block; min-height: 1.4em; margin-top: var(--space-2); text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-2); }
-.t3-sheet--round { padding-top: 0; }
-.t3-sheet--round .t3-sheet__paper { width: clamp(120px, 8vw + 60px, 168px); aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-shadow: 0 0 0 1px var(--color-line), 0 18px 36px -18px rgb(13 33 72 / 0.45); }
 
 /* ---------- 3 Promise (Coda) ---------- */
 .t3-facts { padding-block: var(--space-section); }
@@ -196,7 +194,7 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .has-t3 .t3-stats { height: calc(var(--n) * 70svh + 100svh); }
 .has-t3 .t3-stats__stage { position: sticky; top: 0; height: 100svh; align-content: center; padding-block: var(--t3-top) var(--space-7); grid-template-rows: auto 1fr; }
 .has-t3 .t3-stats__count { display: block; position: absolute; left: var(--gutter); top: 50%; margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
-.has-t3 .t3-stats__arc { display: block; position: absolute; left: 50%; top: 30%; width: min(1100px, 84vw); height: 56svh; transform: translateX(-50%); overflow: visible; }
+.has-t3 .t3-stats__arc { display: block; position: absolute; left: 50%; top: 19%; width: min(1100px, 84vw); height: 56svh; transform: translateX(-50%); overflow: visible; }
 .has-t3 .t3-stats__arc path { fill: none; stroke: var(--color-text-2); stroke-width: 1.2; stroke-dasharray: 5 7; vector-effect: non-scaling-stroke; opacity: 0.55; }
 .has-t3 .t3-stats__dots { display: grid; gap: 10px; position: absolute; right: var(--gutter); top: 50%; margin: 0; padding: 0; list-style: none; transform: translateY(-50%); }
 .has-t3 .t3-stats__dots li { width: 7px; height: 7px; border-radius: 50%; background: var(--color-line); transition: background-color 300ms; }

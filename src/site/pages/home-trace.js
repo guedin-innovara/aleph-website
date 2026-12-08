@@ -126,7 +126,7 @@ export const render = () =>
         <p class="t3-stats__count" aria-hidden="true"><span data-stats-count>01</span> / 0${IMPACT.length}</p>
         <svg class="t3-stats__arc" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M20 420 C 120 40, 880 40, 980 420" /></svg>
         <dl class="t3-stats__list">
-          ${IMPACT.map((f, i) => `<div class="t3-stat${i === 0 ? ' is-on' : ''}"><dt>${f.dt}</dt><dd>${sheet({ img: f.img, w: 320, h: 320, sizes: '168px', cls: 't3-sheet--round' })}<span class="t3-stat__num">${f.dd}</span></dd></div>`).join('\n          ')}
+          ${IMPACT.map((f, i) => `<div class="t3-stat${i === 0 ? ' is-on' : ''}"><dt>${f.dt}</dt><dd><span class="t3-stat__num">${f.dd}</span></dd></div>`).join('\n          ')}
         </dl>
         <ol class="t3-stats__dots" aria-hidden="true">${IMPACT.map((_, i) => `<li${i === 0 ? ' class="is-on"' : ''}></li>`).join('')}</ol>
       </div>

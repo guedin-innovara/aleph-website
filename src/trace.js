@@ -206,7 +206,6 @@ if (page && !reduce.matches) {
       if (i === cur) return;
       cur = i;
       items.forEach((it, k) => it.classList.toggle('is-on', k === i));
-      items[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));  // its face is drawn again
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
       count.textContent = pad(i);
     } };
@@ -233,7 +232,7 @@ if (page && !reduce.matches) {
   };
 
   /* ---------- the small sheets: a photo drawn, then filled, when it comes into view (illoca) ----------
-     Departments, initiatives and the faces of the figures. One offscreen WebGL context draws each sheet
+     Departments and initiatives. One offscreen WebGL context draws each sheet
      in turn and copies the frame onto that sheet's own 2D canvas, so any number of sheets costs one
      context. A sheet plays on its first sight, and again when its tab or figure comes back
      ("sheet:play"). The photo itself stays in the page, unseen, for screen readers. */
@@ -287,7 +286,7 @@ if (page && !reduce.matches) {
       const lp = it.lp;
       const zoom = 1 + 0.08 * ease(lp);
       gl.uniform2f(U.uRes, W, H);
-      gl.uniform1f(U.uDpr, dpr * (it.el.classList.contains('t3-sheet--round') ? 0.6 : 0.8));
+      gl.uniform1f(U.uDpr, dpr * 0.8);
       gl.uniform1f(U.uHas, tx ? 1 : 0);
       if (tx) {
         const ca = W / H, ia = tx.w / tx.h;
