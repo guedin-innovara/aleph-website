@@ -69,7 +69,7 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-trace__mission { margin: 0; max-width: 36ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-text-2); }
 .t3-trace__count { display: none; margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
 .t3-trace__frame { position: relative; margin: 0; padding-top: 34px; }
-.t3-trace__tab {
+.t3-trace__tab, .t3-sheet__tab {
   position: absolute; top: 0; left: 24px; height: 35px; padding: 8px 16px 0; border-radius: 12px 12px 0 0;
   background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line);
   clip-path: inset(-2px -2px 1px -2px);
@@ -83,11 +83,29 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-trace__ph { display: block; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-brand); }
 .t3-trace__ph img { display: block; width: 100%; height: 100%; filter: grayscale(1) contrast(1.25) brightness(1.08); mix-blend-mode: screen; }
 
+/* A sheet: a drawn photo on graph paper with its folder tab (illoca), used by the departments, the
+   initiatives and the faces of the figures. Static: the photo in two tones. Drawn: src/trace.js */
+.t3-sheet { position: relative; margin: 0; padding-top: 34px; }
+.t3-sheet__tab { max-width: calc(100% - 48px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.t3-sheet__paper { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: var(--radius-media); overflow: hidden; background: var(--color-brand); box-shadow: 0 0 0 1px var(--color-line), 0 30px 60px -36px rgb(13 33 72 / 0.4); }
+.t3-sheet__paper img { display: block; width: 100%; height: 100%; filter: grayscale(1) contrast(1.25) brightness(1.08); mix-blend-mode: screen; }
+.t3-sheet__paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.has-sheets .t3-sheet__paper { background: var(--color-bg); }
+.has-sheets .t3-sheet__paper img { opacity: 0; }                               /* still read by screen readers */
+.has-sheets .t3-sheet__paper canvas { display: block; }
+.t3-sheet__xy { display: block; min-height: 1.4em; margin-top: var(--space-2); text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-2); }
+.t3-sheet--round { padding-top: 0; }
+.t3-sheet--round .t3-sheet__paper { width: clamp(120px, 8vw + 60px, 168px); aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-shadow: 0 0 0 1px var(--color-line), 0 18px 36px -18px rgb(13 33 72 / 0.45); }
+
 /* ---------- 3 Promise (Coda) ---------- */
 .t3-facts { padding-block: var(--space-section); }
 .t3-facts__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.t3-fact { display: grid; align-content: end; gap: var(--space-2); min-height: 260px; padding: var(--space-6); border-radius: var(--radius-card); background: color-mix(in srgb, var(--color-teal) 26%, var(--color-bg)); color: var(--color-brand-dark); position: relative; }
-.t3-fact .t3-badge { position: absolute; top: var(--space-5); right: var(--space-5); }
+.t3-fact { display: grid; align-content: end; gap: var(--space-2); min-height: 260px; margin-top: 34px; padding: var(--space-6); border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card); color: var(--color-brand-dark); position: relative;
+  background-color: var(--color-surface); background-image: linear-gradient(var(--t3-grid) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid) 1px, transparent 1px); background-size: 22px 22px;
+  box-shadow: 0 0 0 1px var(--color-line), 0 30px 60px -40px rgb(13 33 72 / 0.35); }
+/* the number becomes the sheet's folder tab */
+.t3-fact .t3-badge { position: absolute; left: 0; top: -34px; height: 35px; min-width: 0; padding: 8px 16px 0; border-radius: 12px 12px 0 0; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); clip-path: inset(-2px -2px 1px -2px); letter-spacing: 0.06em; color: var(--color-text-2); display: block; }
+.t3-fact .t3-badge::before { content: "No. "; }
 .t3-fact__title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.05; letter-spacing: -0.02em; }
 .t3-fact__text { margin: 0; max-width: 30ch; font-size: var(--text-md); line-height: 1.5; color: var(--color-text); }
 
@@ -96,12 +114,13 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-stats__count, .t3-stats__dots, .t3-stats__arc { display: none; }
 .t3-stats__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); width: 100%; max-width: var(--container); margin: 0; }
 .t3-stat { display: flex; flex-direction: column-reverse; gap: var(--space-2); }
-.t3-stat dd { margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 1.5rem + 4vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-brand-dark); }
+.t3-stat dd { display: grid; justify-items: center; gap: var(--space-3); margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 1.5rem + 4vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-brand-dark); }
 .t3-stat dt { font-size: var(--text-md); color: var(--color-text-2); }
 
 /* ---------- 5 When you call (Humble) ---------- */
 .t3-call { padding-block: var(--space-section); }
-.t3-stairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: var(--space-3); margin: 0; padding: var(--space-6) var(--space-6) 0; list-style: none; border-radius: var(--radius-card); background: var(--color-shell); overflow: hidden; }
+.t3-stairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: var(--space-3); margin: 0; padding: var(--space-6) var(--space-6) 0; list-style: none; border-radius: var(--radius-card); overflow: hidden;
+  background-color: var(--color-shell); background-image: linear-gradient(var(--t3-grid) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid) 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 0 0 1px var(--color-line); }
 .t3-stair { display: grid; align-content: start; gap: var(--space-2); min-height: calc(380px - var(--i) * 64px); padding: var(--space-6); border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }
 .t3-stair__rule { position: relative; display: block; height: 56px; margin-bottom: var(--space-3); background: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.6px) 8px 100% / 14px 8px repeat-x; }
 .t3-stair__rule::before { content: ""; position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-coral-deep); }
@@ -123,7 +142,7 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-panels { display: grid; gap: var(--space-8); }
 .t3-panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: center; }
 .t3-panel[hidden] { display: none; }
-.t3-panel__img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: var(--radius-media); background: var(--color-placeholder); }
+.t3-panel__sheet .t3-sheet__paper { aspect-ratio: 3 / 2; }
 .t3-panel__text { display: grid; justify-items: start; gap: var(--space-3); }
 .t3-panel__n { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
 .t3-panel__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1.02; letter-spacing: -0.02em; }
@@ -136,13 +155,15 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-init--1 { background: var(--color-brand-dark); }
 .t3-init--2 { background: var(--color-brand); }
 .t3-init--3 { background: var(--color-surface-dark); }
-.t3-init .t3-badge { position: absolute; top: var(--space-6); right: var(--space-6); color: rgb(255 255 255 / 0.85); }
+.t3-init__sheet { justify-self: stretch; margin-bottom: var(--space-3); }
+.t3-init__sheet .t3-sheet__paper { aspect-ratio: 4 / 3; box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.5); }
+.t3-init__sheet .t3-sheet__xy { color: rgb(255 255 255 / 0.75); }
 .t3-init__kicker { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
 .t3-init__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-3xl); line-height: 1.05; }
 .t3-init__text { margin: 0; flex: 1; font-size: var(--text-md); line-height: 1.55; color: rgb(255 255 255 / 0.85); }
 .t3-init__go { align-self: end; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-top: auto; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 5px; }
 .t3-init__soon { align-self: end; margin: auto 0 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
-.t3-init { grid-template-rows: auto auto auto 1fr auto; }
+.t3-init { grid-template-rows: auto auto auto auto 1fr auto; padding-top: var(--space-6); }
 
 /* ---------- 8 The letter (illoca) ---------- */
 .t3-letter { background-color: var(--color-brand-dark); background-image: linear-gradient(var(--t3-grid-dark) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid-dark) 1px, transparent 1px); background-size: 28px 28px; color: #fff; }
@@ -183,7 +204,7 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .has-t3 .t3-stats__list { display: grid; grid-template-columns: 1fr; grid-template-areas: "s"; align-self: center; }
 .has-t3 .t3-stat { grid-area: s; align-items: center; gap: var(--space-4); opacity: 0; transition: opacity 400ms var(--t3-ease); }
 .has-t3 .t3-stat.is-on { opacity: 1; }
-.has-t3 .t3-stat dd { font-size: clamp(5rem, 2rem + 11vw, 13rem); transform: translateY(18%) scale(0.92); filter: blur(8px); transition: transform 900ms var(--t3-ease), filter 700ms var(--t3-ease); }
+.has-t3 .t3-stat dd { font-size: clamp(4.5rem, 2rem + 9vw, 11rem); transform: translateY(18%) scale(0.92); filter: blur(8px); transition: transform 900ms var(--t3-ease), filter 700ms var(--t3-ease); }
 .has-t3 .t3-stat.is-on dd { transform: none; filter: none; }
 .has-t3 .t3-stat dt { font-size: var(--text-xl); color: var(--color-text); max-width: 24ch; }
 
@@ -191,7 +212,6 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .has-motion .t3-stair[data-in]:not(.is-in) { transform: translateY(70px); }
 
 /* 6: switching panels */
-.has-t3 .t3-panel.is-new .t3-panel__img { animation: t3-in 900ms var(--t3-ease) both; }
 .has-t3 .t3-panel.is-new .t3-panel__text > * { animation: t3-up 700ms var(--t3-ease) both; }
 .has-t3 .t3-panel.is-new .t3-panel__text > :nth-child(2) { animation-delay: 60ms; }
 .has-t3 .t3-panel.is-new .t3-panel__text > :nth-child(3) { animation-delay: 120ms; }

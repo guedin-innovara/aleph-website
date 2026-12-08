@@ -26,6 +26,7 @@ if (tabsRoot) {
       panels[k].hidden = !on;
       panels[k].classList.toggle('is-new', on);
     });
+    panels[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));    // its photo is drawn
     if (focus) tabs[i].focus();
     tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
   };
@@ -48,6 +49,48 @@ if (page && !reduce.matches) {
   const pad = (i) => String(i + 1).padStart(2, '0');
   let vh = innerHeight;
 
+  /* ---------- the drawing: one shader for the pinned scene and the small sheets ---------- */
+  const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+  const FS = `precision mediump float;
+    uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas;
+    varying vec2 vUv;
+    const vec3 PAPER = vec3(0.984, 0.980, 0.969);
+    const vec3 NAVY = vec3(0.051, 0.129, 0.282);
+    const vec3 BLUE = vec3(0.216, 0.357, 0.514);
+    float lum(vec2 uv){ return dot(texture2D(uTex, uv).rgb, vec3(0.299, 0.587, 0.114)); }
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
+    void main(){
+      vec2 px = vUv * uRes;
+      float cell = 28.0 * uDpr;
+      vec2 g = step(fract(px / cell), vec2(uDpr / cell));
+      vec3 sheet = mix(PAPER, mix(PAPER, BLUE, 0.13), max(g.x, g.y));        // graph paper
+      vec3 col = sheet;
+      if (uHas > 0.5) {
+        vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;
+        vec2 t = uTexel * 1.4;
+        float tl = lum(uv + vec2(-t.x, -t.y)), tc = lum(uv + vec2(0.0, -t.y)), tr = lum(uv + vec2(t.x, -t.y));
+        float ml = lum(uv + vec2(-t.x, 0.0)), mr = lum(uv + vec2(t.x, 0.0));
+        float bl = lum(uv + vec2(-t.x, t.y)), bc = lum(uv + vec2(0.0, t.y)), br = lum(uv + vec2(t.x, t.y));
+        float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+        float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+        float edge = smoothstep(0.16, 0.42, length(vec2(gx, gy)));            // the pen line
+        float l = (tl + tc + tr + ml + mr + bl + bc + br + lum(uv)) / 9.0;
+        vec3 tone = mix(NAVY, BLUE, smoothstep(0.2, 0.24, l));                 // three flat tones
+        tone = mix(tone, PAPER, smoothstep(0.5, 0.54, l));
+        float nz = noise(px / (34.0 * uDpr));
+        float d = vUv.x * 0.6 + (1.0 - vUv.y) * 0.4;                           // the pen moves from the top left
+        float drawM = smoothstep(0.0, 0.05, uDraw * 1.4 - d - nz * 0.22);
+        float fillM = smoothstep(0.0, 0.12, uFill * 1.55 - vUv.y * 0.15 - (1.0 - vUv.y) * 0.75 - nz * 0.4);
+        float wipe = smoothstep(0.0, 0.06, uErase * 1.45 - vUv.x - nz * 0.3);
+        col = mix(col, tone, fillM);
+        col = mix(col, NAVY, edge * drawM * (1.0 - fillM * 0.7));
+        col = mix(col, sheet, wipe);
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
   /* ---------- 2: the drawn places (WebGL) ---------- */
   const trace = () => {
     const el = document.querySelector('[data-t3-trace]');
@@ -62,46 +105,6 @@ if (page && !reduce.matches) {
     const imgs = [...el.querySelectorAll('.t3-trace__imgs img')];
     const n = places.length;
 
-    const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
-    const FS = `precision mediump float;
-      uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas;
-      varying vec2 vUv;
-      const vec3 PAPER = vec3(0.984, 0.980, 0.969);
-      const vec3 NAVY = vec3(0.051, 0.129, 0.282);
-      const vec3 BLUE = vec3(0.216, 0.357, 0.514);
-      float lum(vec2 uv){ return dot(texture2D(uTex, uv).rgb, vec3(0.299, 0.587, 0.114)); }
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
-      void main(){
-        vec2 px = vUv * uRes;
-        float cell = 28.0 * uDpr;
-        vec2 g = step(fract(px / cell), vec2(uDpr / cell));
-        vec3 sheet = mix(PAPER, mix(PAPER, BLUE, 0.13), max(g.x, g.y));        // graph paper
-        vec3 col = sheet;
-        if (uHas > 0.5) {
-          vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;
-          vec2 t = uTexel * 1.4;
-          float tl = lum(uv + vec2(-t.x, -t.y)), tc = lum(uv + vec2(0.0, -t.y)), tr = lum(uv + vec2(t.x, -t.y));
-          float ml = lum(uv + vec2(-t.x, 0.0)), mr = lum(uv + vec2(t.x, 0.0));
-          float bl = lum(uv + vec2(-t.x, t.y)), bc = lum(uv + vec2(0.0, t.y)), br = lum(uv + vec2(t.x, t.y));
-          float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
-          float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
-          float edge = smoothstep(0.16, 0.42, length(vec2(gx, gy)));            // the pen line
-          float l = (tl + tc + tr + ml + mr + bl + bc + br + lum(uv)) / 9.0;
-          vec3 tone = mix(NAVY, BLUE, smoothstep(0.2, 0.24, l));                 // three flat tones
-          tone = mix(tone, PAPER, smoothstep(0.5, 0.54, l));
-          float nz = noise(px / (34.0 * uDpr));
-          float d = vUv.x * 0.6 + (1.0 - vUv.y) * 0.4;                           // the pen moves from the top left
-          float drawM = smoothstep(0.0, 0.05, uDraw * 1.4 - d - nz * 0.22);
-          float fillM = smoothstep(0.0, 0.12, uFill * 1.55 - vUv.y * 0.15 - (1.0 - vUv.y) * 0.75 - nz * 0.4);
-          float wipe = smoothstep(0.0, 0.06, uErase * 1.45 - vUv.x - nz * 0.3);
-          col = mix(col, tone, fillM);
-          col = mix(col, NAVY, edge * drawM * (1.0 - fillM * 0.7));
-          col = mix(col, sheet, wipe);
-        }
-        gl_FragColor = vec4(col, 1.0);
-      }`;
 
     let W = 1, H = 1, dpr = 1, curP = 0, last = -1, step = -1;
     let prog, U = {}, textures = [];
@@ -203,6 +206,7 @@ if (page && !reduce.matches) {
       if (i === cur) return;
       cur = i;
       items.forEach((it, k) => it.classList.toggle('is-on', k === i));
+      items[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));  // its face is drawn again
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
       count.textContent = pad(i);
     } };
@@ -227,6 +231,117 @@ if (page && !reduce.matches) {
       stage.style.setProperty('--act', ease((p - 0.72) / 0.18).toFixed(3));
     } };
   };
+
+  /* ---------- the small sheets: a photo drawn, then filled, when it comes into view (illoca) ----------
+     Departments, initiatives and the faces of the figures. One offscreen WebGL context draws each sheet
+     in turn and copies the frame onto that sheet's own 2D canvas, so any number of sheets costs one
+     context. A sheet plays on its first sight, and again when its tab or figure comes back
+     ("sheet:play"). The photo itself stays in the page, unseen, for screen readers. */
+  const sheets = () => {
+    const els = [...document.querySelectorAll('[data-sheet]')];
+    if (!els.length) return;
+    const off = document.createElement('canvas');
+    const gl = off.getContext('webgl', { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    if (!gl) return;                                                          // the static two tones stay
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const U = {};
+    ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    const tex = new Map();
+    const texOf = (img) => {
+      if (tex.has(img)) return tex.get(img);
+      if (!img.complete || !img.naturalWidth) return null;
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      const o = { t, w: img.naturalWidth, h: img.naturalHeight };
+      tex.set(img, o);
+      return o;
+    };
+    document.documentElement.classList.add('has-sheets');
+    const items = els.map((el, k) => ({ el, k, img: el.querySelector('img'), cv: el.querySelector('canvas'), xy: el.querySelector('[data-sheet-xy]'), t0: -1, lp: 0, seen: false }));
+
+    const render = (it) => {
+      const r = it.cv.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+      if (it.cv.width !== W || it.cv.height !== H) { it.cv.width = W; it.cv.height = H; }
+      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+      gl.viewport(0, 0, W, H);
+      const tx = texOf(it.img);
+      const lp = it.lp;
+      const zoom = 1 + 0.08 * ease(lp);
+      gl.uniform2f(U.uRes, W, H);
+      gl.uniform1f(U.uDpr, dpr * (it.el.classList.contains('t3-sheet--round') ? 0.6 : 0.8));
+      gl.uniform1f(U.uHas, tx ? 1 : 0);
+      if (tx) {
+        const ca = W / H, ia = tx.w / tx.h;
+        let sx = 1, sy = 1;
+        if (ia > ca) sx = ca / ia; else sy = ia / ca;
+        sx /= zoom; sy /= zoom;
+        gl.uniform2f(U.uScale, sx, sy);
+        gl.uniform2f(U.uOff, (1 - sx) / 2, (1 - sy) / 2);
+        gl.uniform2f(U.uTexel, 1 / tx.w, 1 / tx.h);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tx.t);
+        gl.uniform1i(U.uTex, 0);
+      }
+      gl.uniform1f(U.uDraw, ease(lp / 0.45));
+      gl.uniform1f(U.uFill, ease((lp - 0.35) / 0.55));
+      gl.uniform1f(U.uErase, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const ctx = it.ctx || (it.ctx = it.cv.getContext('2d'));
+      ctx.drawImage(off, 0, 0);
+      if (it.xy) it.xy.textContent = `X ${(it.k * 233.71 + lp * 188.4).toFixed(2)} · Y ${(402.6 - lp * 97.3).toFixed(2)} · ${Math.round(zoom * 100)}%`;
+    };
+    let raf = 0;
+    const loop = (now) => {
+      raf = 0;
+      let again = false;
+      items.forEach((it) => {
+        if (it.t0 < 0) return;
+        it.lp = clamp((now - it.t0) / 2600);
+        render(it);
+        if (it.lp < 1) again = true; else it.t0 = -1;
+      });
+      if (again) raf = requestAnimationFrame(loop);
+    };
+    const play = (it) => {
+      it.seen = true;
+      it.lp = 0;
+      it.t0 = performance.now();
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    const look = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const it = items.find((x) => x.el === e.target);
+      if (it && e.isIntersecting && !it.seen) play(it);
+    }), { threshold: 0.35 });
+    items.forEach((it) => {
+      it.img.loading = 'eager';
+      it.img.addEventListener('load', () => { if (it.t0 < 0) render(it); }, { once: true });
+      it.el.addEventListener('sheet:play', () => play(it));
+      look.observe(it.el);
+      render(it);                                                              // blank graph paper until it plays
+    });
+    let rt;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => items.forEach((it) => { if (it.t0 < 0) render(it); }), 150); });
+  };
+  sheets();
 
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
   const scenes = [trace(), stats(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));

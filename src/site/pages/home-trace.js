@@ -33,7 +33,7 @@ const phone = '<svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
 const PLACES = [
   { word: 'Courtrooms.', img: 'news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg', w: 800, h: 600 },
   { word: 'Prisons.', img: 'news/handcuffs-behind-my-fathers-back.jpg', w: 1600, h: 1131 },
-  { word: 'Military bases.', img: 'init-military.jpg', w: 1920, h: 1280 },
+  { word: 'Military bases.', img: 'news/military-chaplaincy-training-program-and-shabbaton.jpg', w: 1600, h: 1068 },
   { word: 'Kitchen tables.', img: 'story-2.jpg', w: 706, h: 1052 },
 ];
 
@@ -42,6 +42,15 @@ const PROMISES = picker.promises.filter(([, text]) => !text.includes('['));
 
 /* 5: the help page's own three steps, for a family */
 const STEPS = situations.find((s) => s.call && !s.call.some(([, t]) => t.includes('['))).call;
+
+/* A sheet of graph paper with a folder tab (illoca): src/trace.js draws its photo in lines, then fills
+   it in two tones, as it comes into view. Without WebGL or with reduced motion, the photo shows in two
+   tones (CSS). fig: the figure number, continuing the drawn scene's 01–04 */
+const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '' }) => `<figure class="t3-sheet ${cls}" data-sheet>
+              ${name ? `<span class="t3-sheet__tab" aria-hidden="true">Fig. ${String(fig).padStart(2, '0')} — ${name}</span>` : ''}
+              <span class="t3-sheet__paper"><img src="/img/${img}" alt="${alt}" loading="lazy" width="${w}" height="${h}" sizes="${sizes}" /><canvas aria-hidden="true"></canvas></span>
+              ${name ? '<span class="t3-sheet__xy" data-sheet-xy aria-hidden="true"></span>' : ''}
+            </figure>`;
 
 /* A mono pill hung on a dashed line (Coda) */
 const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
@@ -117,7 +126,7 @@ export const render = () =>
         <p class="t3-stats__count" aria-hidden="true"><span data-stats-count>01</span> / 0${IMPACT.length}</p>
         <svg class="t3-stats__arc" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M20 420 C 120 40, 880 40, 980 420" /></svg>
         <dl class="t3-stats__list">
-          ${IMPACT.map((f, i) => `<div class="t3-stat${i === 0 ? ' is-on' : ''}"><dt>${f.dt}</dt><dd>${f.dd}</dd></div>`).join('\n          ')}
+          ${IMPACT.map((f, i) => `<div class="t3-stat${i === 0 ? ' is-on' : ''}"><dt>${f.dt}</dt><dd>${sheet({ img: f.img, w: 320, h: 320, sizes: '168px', cls: 't3-sheet--round' })}<span class="t3-stat__num">${f.dd}</span></dd></div>`).join('\n          ')}
         </dl>
         <ol class="t3-stats__dots" aria-hidden="true">${IMPACT.map((_, i) => `<li${i === 0 ? ' class="is-on"' : ''}></li>`).join('')}</ol>
       </div>
@@ -149,7 +158,7 @@ export const render = () =>
         </div>
         <div class="t3-panels">
           ${DEPTS.map((d, i) => `<article class="t3-panel" id="t3-panel-${i}" role="tabpanel" aria-labelledby="t3-tab-${i}">
-            <img class="t3-panel__img" src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 50vw" style="--pos: ${d.pos}" />
+            ${sheet({ img: d.img, alt: d.alt, fig: 5 + i, name: d.name, sizes: '(max-width: 900px) 90vw, 50vw', cls: 't3-panel__sheet' })}
             <div class="t3-panel__text">
               <span class="t3-panel__n">0${i + 1} / 0${DEPTS.length}</span>
               <h3 class="t3-panel__name">${d.name}</h3>
@@ -170,7 +179,7 @@ export const render = () =>
         </div>
         <ul class="t3-inits__cards" role="list" data-in-group="120">
           ${INITIATIVES.map((c, i) => `<li class="t3-init t3-init--${i + 1}" data-in="up">
-            <span class="t3-badge" aria-hidden="true">0${i + 1}</span>
+            ${sheet({ img: c.img, alt: c.alt, fig: 5 + DEPTS.length + i, name: c.title, sizes: '(max-width: 900px) 90vw, 30vw', cls: 't3-init__sheet' })}
             <p class="t3-init__kicker">${c.cells[0]}</p>
             <h3 class="t3-init__name">${c.title}</h3>
             <p class="t3-init__text">${c.lead} ${c.rest}</p>
