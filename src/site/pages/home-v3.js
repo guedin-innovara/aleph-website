@@ -15,7 +15,7 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    5 Newsroom as a list of headlines, then a navy band: get help or give.
    Copy for the journey steps and bento tiles is written from the program descriptions already on the
    site (no invented people or quotes); Aleph to review. Styles: src/styles/home-v3.css (.page-v3). */
-export const route = 'opcion-3/index.html';
+export const route = 'opcion-3/anterior/index.html'; // kept for comparison when the new Option 3 "Trazo" (home-trace.js) took /opcion-3/
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
 const D = Object.fromEntries(DEPTS.map((d) => [d.name, d]));

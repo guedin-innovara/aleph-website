@@ -1,0 +1,280 @@
+/* Option 3 "Trazo" (/opcion-3/, src/site/pages/home-trace.js): the pinned scenes, the drawn places, the
+   department tabs. Runs only on .page-t3. The tabs work everywhere; the rest only with reduced motion
+   off, and the drawn scene only with WebGL. html.has-t3 turns the pinned layouts on
+   (src/styles/home-trace.css); without it every section is static.
+
+   The drawn scene (after illoca's illustrated desk): each place's real photo is read as a texture and
+   drawn in a fragment shader on graph paper, in three moves tied to the scroll: blue lines trace its
+   edges (a Sobel filter) across the sheet, then flat two-tone fills (navy, brand blue, paper) flood in
+   under them while the camera pushes in, then the sheet is wiped clean for the next place. */
+
+const page = document.querySelector('.page-t3');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Department tabs (Coda pill bar), WAI-ARIA tabs with arrow keys ---------- */
+const tabsRoot = page && document.querySelector('[data-t3-tabs]');
+if (tabsRoot) {
+  const list = tabsRoot.querySelector('[role="tablist"]');
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  list.hidden = false;
+  const select = (i, focus) => {
+    tabs.forEach((t, k) => {
+      const on = k === i;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
+      panels[k].classList.toggle('is-new', on);
+    });
+    if (focus) tabs[i].focus();
+    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  panels.forEach((p, k) => { p.hidden = k !== 0; });
+  tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+  list.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    select((to + tabs.length) % tabs.length, true);
+  });
+}
+
+if (page && !reduce.matches) {
+  document.documentElement.classList.add('has-t3');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const pad = (i) => String(i + 1).padStart(2, '0');
+  let vh = innerHeight;
+
+  /* ---------- 2: the drawn places (WebGL) ---------- */
+  const trace = () => {
+    const el = document.querySelector('[data-t3-trace]');
+    const canvas = el?.querySelector('[data-trace]');
+    if (!canvas) return null;
+    let gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false });
+    const places = [...el.querySelectorAll('.t3-trace__place')];
+    const count = el.querySelector('[data-trace-count]');
+    const fig = el.querySelector('[data-trace-fig]');
+    const name = el.querySelector('[data-trace-name]');
+    const xy = el.querySelector('[data-trace-xy]');
+    const imgs = [...el.querySelectorAll('.t3-trace__imgs img')];
+    const n = places.length;
+
+    const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+    const FS = `precision mediump float;
+      uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas;
+      varying vec2 vUv;
+      const vec3 PAPER = vec3(0.984, 0.980, 0.969);
+      const vec3 NAVY = vec3(0.051, 0.129, 0.282);
+      const vec3 BLUE = vec3(0.216, 0.357, 0.514);
+      float lum(vec2 uv){ return dot(texture2D(uTex, uv).rgb, vec3(0.299, 0.587, 0.114)); }
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
+      void main(){
+        vec2 px = vUv * uRes;
+        float cell = 28.0 * uDpr;
+        vec2 g = step(fract(px / cell), vec2(uDpr / cell));
+        vec3 sheet = mix(PAPER, mix(PAPER, BLUE, 0.13), max(g.x, g.y));        // graph paper
+        vec3 col = sheet;
+        if (uHas > 0.5) {
+          vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;
+          vec2 t = uTexel * 1.4;
+          float tl = lum(uv + vec2(-t.x, -t.y)), tc = lum(uv + vec2(0.0, -t.y)), tr = lum(uv + vec2(t.x, -t.y));
+          float ml = lum(uv + vec2(-t.x, 0.0)), mr = lum(uv + vec2(t.x, 0.0));
+          float bl = lum(uv + vec2(-t.x, t.y)), bc = lum(uv + vec2(0.0, t.y)), br = lum(uv + vec2(t.x, t.y));
+          float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+          float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+          float edge = smoothstep(0.16, 0.42, length(vec2(gx, gy)));            // the pen line
+          float l = (tl + tc + tr + ml + mr + bl + bc + br + lum(uv)) / 9.0;
+          vec3 tone = mix(NAVY, BLUE, smoothstep(0.2, 0.24, l));                 // three flat tones
+          tone = mix(tone, PAPER, smoothstep(0.5, 0.54, l));
+          float nz = noise(px / (34.0 * uDpr));
+          float d = vUv.x * 0.6 + (1.0 - vUv.y) * 0.4;                           // the pen moves from the top left
+          float drawM = smoothstep(0.0, 0.05, uDraw * 1.4 - d - nz * 0.22);
+          float fillM = smoothstep(0.0, 0.12, uFill * 1.55 - vUv.y * 0.15 - (1.0 - vUv.y) * 0.75 - nz * 0.4);
+          float wipe = smoothstep(0.0, 0.06, uErase * 1.45 - vUv.x - nz * 0.3);
+          col = mix(col, tone, fillM);
+          col = mix(col, NAVY, edge * drawM * (1.0 - fillM * 0.7));
+          col = mix(col, sheet, wipe);
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    let W = 1, H = 1, dpr = 1, curP = 0, last = -1, step = -1;
+    let prog, U = {}, textures = [];
+    if (gl) {
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) gl = null;
+    }
+    if (!gl) el.classList.add('no-gl');                                       // the static two-tone photos stay
+    if (gl) {
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+      /* the photos: loaded now (they sit hidden behind the canvas), uploaded once each */
+      imgs.forEach((img, i) => {
+        img.loading = 'eager';
+        const up = () => {
+          const t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+          textures[i] = { t, w: img.naturalWidth, h: img.naturalHeight };
+          last = -1; draw(curP);
+        };
+        if (img.complete && img.naturalWidth) up(); else img.addEventListener('load', up, { once: true });
+      });
+    }
+
+    const size = () => {
+      const r = canvas.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 1.25);
+      W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
+      if (gl) { canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+      last = -1;
+    };
+
+    function draw(p) {
+      curP = p;
+      const at = clamp(p) * n;
+      const i = Math.min(n - 1, Math.floor(at));
+      const lp = at - i;
+      if (i !== step) {
+        step = i;
+        places.forEach((pl, k) => pl.classList.toggle('is-on', k === i));
+        count.textContent = fig.textContent = pad(i);
+        name.textContent = places[i].textContent.replace('.', '');
+      }
+      const zoom = 1 + 0.14 * ease(lp);                                         // the camera pushes in
+      if (xy) xy.textContent = `X ${(i * 412.37 + lp * 236.1).toFixed(2)} · Y ${(318.9 - lp * 141.6 + i * 57.2).toFixed(2)} · ${Math.round(zoom * 100)}%`;
+      if (!gl || Math.abs(p - last) < 0.0004) return;
+      last = p;
+      const tx = textures[i];
+      gl.uniform2f(U.uRes, W, H);
+      gl.uniform1f(U.uDpr, dpr);
+      gl.uniform1f(U.uHas, tx ? 1 : 0);
+      if (tx) {
+        const ca = W / H, ia = tx.w / tx.h;
+        let sx = 1, sy = 1;                                                      // cover the sheet
+        if (ia > ca) sx = ca / ia; else sy = ia / ca;
+        sx /= zoom; sy /= zoom;
+        gl.uniform2f(U.uScale, sx, sy);
+        gl.uniform2f(U.uOff, (1 - sx) / 2 + 0.03 * lp * sx, (1 - sy) / 2 - 0.02 * lp * sy);
+        gl.uniform2f(U.uTexel, 1 / tx.w, 1 / tx.h);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tx.t);
+        gl.uniform1i(U.uTex, 0);
+      }
+      gl.uniform1f(U.uDraw, ease(lp / 0.38));
+      gl.uniform1f(U.uFill, ease((lp - 0.32) / 0.42));
+      gl.uniform1f(U.uErase, i < n - 1 ? ease((lp - 0.86) / 0.14) : 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    size();
+    draw(0);
+    return { el, fn: draw, size };
+  };
+
+  /* ---------- 4: one figure at a time ---------- */
+  const stats = () => {
+    const el = document.querySelector('[data-t3-stats]');
+    if (!el) return null;
+    const items = [...el.querySelectorAll('.t3-stat')];
+    const dots = [...el.querySelectorAll('.t3-stats__dots li')];
+    const count = el.querySelector('[data-stats-count]');
+    let cur = -1;
+    return { el, fn: (p) => {
+      const i = Math.min(items.length - 1, Math.floor(clamp(p) * items.length));
+      if (i === cur) return;
+      cur = i;
+      items.forEach((it, k) => it.classList.toggle('is-on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      count.textContent = pad(i);
+    } };
+  };
+
+  /* ---------- 8: the letter rises out of its envelope ---------- */
+  const letter = () => {
+    const el = document.querySelector('[data-t3-letter]');
+    const paper = el?.querySelector('[data-letter-paper]');
+    if (!paper) return null;
+    const back = el.querySelector('.t3-env--back');
+    const stage = el.querySelector('.t3-letter__stage');
+    return { el, fn: (p) => {
+      const open = ease(p / 0.25);                                               // the flap opens
+      const rise = ease((p - 0.2) / 0.55);                                       // then the letter comes out
+      const scene = paper.parentElement.offsetHeight;
+      const env = back.offsetHeight;
+      const top = Math.max(0, scene - paper.offsetHeight - 18);                  // fully out: its top meets the scene's
+      const inside = paper.offsetHeight - env * 0.55;                            // at rest only its top shows
+      paper.style.transform = `translate3d(0, ${(-top * rise + inside * (1 - rise)).toFixed(1)}px, 0) rotate(${((1 - rise) * -1.5).toFixed(2)}deg)`;
+      back.style.setProperty('--flap', (0.15 + 0.85 * open).toFixed(3));
+      stage.style.setProperty('--act', ease((p - 0.72) / 0.18).toFixed(3));
+    } };
+  };
+
+  /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
+  const scenes = [trace(), stats(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
+  const heroImg = document.querySelector('[data-t3-hero] img');
+  const heroText = document.querySelector('[data-t3-hero-text]');
+
+  const measure = () => {
+    vh = innerHeight;
+    scenes.forEach((s) => {
+      s.size?.();
+      s.top = s.el.getBoundingClientRect().top + scrollY;
+      s.len = Math.max(1, s.el.offsetHeight - vh);
+      s.p = -1;
+    });
+  };
+  let raf = 0;
+  const frame = () => {
+    raf = 0;
+    let moving = false;
+    /* hero: the photo settles and the words lift away as it scrolls off */
+    if (scrollY < vh * 1.2) {
+      const h = clamp(scrollY / vh);
+      heroImg.style.transform = `scale(${(1.08 - 0.08 * h).toFixed(4)}) translate3d(0, ${(h * 6).toFixed(2)}%, 0)`;
+      heroText.style.transform = `translate3d(0, ${(-h * 80).toFixed(1)}px, 0)`;
+      heroText.style.opacity = String(1 - ease(h / 0.7));
+    }
+    scenes.forEach((s) => {
+      if (!s.on && s.p >= 0) return;
+      s.t = clamp((scrollY - s.top) / s.len);
+      const next = s.p < 0 ? s.t : s.p + (s.t - s.p) * 0.12;
+      const p = Math.abs(s.t - next) < 0.0004 ? s.t : next;
+      if (p !== s.p) { s.p = p; s.fn(p); }
+      if (p !== s.t) moving = true;
+    });
+    if (moving) raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { const s = scenes.find((x) => x.el === e.target); if (s) s.on = e.isIntersecting; });
+    kick();
+  }, { rootMargin: '25% 0px' });
+  scenes.forEach((s) => seen.observe(s.el));
+
+  measure();
+  frame();
+  addEventListener('scroll', kick, { passive: true });
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); kick(); }, 120); });
+  addEventListener('load', () => { measure(); kick(); });
+  document.fonts?.ready.then(() => { measure(); kick(); });
+}

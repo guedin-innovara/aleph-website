@@ -1,0 +1,207 @@
+import { MOTION_HEAD } from '../motion-head.js';
+import { layout, chev, PHONE, TEL } from '../layout.js';
+import { picker, situations } from '../content/need-help.js';
+import { DEPTS, INITIATIVES, IMPACT } from './home.js';
+
+/* ALTERNATIVE HOME "Option 3" (/opcion-3/, Dec 8, 2026): "Trazo" (tracing). Built from the references
+   saved in the Mobbin collection "Aleph Help": Daylight (a full-bleed photo hero, a centred serif
+   title), Coda (mono pill labels hung on a dashed line, a figure shown one at a time on an arc, pill
+   tabs, colour cards), Humble (steps set as a staircase) and illoca (graph paper, a two-tone blue and
+   paper palette, the letter that slides out of its envelope, and the drawn scene). The previous
+   Option 3 ("Almanac") is kept at /opcion-3/anterior/.
+   1 Hero: the home's own photo full-bleed, the title centred over it, two actions.
+   2 Trazo, the signature scene (illoca): pinned; four real photos of the places Aleph shows up are
+     drawn as blue lines on tracing paper, then filled in flat two-tone, as the camera pushes in
+     (src/trace.js, WebGL). The place's name changes beside the frame.
+   3 The promise (Coda "The facts"): three cards, the help page's own lines.
+   4 Impact (Coda): one figure at a time on a dashed arc, pinned, with a counter and dots.
+   5 What happens when you call (Humble roadmap): three steps rising as a staircase, then the phone.
+   6 Departments (Coda pill tabs): a tab bar, one department at a time.
+   7 Initiatives (Coda cards): three colour cards.
+   8 The letter (illoca "An open letter"): on a navy band, Aleph's mission rises out of an envelope,
+     then the three actions.
+   Copy: everything is the site's own, except the headings "Where we show up" and "What happens when
+   you call", written for this layout (Aleph to review). Under reduced motion, without WebGL or
+   without JS, nothing pins: the scene shows the four photos in two tones and every list is static.
+   Styles: src/styles/home-trace.css (scoped to .page-t3). */
+export const route = 'opcion-3/index.html';
+
+const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
+const phone = '<svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>';
+
+/* 2: the places, each with a real photo; the photo is drawn and filled by src/trace.js */
+const PLACES = [
+  { word: 'Courtrooms.', img: 'news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg', w: 800, h: 600 },
+  { word: 'Prisons.', img: 'news/handcuffs-behind-my-fathers-back.jpg', w: 1600, h: 1131 },
+  { word: 'Military bases.', img: 'init-military.jpg', w: 1920, h: 1280 },
+  { word: 'Kitchen tables.', img: 'story-2.jpg', w: 706, h: 1052 },
+];
+
+/* 3: the help page's promises (the one still waiting for Aleph's wording stays out) */
+const PROMISES = picker.promises.filter(([, text]) => !text.includes('['));
+
+/* 5: the help page's own three steps, for a family */
+const STEPS = situations.find((s) => s.call && !s.call.some(([, t]) => t.includes('['))).call;
+
+/* A mono pill hung on a dashed line (Coda) */
+const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
+
+export const render = () =>
+  layout({
+    title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
+    description: 'Alternative homepage layout for review. Not linked from the site.',
+    bodyClass: 'page-t3',
+    label: 'Home',
+    current: '/',
+    head: MOTION_HEAD,
+    main: `
+    <!-- 1 HERO -->
+    <section class="t3-hero" aria-labelledby="t3-title">
+      <div class="t3-hero__media" data-t3-hero>
+        <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
+      </div>
+      <div class="t3-hero__inner container" data-t3-hero-text>
+        <p class="t3-hero__kicker">Since 1981 · Free and confidential</p>
+        <h1 class="t3-hero__title" id="t3-title">No one alone.<br />No one forgotten.</h1>
+        <p class="t3-hero__lede">Aleph cares for people who are cut off from their communities: in prison, in the military, and in crisis. And for the families who wait for them at home.</p>
+        <div class="t3-hero__actions">
+          <a class="btn t3-btn-light" href="/i-need-help/">Get help now ${chev}</a>
+          <a class="btn t3-btn-ghost" href="/i-want-to-help/">I want to help ${chev}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 TRAZO: the places, drawn -->
+    <section class="t3-trace" data-t3-trace style="--n: ${PLACES.length}" aria-labelledby="t3-trace-title">
+      <div class="t3-trace__stage">
+        <div class="t3-trace__text">
+          ${pill('Where we show up')}
+          <h2 class="t3-trace__places" id="t3-trace-title">
+            ${PLACES.map((p, i) => `<span class="t3-trace__place${i === 0 ? ' is-on' : ''}">${p.word}</span>`).join('\n            ')}
+          </h2>
+          <p class="t3-trace__mission">For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases and kitchen tables.</p>
+          <a class="t3-link" href="/about/">Read our story ${arrow}</a>
+          <p class="t3-trace__count" aria-hidden="true"><span data-trace-count>01</span> / 0${PLACES.length}</p>
+        </div>
+        <figure class="t3-trace__frame" aria-hidden="true">
+          <span class="t3-trace__tab">Fig. <span data-trace-fig>01</span> — <span data-trace-name>${PLACES[0].word.replace('.', '')}</span></span>
+          <div class="t3-trace__sheet">
+            <canvas class="t3-trace__canvas" data-trace></canvas>
+            <div class="t3-trace__imgs">
+              ${PLACES.map((p) => `<span class="t3-trace__ph"><img src="/img/${p.img}" alt="" loading="lazy" width="${p.w}" height="${p.h}" sizes="(max-width: 900px) 90vw, 55vw" /></span>`).join('\n              ')}
+            </div>
+          </div>
+          <span class="t3-trace__xy" data-trace-xy>X 0.00 · Y 0.00</span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3 THE PROMISE -->
+    <section class="t3-facts" aria-labelledby="t3-facts-title">
+      <div class="container">
+        <div class="t3-head" data-in-group="90">
+          ${pill('Our promise')}
+          <h2 class="t3-h2" id="t3-facts-title" data-in="up">Free and confidential. <span class="t3-soft">For anyone.</span></h2>
+        </div>
+        <ul class="t3-facts__cards" role="list" data-in-group="110">
+          ${PROMISES.map(([title, text], i) => `<li class="t3-fact" data-in="up"><span class="t3-badge" aria-hidden="true">0${i + 1}</span><p class="t3-fact__title">${title}</p><p class="t3-fact__text">${text}</p></li>`).join('\n          ')}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 IMPACT, ONE FIGURE AT A TIME -->
+    <section class="t3-stats" data-t3-stats style="--n: ${IMPACT.length}" aria-labelledby="t3-stats-title">
+      <div class="t3-stats__stage">
+        ${pill('Every number is a person', 't3-stats__pill')}
+        <h2 class="visually-hidden" id="t3-stats-title">Impact</h2>
+        <p class="t3-stats__count" aria-hidden="true"><span data-stats-count>01</span> / 0${IMPACT.length}</p>
+        <svg class="t3-stats__arc" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M20 420 C 120 40, 880 40, 980 420" /></svg>
+        <dl class="t3-stats__list">
+          ${IMPACT.map((f, i) => `<div class="t3-stat${i === 0 ? ' is-on' : ''}"><dt>${f.dt}</dt><dd>${f.dd}</dd></div>`).join('\n          ')}
+        </dl>
+        <ol class="t3-stats__dots" aria-hidden="true">${IMPACT.map((_, i) => `<li${i === 0 ? ' class="is-on"' : ''}></li>`).join('')}</ol>
+      </div>
+    </section>
+
+    <!-- 5 WHAT HAPPENS WHEN YOU CALL -->
+    <section class="t3-call" aria-labelledby="t3-call-title">
+      <div class="container">
+        <div class="t3-head" data-in-group="90">
+          ${pill('Talk to us')}
+          <h2 class="t3-h2" id="t3-call-title" data-in="up">What happens <span class="t3-soft">when you call</span></h2>
+        </div>
+        <ol class="t3-stairs" role="list" data-in-group="140">
+          ${STEPS.map(([title, text], i) => `<li class="t3-stair" data-in="up" style="--i: ${i}"><span class="t3-stair__rule" aria-hidden="true"></span><span class="t3-stair__n">Step ${i + 1}</span><p class="t3-stair__title">${title}</p><p class="t3-stair__text">${text}</p></li>`).join('\n          ')}
+          <li class="t3-stair t3-stair--call" data-in="up" style="--i: ${STEPS.length}"><span class="t3-stair__n">Free and confidential</span><p class="t3-stair__title">Call us</p><a class="btn t3-btn-light" href="${TEL}">${phone} ${PHONE}</a><a class="t3-link t3-link--light" href="/i-need-help/">${picker.title} ${arrow}</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6 DEPARTMENTS, PILL TABS -->
+    <section class="t3-depts" data-t3-tabs aria-labelledby="t3-depts-title">
+      <div class="container">
+        <div class="t3-head">
+          ${pill('Our departments')}
+          <h2 class="t3-h2" id="t3-depts-title">Seven ways <span class="t3-soft">we stand beside people</span></h2>
+        </div>
+        <div class="t3-tabs" role="tablist" aria-label="Departments" hidden>
+          ${DEPTS.map((d, i) => `<button class="t3-tab" type="button" role="tab" id="t3-tab-${i}" aria-controls="t3-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${d.name}</button>`).join('\n          ')}
+        </div>
+        <div class="t3-panels">
+          ${DEPTS.map((d, i) => `<article class="t3-panel" id="t3-panel-${i}" role="tabpanel" aria-labelledby="t3-tab-${i}">
+            <img class="t3-panel__img" src="/img/${d.img}" alt="${d.alt}" loading="lazy" width="960" height="640" sizes="(max-width: 900px) 90vw, 50vw" style="--pos: ${d.pos}" />
+            <div class="t3-panel__text">
+              <span class="t3-panel__n">0${i + 1} / 0${DEPTS.length}</span>
+              <h3 class="t3-panel__name">${d.name}</h3>
+              <p class="t3-panel__desc">${d.desc}</p>
+              <a class="btn btn--secondary btn--sm" href="${d.href}">Learn more ${chev}<span class="visually-hidden"> about ${d.name}</span></a>
+            </div>
+          </article>`).join('\n          ')}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 INITIATIVES, COLOUR CARDS -->
+    <section class="t3-inits" aria-labelledby="t3-inits-title">
+      <div class="container">
+        <div class="t3-head" data-in-group="90">
+          ${pill('Our initiatives')}
+          <h2 class="t3-h2" id="t3-inits-title" data-in="up">Focused care. <span class="t3-soft">Shared purpose.</span></h2>
+        </div>
+        <ul class="t3-inits__cards" role="list" data-in-group="120">
+          ${INITIATIVES.map((c, i) => `<li class="t3-init t3-init--${i + 1}" data-in="up">
+            <span class="t3-badge" aria-hidden="true">0${i + 1}</span>
+            <p class="t3-init__kicker">${c.cells[0]}</p>
+            <h3 class="t3-init__name">${c.title}</h3>
+            <p class="t3-init__text">${c.lead} ${c.rest}</p>
+            ${c.href ? `<a class="t3-init__go" href="${c.href}" target="_blank" rel="noopener">${c.cta} ${arrow}<span class="visually-hidden"> (opens in a new tab)</span></a>` : '<p class="t3-init__soon">Launching soon</p>'}
+          </li>`).join('\n          ')}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 THE LETTER -->
+    <section class="t3-letter" data-t3-letter aria-labelledby="t3-letter-title">
+      <div class="t3-letter__stage">
+        <div class="t3-letter__head">
+          ${pill('Since 1981', 't3-pill--light')}
+          <h2 class="t3-letter__title" id="t3-letter-title">Our mission</h2>
+        </div>
+        <div class="t3-letter__scene">
+          <div class="t3-env t3-env--back" aria-hidden="true"></div>
+          <div class="t3-paper" data-letter-paper>
+            <p>Aleph addresses the religious, educational and spiritual needs of people isolated from their community, advocates for their civil and religious rights, and supports the families left to fend for themselves at home.</p>
+            <p>We are committed to criminal justice reform and to reducing recidivism, through prevention education, faith-based rehabilitation, reentry assistance, alternative sentencing guidance, and policy research.</p>
+            <p class="t3-paper__sign">Aleph Institute</p>
+          </div>
+          <div class="t3-env t3-env--front" aria-hidden="true"></div>
+        </div>
+        <div class="t3-letter__actions">
+          <a class="btn btn--donate" href="/give/">Donate ${chev}</a>
+          <a class="btn t3-btn-ghost" href="/i-want-to-help/volunteer/">Volunteer ${chev}</a>
+          <a class="btn t3-btn-light" href="/i-need-help/">Get help now ${chev}</a>
+        </div>
+      </div>
+    </section>
+`,
+  });

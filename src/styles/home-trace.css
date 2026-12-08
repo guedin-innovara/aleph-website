@@ -1,0 +1,252 @@
+/* ALTERNATIVE HOME "Option 3" — "Trazo" (/opcion-3/; markup in src/site/pages/home-trace.js, motion in
+   src/trace.js). Scoped to .page-t3. Brand tokens only: paper, navy and brand blue as illoca's two tones,
+   coral for the one warm mark. Graph paper behind the drawn scene and the letter. Seven elements or
+   fewer per view. The pinned layouts apply only under html.has-t3 (src/trace.js running, reduced
+   motion off); without it every section is a plain static layout. */
+
+.page-t3 {
+  --t3-grid: rgb(55 91 131 / 0.09);
+  --t3-grid-dark: rgb(255 255 255 / 0.06);
+  --t3-top: 112px;
+  --t3-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-t3 main { background: var(--color-bg); overflow-x: clip; }
+.page-t3 main picture { display: contents; }
+.page-t3 main source { display: none; }
+.page-t3 .icon { width: 16px; height: 16px; flex: none; }
+.page-t3 img { object-fit: cover; object-position: var(--pos, 50% 50%); }
+
+
+/* A mono pill hung on a dashed line (Coda "The facts") */
+.t3-pill { display: grid; justify-items: center; margin: 0; }
+.t3-pill span {
+  display: inline-block; padding: 5px 12px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px currentColor;
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3;
+}
+.t3-pill::after { content: ""; width: 0; height: 26px; border-left: 1px dashed currentColor; opacity: 0.6; }
+.t3-pill--light { color: #fff; }
+
+.t3-head { display: grid; justify-items: center; gap: var(--space-3); text-align: center; margin-bottom: var(--space-8); }
+.t3-h2 { margin: 0; max-width: 18ch; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance; color: var(--color-text); }
+.t3-soft { color: var(--color-text-2); }
+.t3-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; font-weight: 600; color: var(--color-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.t3-link .icon { transition: transform 300ms var(--t3-ease); }
+.t3-link:hover .icon { transform: translateX(4px); }
+.t3-link--light { color: #fff; }
+.t3-badge { display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding-inline: 6px; border-radius: 8px; box-shadow: inset 0 0 0 1px currentColor; font-family: var(--font-mono); font-size: var(--text-xs); }
+
+/* Buttons over the photo and the navy band */
+.t3-btn-light { background: var(--color-bg); color: var(--color-brand-dark); }
+.t3-btn-light:hover { background: #fff; }
+.t3-btn-ghost { color: #fff; background: rgb(13 33 72 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } /* its own navy: white text holds 4.5:1 over any part of the photo */
+.t3-btn-ghost:hover { background: #fff; color: var(--color-brand-dark); }
+.t3-btn-light:focus-visible, .t3-btn-ghost:focus-visible { outline-color: #fff; }
+
+/* Header: white over the photo, paper once it turns solid (components.css) */
+body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6); background: transparent; }
+
+/* ---------- 1 Hero (Daylight) ---------- */
+.t3-hero { position: relative; display: grid; place-items: center; min-height: max(640px, 100svh); overflow: hidden; color: #fff; text-align: center; isolation: isolate; }
+.t3-hero__media { position: absolute; inset: 0; z-index: -1; }
+.t3-hero__media img { width: 100%; height: 100%; --pos: 50% 40%; }
+.t3-hero__media::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(60% 55% at 50% 52%, rgb(13 33 72 / 0.5), transparent 75%),
+  linear-gradient(rgb(13 33 72 / 0.45), rgb(13 33 72 / 0.15) 35%, rgb(13 33 72 / 0.6)); }
+.t3-hero__inner { display: grid; justify-items: center; gap: var(--space-5); padding-block: var(--t3-top) var(--space-9); }
+.t3-hero__kicker { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(255 255 255 / 0.85); }
+.t3-hero__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 1.1rem + 6.2vw, 7.25rem); line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 2px 30px rgb(13 33 72 / 0.35); }
+.t3-hero__lede { margin: 0; max-width: 44ch; font-size: var(--text-lg); line-height: 1.5; color: rgb(255 255 255 / 0.92); }
+.t3-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); }
+
+/* ---------- 2 Trazo (illoca) ---------- */
+.t3-trace__stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding: var(--space-section) var(--gutter); }
+/* graph paper (illoca) */
+.t3-trace { background-color: var(--color-bg); background-image: linear-gradient(var(--t3-grid) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid) 1px, transparent 1px); background-size: 28px 28px; }
+.t3-trace__text { display: grid; justify-items: start; gap: var(--space-5); }
+.t3-trace__text .t3-pill { justify-items: start; }
+.t3-trace__text .t3-pill::after { margin-left: 18px; }
+.t3-trace__places { display: grid; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; color: var(--color-brand-dark); }
+.t3-trace__mission { margin: 0; max-width: 36ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-text-2); }
+.t3-trace__count { display: none; margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
+.t3-trace__frame { position: relative; margin: 0; padding-top: 34px; }
+.t3-trace__tab {
+  position: absolute; top: 0; left: 24px; height: 35px; padding: 8px 16px 0; border-radius: 12px 12px 0 0;
+  background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line);
+  clip-path: inset(-2px -2px 1px -2px);
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-2);
+}
+.t3-trace__sheet { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-media); background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line), 0 40px 80px -40px rgb(13 33 72 / 0.35); overflow: hidden; }
+.t3-trace__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.t3-trace__xy { position: absolute; right: 4px; bottom: -28px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-2); display: none; }
+/* Static: the four places in two tones (blue and paper) */
+.t3-trace__imgs { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; }
+.t3-trace__ph { display: block; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-brand); }
+.t3-trace__ph img { display: block; width: 100%; height: 100%; filter: grayscale(1) contrast(1.25) brightness(1.08); mix-blend-mode: screen; }
+
+/* ---------- 3 Promise (Coda) ---------- */
+.t3-facts { padding-block: var(--space-section); }
+.t3-facts__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.t3-fact { display: grid; align-content: end; gap: var(--space-2); min-height: 260px; padding: var(--space-6); border-radius: var(--radius-card); background: color-mix(in srgb, var(--color-teal) 26%, var(--color-bg)); color: var(--color-brand-dark); position: relative; }
+.t3-fact .t3-badge { position: absolute; top: var(--space-5); right: var(--space-5); }
+.t3-fact__title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.05; letter-spacing: -0.02em; }
+.t3-fact__text { margin: 0; max-width: 30ch; font-size: var(--text-md); line-height: 1.5; color: var(--color-text); }
+
+/* ---------- 4 Impact (Coda) ---------- */
+.t3-stats__stage { position: relative; display: grid; justify-items: center; gap: var(--space-6); padding: var(--space-section) var(--gutter); text-align: center; }
+.t3-stats__count, .t3-stats__dots, .t3-stats__arc { display: none; }
+.t3-stats__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); width: 100%; max-width: var(--container); margin: 0; }
+.t3-stat { display: flex; flex-direction: column-reverse; gap: var(--space-2); }
+.t3-stat dd { margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 1.5rem + 4vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-brand-dark); }
+.t3-stat dt { font-size: var(--text-md); color: var(--color-text-2); }
+
+/* ---------- 5 When you call (Humble) ---------- */
+.t3-call { padding-block: var(--space-section); }
+.t3-stairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: var(--space-3); margin: 0; padding: var(--space-6) var(--space-6) 0; list-style: none; border-radius: var(--radius-card); background: var(--color-shell); overflow: hidden; }
+.t3-stair { display: grid; align-content: start; gap: var(--space-2); min-height: calc(380px - var(--i) * 64px); padding: var(--space-6); border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }
+.t3-stair__rule { position: relative; display: block; height: 56px; margin-bottom: var(--space-3); background: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.6px) 8px 100% / 14px 8px repeat-x; }
+.t3-stair__rule::before { content: ""; position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-coral-deep); }
+.t3-stair__rule::after { content: ""; position: absolute; left: 3.5px; top: 8px; bottom: 0; border-left: 1px solid var(--color-coral-deep); }
+.t3-stair__n { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-2); }
+.t3-stair__title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.1; }
+.t3-stair__text { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-2); }
+.t3-stair--call { align-content: end; justify-items: start; gap: var(--space-4); background: var(--color-brand-dark); color: #fff; box-shadow: none; }
+.t3-stair--call .t3-stair__n { color: rgb(255 255 255 / 0.75); }
+
+/* ---------- 6 Departments (Coda pill tabs) ---------- */
+.t3-depts { padding-block: var(--space-section); }
+.t3-tabs { display: flex; gap: 4px; width: fit-content; max-width: 100%; margin: 0 auto var(--space-7); padding: 4px; border-radius: var(--radius-full); background: var(--color-shell); overflow-x: auto; scrollbar-width: none; }
+.t3-tabs::-webkit-scrollbar { display: none; }
+.t3-tab { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: transparent; font: 500 var(--text-sm) / 1 var(--font-body); color: var(--color-text); cursor: pointer; transition: background-color 300ms var(--t3-ease), color 300ms var(--t3-ease); }
+.t3-tab:hover { background: rgb(13 33 72 / 0.06); }
+.t3-tab[aria-selected="true"] { background: var(--color-brand-dark); color: #fff; }
+.t3-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.t3-panels { display: grid; gap: var(--space-8); }
+.t3-panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: center; }
+.t3-panel[hidden] { display: none; }
+.t3-panel__img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: var(--radius-media); background: var(--color-placeholder); }
+.t3-panel__text { display: grid; justify-items: start; gap: var(--space-3); }
+.t3-panel__n { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
+.t3-panel__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1.02; letter-spacing: -0.02em; }
+.t3-panel__desc { margin: 0 0 var(--space-3); max-width: 34ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-text-2); }
+
+/* ---------- 7 Initiatives (Coda colour cards) ---------- */
+.t3-inits { padding-block: var(--space-section); }
+.t3-inits__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.t3-init { position: relative; display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-height: 400px; padding: var(--space-7) var(--space-6); border-radius: var(--radius-card); color: #fff; }
+.t3-init--1 { background: var(--color-brand-dark); }
+.t3-init--2 { background: var(--color-brand); }
+.t3-init--3 { background: var(--color-surface-dark); }
+.t3-init .t3-badge { position: absolute; top: var(--space-6); right: var(--space-6); color: rgb(255 255 255 / 0.85); }
+.t3-init__kicker { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
+.t3-init__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-3xl); line-height: 1.05; }
+.t3-init__text { margin: 0; flex: 1; font-size: var(--text-md); line-height: 1.55; color: rgb(255 255 255 / 0.85); }
+.t3-init__go { align-self: end; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; margin-top: auto; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 5px; }
+.t3-init__soon { align-self: end; margin: auto 0 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.78); }
+.t3-init { grid-template-rows: auto auto auto 1fr auto; }
+
+/* ---------- 8 The letter (illoca) ---------- */
+.t3-letter { background-color: var(--color-brand-dark); background-image: linear-gradient(var(--t3-grid-dark) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid-dark) 1px, transparent 1px); background-size: 28px 28px; color: #fff; }
+.t3-letter__stage { display: grid; justify-items: center; gap: var(--space-7); padding: var(--space-section) var(--gutter); text-align: center; }
+.t3-letter__head { display: grid; justify-items: center; gap: var(--space-3); }
+.t3-letter__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 1.2rem + 4vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
+.t3-letter__scene { position: relative; display: grid; justify-items: center; width: min(640px, 100%); }
+.t3-env { display: none; }
+.t3-paper { position: relative; z-index: 1; width: min(560px, 100%); padding: var(--space-7) var(--space-7) var(--space-6); border-radius: 6px; background: var(--color-bg); color: var(--color-text); text-align: left; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5); }
+.t3-paper p { margin: 0 0 var(--space-4); font-size: var(--text-md); line-height: 1.6; }
+.t3-paper__sign { margin: var(--space-5) 0 0 !important; font-family: var(--font-display); font-size: var(--text-xl) !important; font-style: italic; color: var(--color-brand-dark); }
+.t3-letter__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* =================== Motion: only while src/trace.js runs =================== */
+.has-t3 .t3-hero__media img { transform: scale(1.08); will-change: transform; }
+
+/* 2: pinned, the canvas draws the places */
+.has-t3 .t3-trace { height: calc(var(--n) * 90svh + 100svh); }
+.has-t3 .t3-trace__stage { position: sticky; top: 0; height: 100svh; padding-block: var(--t3-top) var(--space-7); }
+.has-t3 .t3-trace__places { grid-template-areas: "p"; }
+.has-t3 .t3-trace__place { grid-area: p; opacity: 0; transform: translateY(0.35em); filter: blur(6px); transition: opacity 500ms var(--t3-ease), transform 800ms var(--t3-ease), filter 600ms var(--t3-ease); }
+.has-t3 .t3-trace__place.is-on { opacity: 1; transform: none; filter: none; }
+.has-t3 .t3-trace__count, .has-t3 .t3-trace__xy { display: block; }
+.has-t3 .t3-trace__canvas { display: block; }
+.has-t3 .t3-trace__imgs { visibility: hidden; }
+.has-t3 .t3-trace.no-gl .t3-trace__canvas { display: none; }
+.has-t3 .t3-trace.no-gl .t3-trace__imgs { visibility: visible; }
+
+/* 4: pinned, one figure at a time on the arc */
+.has-t3 .t3-stats { height: calc(var(--n) * 70svh + 100svh); }
+.has-t3 .t3-stats__stage { position: sticky; top: 0; height: 100svh; align-content: center; padding-block: var(--t3-top) var(--space-7); grid-template-rows: auto 1fr; }
+.has-t3 .t3-stats__count { display: block; position: absolute; left: var(--gutter); top: 50%; margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-2); }
+.has-t3 .t3-stats__arc { display: block; position: absolute; left: 50%; top: 30%; width: min(1100px, 84vw); height: 56svh; transform: translateX(-50%); overflow: visible; }
+.has-t3 .t3-stats__arc path { fill: none; stroke: var(--color-text-2); stroke-width: 1.2; stroke-dasharray: 5 7; vector-effect: non-scaling-stroke; opacity: 0.55; }
+.has-t3 .t3-stats__dots { display: grid; gap: 10px; position: absolute; right: var(--gutter); top: 50%; margin: 0; padding: 0; list-style: none; transform: translateY(-50%); }
+.has-t3 .t3-stats__dots li { width: 7px; height: 7px; border-radius: 50%; background: var(--color-line); transition: background-color 300ms; }
+.has-t3 .t3-stats__dots li.is-on { background: var(--color-text); }
+.has-t3 .t3-stats__list { display: grid; grid-template-columns: 1fr; grid-template-areas: "s"; align-self: center; }
+.has-t3 .t3-stat { grid-area: s; align-items: center; gap: var(--space-4); opacity: 0; transition: opacity 400ms var(--t3-ease); }
+.has-t3 .t3-stat.is-on { opacity: 1; }
+.has-t3 .t3-stat dd { font-size: clamp(5rem, 2rem + 11vw, 13rem); transform: translateY(18%) scale(0.92); filter: blur(8px); transition: transform 900ms var(--t3-ease), filter 700ms var(--t3-ease); }
+.has-t3 .t3-stat.is-on dd { transform: none; filter: none; }
+.has-t3 .t3-stat dt { font-size: var(--text-xl); color: var(--color-text); max-width: 24ch; }
+
+/* 5: the staircase rises step by step (motion.js data-in) */
+.has-motion .t3-stair[data-in]:not(.is-in) { transform: translateY(70px); }
+
+/* 6: switching panels */
+.has-t3 .t3-panel.is-new .t3-panel__img { animation: t3-in 900ms var(--t3-ease) both; }
+.has-t3 .t3-panel.is-new .t3-panel__text > * { animation: t3-up 700ms var(--t3-ease) both; }
+.has-t3 .t3-panel.is-new .t3-panel__text > :nth-child(2) { animation-delay: 60ms; }
+.has-t3 .t3-panel.is-new .t3-panel__text > :nth-child(3) { animation-delay: 120ms; }
+.has-t3 .t3-panel.is-new .t3-panel__text > :nth-child(4) { animation-delay: 180ms; }
+@keyframes t3-in { from { clip-path: inset(0 0 100% 0 round var(--radius-media)); transform: scale(1.06); } to { clip-path: inset(0 0 0 0 round var(--radius-media)); transform: none; } }
+@keyframes t3-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* 8: pinned, the letter rises out of its envelope */
+.has-t3 .t3-letter { height: 230svh; }
+.has-t3 .t3-letter__stage { position: sticky; top: 0; height: 100svh; align-content: center; gap: var(--space-5); padding-block: 88px var(--space-6); grid-template-rows: auto 1fr auto; }
+.has-t3 .t3-letter__scene { align-self: stretch; align-items: end; min-height: 0; clip-path: inset(-100vh -100vw 0 -100vw); } /* the letter hides inside the envelope */
+.has-t3 .t3-env { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: min(220px, 26svh); }
+.has-t3 .t3-env--back { z-index: 0; background: #d8cdb5; border-radius: 6px; }
+.has-t3 .t3-env--back::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 70%; background: #cfc2a6; clip-path: polygon(0 100%, 50% 0, 100% 100%); transform-origin: 50% 100%; transform: scaleY(var(--flap, 1)); }
+.has-t3 .t3-env--front { z-index: 2; background: #e6dcc6; border-radius: 0 0 6px 6px; clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.06); }
+.has-t3 .t3-paper { position: absolute; left: 50%; bottom: 18px; width: min(540px, 88%); padding: var(--space-6); translate: -50% 0; will-change: transform; }
+.has-t3 .t3-paper p { font-size: var(--text-sm); }
+.has-t3 .t3-letter__actions { opacity: var(--act, 0); transform: translateY(calc((1 - var(--act, 0)) * 16px)); }
+
+@media (max-width: 900px) {
+  .page-t3 { --t3-top: 96px; }
+  .t3-trace__stage, .t3-panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .t3-facts__cards, .t3-inits__cards { grid-template-columns: minmax(0, 1fr); }
+  .t3-fact { min-height: 0; padding-top: var(--space-9); }
+  .t3-stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t3-stairs { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-3); }
+  .t3-stair { min-height: 0; border-radius: var(--radius-card); margin-left: calc(var(--i) * 14px); }
+  .t3-stair__rule { height: 32px; }
+  .t3-init { min-height: 0; }
+  .t3-tabs { justify-content: flex-start; width: auto; margin-inline: calc(var(--gutter) * -1); border-radius: 0; padding-inline: var(--gutter); background: transparent; }
+  .t3-tab { background: var(--color-shell); }
+  .has-t3 .t3-trace__stage { grid-template-rows: auto 1fr; align-content: start; gap: var(--space-5); }
+  .has-t3 .t3-trace__text { order: 2; gap: var(--space-3); }
+  .has-t3 .t3-trace__mission, .has-t3 .t3-trace__text .t3-link { display: none; }
+  .has-t3 .t3-trace__text .t3-pill { display: none; }
+  .has-t3 .t3-trace__frame { order: 1; }
+  .has-t3 .t3-trace__places { font-size: clamp(2.25rem, 1rem + 6vw, 3.25rem); }
+  .has-t3 .t3-stats__count { top: var(--t3-top); }
+  .has-t3 .t3-stats__dots { top: auto; bottom: var(--space-7); left: 50%; right: auto; grid-auto-flow: column; transform: translateX(-50%); }
+  .has-t3 .t3-stats__arc { top: 34%; width: 120vw; height: 40svh; }
+  .has-t3 .t3-paper { padding: var(--space-5); }
+  .has-t3 .t3-paper p { font-size: var(--text-xs); line-height: 1.5; }
+  .has-t3 .t3-env { height: 22svh; }
+}
+@media (max-width: 900px) {
+  .has-t3 .t3-stats__count { display: none; } /* the dots say it; the pill holds the top */
+}
+@media (max-width: 600px) {
+  .t3-stats__list { grid-template-columns: minmax(0, 1fr); }
+  /* phones: the whole letter cannot come out of an envelope this narrow, so it is simply there */
+  .has-t3 .t3-letter { height: auto; }
+  .has-t3 .t3-letter__stage { position: static; height: auto; padding-block: var(--space-section); grid-template-rows: none; }
+  .has-t3 .t3-letter__scene { clip-path: none; }
+  .has-t3 .t3-env { display: none; }
+  .has-t3 .t3-paper { position: relative; left: auto; bottom: auto; width: 100%; translate: none; transform: none !important; }
+  .has-t3 .t3-paper p { font-size: var(--text-sm); line-height: 1.6; }
+  .has-t3 .t3-letter__actions { --act: 1; }
+}
