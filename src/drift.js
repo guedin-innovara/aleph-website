@@ -23,6 +23,11 @@ function start(canvas) {
   document.documentElement.classList.add('has-drift');
 
   const stage = canvas.closest('.s2-a__stage') || canvas.parentElement;
+  const PAD = 14; // px of clear space kept around the words and buttons
+  const rng = document.createRange();  // the words themselves, not their full-width blocks
+  const box = (el) => (el.matches('.btn, .s2-a__pause, .site-header *') ? el.getBoundingClientRect() : (rng.selectNodeContents(el), rng.getBoundingClientRect()));
+  const guards = [...stage.querySelectorAll('.s2-a__kicker, .s2-a__l, .s2-a__r, .s2-a__actions .btn, .s2-a__pause'),
+    ...document.querySelectorAll('.site-header__bar > a, .site-header__actions > *')]; // the header floats over the photos too
   const toggle = document.querySelector('[data-drift-toggle]');
   const phone = () => innerWidth <= 700;
   let raf = 0, last = 0, visible = true, paused = false, clock = 0;
@@ -228,6 +233,10 @@ function start(canvas) {
     const speed = SPEED * (1 + Math.min(boost, 8) * 1.5) * (1 - Math.min(1, go * 3)); // the stream holds still while they assemble
     const live = [];
     let order = 0;
+    /* the words and buttons stay clear: a photo fades as it starts to cover them (contrast, WCAG 1.4.3) */
+    const sr = stage.getBoundingClientRect();
+    const keep = guards.map(box).filter((b) => b.width && b.height)
+      .map((b) => [b.left - sr.left - PAD, b.top - sr.top - PAD, b.right - sr.left + PAD, b.bottom - sr.top + PAD]);
     cards.forEach((c) => {
       const tx = textures[c.i];
       if (!tx) return;
@@ -254,6 +263,17 @@ function start(canvas) {
       let ry = Math.sin(t * 0.35 + c.ph * 1.3) * 0.16;
       let rx = Math.cos(t * 0.31 + c.ph) * 0.1;
       let w = size * CARD, h = size, m = 0;
+      if (keep.length && z < 0) {
+        const k = D / -z, cx = W / 2 + sx * W / 2, cy = H / 2 - sy * H / 2;
+        const hw = (w * Math.abs(Math.cos(rz)) + h * Math.abs(Math.sin(rz))) * k / 2;
+        const hh = (h * Math.abs(Math.cos(rz)) + w * Math.abs(Math.sin(rz))) * k / 2;
+        let cover = 0;
+        keep.forEach(([l, t, r2, b]) => {
+          const ix = Math.min(cx + hw, r2) - Math.max(cx - hw, l), iy = Math.min(cy + hh, b) - Math.max(cy - hh, t);
+          if (ix > 0 && iy > 0) cover += (ix * iy) / (4 * hw * hh);
+        });
+        alpha *= 1 - Math.min(1, cover / 0.15);             // gone before it covers a sixth of itself
+      }
 
       /* ---- the scroll: a photo on screen flies to its own slot in the wall; the others fade ---- */
       if (go > 0) {
