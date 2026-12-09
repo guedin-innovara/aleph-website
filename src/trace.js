@@ -537,6 +537,23 @@ if (page && !reduce.matches) {
     const sheet = next?.querySelector('.t3-trace__sheet');
     const still = el.querySelector('.t3-story__still img');
     let G = null, story = null, lib = null, lastP = 0;
+    /* parallax: on a mouse, the camera leans a little toward the pointer, so the planes slide past each other */
+    const look = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
+    const lean = () => {
+      look.raf = 0;
+      look.x += (look.tx - look.x) * 0.08; look.y += (look.ty - look.y) * 0.08;
+      if (Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) > 0.001) look.raf = requestAnimationFrame(lean);
+      else { look.x = look.tx; look.y = look.ty; }
+      fn(lastP);
+    };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        look.tx = ((e.clientX - r.left) / r.width) * 2 - 1; look.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+        if (!look.raf) look.raf = requestAnimationFrame(lean);
+      });
+      stage.addEventListener('pointerleave', () => { look.tx = 0; look.ty = 0; if (!look.raf) look.raf = requestAnimationFrame(lean); });
+    }
     const lerp = (a, b, t) => a + (b - a) * t;
     const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
     const dock = () => {                                                         // the frame of section 2, as it lays out now
@@ -569,13 +586,14 @@ if (page && !reduce.matches) {
       if (p > 0.74) dock();                                                     // measured live: fonts or the window may have moved it
       const dockT = ease((p - 0.76) / 0.14);                                     // 5: into the frame of section 2
       const D = G.dock || G.full;
+      const lx = look.x * 0.015 * G.W, ly = look.y * 0.01 * G.H;                 // the pointer's lean (none once the photograph is in place)
       story.frame({
         prison: lib.placePrison(G.W, G.H),
         photo: lerpR(lib.coverPhoto(G.full), lib.coverPhoto(D), dockT),
         clip: lerpR(G.full, D, dockT),
         rad: G.rad * dockT,
-        cam1: (() => { const t = sm(0, 0.3); return { zoom: 1 + 0.12 * t, px: -0.025 * G.W * t, py: -0.012 * G.H * t }; })(),   // 1-2: the camera moves in among the planes,
-        cam3: (() => { const t = 1 - sm(0.3, 0.46); return { zoom: 1 + 0.08 * t, px: 0.02 * G.W * t, py: 0 }; })(),             // 3: and settles back onto the photograph
+        cam1: (() => { const t = sm(0, 0.3); return { zoom: 1 + 0.12 * t, px: -0.025 * G.W * t - lx, py: -0.012 * G.H * t - ly }; })(),   // 1-2: the camera moves in among the planes,
+        cam3: (() => { const t = 1 - sm(0.3, 0.46); return { zoom: 1 + 0.08 * t, px: 0.02 * G.W * t - lx * t, py: -ly * t }; })(),             // 3: and settles back onto the photograph
         mode: p < 0.3 ? 0 : 1,
         bars: sm(0.05, 0.17),                                                    // 2: the bars let go,
         flood: sm(0.08, 0.29),                                                   //    the blue spreads from the drawing
