@@ -30,7 +30,8 @@ if (tabsRoot) {
       if (depts.slide) { if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); t.classList.toggle('is-on', k === i); }
       else { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }
     });
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const t = tabs[i];                                                          // keep it in view inside the bar only: never move the page
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2 });
   };
   const select = (i, focus) => {
     if (depts.slide) { depts.go?.(i); if (focus) tabs[i].focus(); return; }
