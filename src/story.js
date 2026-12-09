@@ -11,6 +11,8 @@
      fitted to the people of the photograph at one uniform scale, 85% of their outline in common), softened;
      G, the people of the photograph, softened; B, the distance from them, ranked. Mixing R into G and
      thresholding at the middle settles the drawn outline onto the real people without distorting either.
+     As the blue draws back it keeps a ground under them (below their shoes, y 755 of 916), which the
+     courtyard's paving then takes over.
 
    createStory(host) puts a canvas in host and returns { frame(state), size(), ready } or null without WebGL.
    ready resolves once the four pictures are on the GPU. */
@@ -57,7 +59,9 @@ void main() {
     float th = mix(-0.03, 1.03, uRecede);
     float field = smoothstep(th - 0.01, th + 0.01, ff.b);                     // the blue draws back toward them
     float shape = smoothstep(0.44, 0.56, mix(ff.r, ff.g, uMorph));            // the drawn embrace, settling on the real one
-    vec3 c = mix(PAPER, NAVY, max(field, shape));
+    float floorY = (uv.y * 916.0 - 755.0) / 6.0;                               // a navy ground under them, up to their shoes
+    float ground = smoothstep(-1.0, 1.0, floorY) * step(0.0, uv.x) * step(uv.x, 1.0);
+    vec3 c = mix(PAPER, NAVY, max(max(field, shape), ground));
     float th2 = mix(1.03, -0.03, uScene);
     float scene = smoothstep(th2 - 0.015, th2 + 0.015, ff.b);                 // the courtyard, from them outward
     c = mix(c, ph, max(shape * uSkin, scene));

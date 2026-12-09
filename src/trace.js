@@ -557,32 +557,33 @@ if (page && !reduce.matches) {
     const fn = (p) => {
       lastP = p;
       if (!G) size();
-      const out = ease((p - 0.04) / 0.09);                                       // 1: the words leave first
+      const out = ease((p - 0.03) / 0.07);                                       // 1: the words leave first
       text.style.transform = `translate3d(0, ${(-out * 40).toFixed(1)}px, 0)`;
       text.style.opacity = String(1 - out);
       text.style.visibility = out > 0.99 ? 'hidden' : '';
       view.style.setProperty('--veil', String(1 - out));
       if (!story || !lib) return;
       const sm = (a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
-      const dockT = ease((p - 0.82) / 0.13);                                     // 5: into the frame of section 2
+      const dockT = ease((p - 0.76) / 0.14);                                     // 5: into the frame of section 2
       const D = G.dock || G.full;
       story.frame({
         prison: lib.placePrison(G.W, G.H),
         photo: lerpR(lib.coverPhoto(G.full), lib.coverPhoto(D), dockT),
         clip: lerpR(G.full, D, dockT),
         rad: G.rad * dockT,
-        mode: p < 0.37 ? 0 : 1,
-        bars: sm(0.08, 0.24),                                                    // 2: the bars let go,
-        flood: sm(0.12, 0.36),                                                   //    the blue spreads from the drawing
-        recede: sm(0.39, 0.53),                                                  // 3: and draws back to the two of them
-        morph: sm(0.55, 0.68),                                                   // 4: the drawn embrace settles on the real one,
-        skin: sm(0.58, 0.72),                                                    //    the photograph fills it,
-        scene: sm(0.66, 0.8),                                                    //    then the courtyard around them
-        out: p > 0.8 ? 1 : 0,
-        hand: sm(0.955, 1),                                                      // the section's own drawing takes over
+        mode: p < 0.3 ? 0 : 1,
+        bars: sm(0.05, 0.17),                                                    // 2: the bars let go,
+        flood: sm(0.08, 0.29),                                                   //    the blue spreads from the drawing
+        recede: sm(0.31, 0.45),                                                  // 3: and draws back to the two of them
+        morph: sm(0.46, 0.57),                                                   // 4: the drawn embrace settles on the real one,
+        skin: sm(0.49, 0.6),                                                    //    the photograph fills it,
+        scene: sm(0.58, 0.72),                                                    //    then the courtyard around them
+        out: p > 0.75 ? 1 : 0,
+        hand: sm(0.94, 1),                                                      // the section's own drawing takes over
       });
-      next?.style.setProperty('--enter', String(ease((p - 0.84) / 0.12)));
-      next?.style.setProperty('--dock', String(ease((p - 0.9) / 0.07)));
+      document.body.classList.toggle('is-story-navy', p > 0.275 && p < 0.335);  // the header turns navy with the page
+      next?.style.setProperty('--enter', String(ease((p - 0.78) / 0.12)));
+      next?.style.setProperty('--dock', String(ease((p - 0.86) / 0.07)));
     };
     import('./story.js').then((m) => {
       const base = poster.getAttribute('src');
