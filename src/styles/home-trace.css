@@ -340,42 +340,44 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 
 /* ==========================================================================================
    VARIANT /opcion-3/hero-3d/ (src/site/pages/home-trace-3d.js): the hero "Abrazo", the home photo's
-   father and son modelled in 3D, drawn in two tones (src/hug3d.js), on graph paper. The view sits as a sheet
-   beside the words; pinned, the scroll opens it to the full screen (src/trace.js, deskHero).
+   father and son modelled in 3D, drawn in two tones (src/hug3d.js). The scene fills the hero behind
+   the words; pinned, the scroll drives its camera (src/trace.js, deskHero).
    ========================================================================================== */
 body.page-t3-desk .site-header:not(.is-solid) .menu-toggle { color: var(--color-brand-dark); }
 body.page-t3-desk .site-header:not(.is-solid) .header-help { color: var(--color-brand-dark); box-shadow: inset 0 0 0 1.5px var(--color-brand-dark); }
-.t3-desk { position: relative; background-color: var(--color-bg);
-  background-image: linear-gradient(var(--t3-grid) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid) 1px, transparent 1px); background-size: 28px 28px; }
-.t3-desk__stage { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--space-8); align-items: center; min-height: max(640px, 100svh); padding: var(--t3-top) var(--gutter) var(--space-8); overflow: hidden; isolation: isolate; }
-.t3-desk__text { position: relative; z-index: 2; grid-area: 1 / 1; display: grid; justify-items: start; gap: var(--space-5); }
+.t3-desk { position: relative; background: var(--color-bg); }
+.t3-desk__stage { position: relative; display: grid; align-content: center; min-height: max(640px, 100svh); padding: var(--t3-top) var(--gutter) var(--space-8); overflow: hidden; isolation: isolate; }
+/* the scene: the whole stage, behind the words; paper fades in under the words so they always read */
+.t3-desk__view { position: absolute; inset: 0; z-index: 0; }
+.t3-desk__view::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--veil, 1);
+  background: linear-gradient(90deg, rgb(251 250 247 / 0.92) 0%, rgb(251 250 247 / 0.7) 30%, rgb(251 250 247 / 0) 52%); }
+.t3-desk__view canvas, .t3-desk__poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; --pos: 70% 50%; }
+/* two stills, each made from the scene at its own framing: hidden ones are never fetched (lazy) */
+.t3-desk__poster--tall { display: none; }
+@media (max-width: 900px) and (orientation: portrait) { .t3-desk__poster--wide { display: none; } .t3-desk__poster--tall { display: block; } }
+.t3-desk__view canvas { opacity: 0; transition: opacity 300ms; }
+.t3-desk__view.is-live canvas { opacity: 1; }
+.t3-desk__view.is-live .t3-desk__poster { visibility: hidden; }
+.t3-desk__text { position: relative; z-index: 2; display: grid; justify-items: start; gap: var(--space-5); max-width: 36rem; }
 .t3-desk .t3-pill { justify-items: start; }
 .t3-desk .t3-pill::after { margin-left: 18px; }
 .t3-desk__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 1rem + 4.3vw, 6rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--color-text); }
 .t3-desk__title span { display: block; }
 .t3-desk__lede { margin: 0; max-width: 42ch; font-size: var(--text-lg); line-height: 1.5; color: var(--color-text-2); }
 .t3-desk__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
-.t3-desk__sheet { position: relative; grid-area: 1 / 2; margin: 0; padding-top: 34px; }
-.t3-desk__hole { aspect-ratio: 4 / 3; border-radius: var(--radius-media); background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line), 0 40px 80px -40px rgb(13 33 72 / 0.35); }
-.t3-desk__xy { position: absolute; right: 4px; bottom: -28px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-2); }
-/* the view: in the sheet's cell, over its paper (static); the whole stage, clipped (motion) */
-.t3-desk__view { position: relative; z-index: 1; grid-area: 1 / 2; align-self: center; margin-top: 34px; aspect-ratio: 4 / 3; border-radius: var(--radius-media); overflow: hidden; }
-.t3-desk__view canvas, .t3-desk__poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.t3-desk__view canvas { opacity: 0; transition: opacity 300ms; }
-.t3-desk__view.is-live canvas { opacity: 1; }
-.t3-desk__view.is-live .t3-desk__poster { visibility: hidden; }
+.t3-desk__xy { position: absolute; z-index: 2; right: var(--gutter); bottom: var(--space-5); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-brand-dark); }
 
-.has-t3 .t3-desk { height: 230svh; }
+.has-t3 .t3-desk { height: 320svh; }
 .has-t3 .t3-desk__stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
-.has-t3 .t3-desk__view { position: absolute; grid-area: auto; inset: 0; place-self: stretch; margin: 0; aspect-ratio: auto; border-radius: 0; clip-path: var(--clip, inset(0)); }
 .has-t3 .t3-desk__text > * { animation: t3-arc-up 1000ms var(--t3-ease) both; }
 .has-t3 .t3-desk__text > :nth-child(2) { animation-delay: 120ms; }
 .has-t3 .t3-desk__text > :nth-child(3) { animation-delay: 240ms; }
 .has-t3 .t3-desk__text > :nth-child(4) { animation-delay: 360ms; }
 
 @media (max-width: 900px) {
-  .t3-desk__stage { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: var(--space-6); padding-top: calc(var(--t3-top) - 16px); }
-  .t3-desk__sheet, .t3-desk__view { grid-area: 2 / 1; }
+  .t3-desk__stage { align-content: start; padding-top: calc(var(--t3-top) - 16px); }
+  .t3-desk__view::after { background: linear-gradient(180deg, rgb(251 250 247 / 0.94) 0%, rgb(251 250 247 / 0.8) 40%, rgb(251 250 247 / 0) 58%); }
+  .t3-desk__poster { --pos: 50% 100%; }
   .t3-desk__text { gap: var(--space-4); }
   .t3-desk__title { font-size: clamp(2.6rem, 1rem + 7vw, 4rem); }
   .t3-desk__lede { font-size: var(--text-base); }

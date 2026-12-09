@@ -95,7 +95,7 @@ export function createHug(host) {
   for (let x = -7; x <= 7; x += 1.1) pave.push(x, 0.002, -3.9, x + 0.35, 0.002, 7);
   for (let z = -3.5, i = 0; z < 7; z += 0.75, i++) pave.push(-8, 0.002, z, 8, 0.002, z);
   joints(pave);
-  const WZ = -4, WH = 3.1;
+  const WZ = -4, WH = 4.0;
   add(box(18, WH, 0.6), M.paper, 0, WH / 2, WZ);
   const course = [];
   for (let y = 0.45, i = 0; y < WH; y += 0.45, i++) {
@@ -106,14 +106,14 @@ export function createHug(host) {
   for (let x = -8.6; x < 9; x += 1.2) add(box(0.6, 0.45, 0.6), M.paper, x, WH + 0.22, WZ);
 
   /* ---- cypresses over the wall, an olive tree in the courtyard ---- */
-  [[-1.6, 5.6, -5.6], [-0.4, 6.4, -6.2], [0.9, 5.2, -5.4], [3.6, 6, -6], [5.2, 5, -5.5]].forEach(([x, h, z]) => {
+  [[-1.6, 6.4, -5.6], [-0.4, 7.2, -6.2], [0.9, 6, -5.4], [3.6, 6.8, -6], [5.2, 5.8, -5.5]].forEach(([x, h, z]) => {
     const t = add(new THREE.SphereGeometry(1, 10, 9), M.blue, x, h / 2 + 0.6, z);
     t.scale.set(0.5, h / 2, 0.5);
   });
-  limb([-3.4, 0, -2.2], [-3.2, 1.1, -2.1], 0.14);                                // the olive: trunk and limbs
-  limb([-3.2, 1.1, -2.1], [-3.8, 2.0, -2.3], 0.1);
-  limb([-3.2, 1.1, -2.1], [-2.6, 2.1, -1.8], 0.09);
-  [[-3.9, 2.4, -2.4, 0.75], [-2.6, 2.5, -1.8, 0.7], [-3.2, 2.9, -2.2, 0.8], [-4.3, 2.0, -1.8, 0.5], [-2.2, 2.1, -1.3, 0.45]].forEach(([x, y, z, r]) => {
+  limb([3.4, 0, -2.2], [3.2, 1.1, -2.1], 0.14);                                // the olive: trunk and limbs
+  limb([3.2, 1.1, -2.1], [3.8, 2.0, -2.3], 0.1);
+  limb([3.2, 1.1, -2.1], [2.6, 2.1, -1.8], 0.09);
+  [[3.9, 2.4, -2.4, 0.75], [2.6, 2.5, -1.8, 0.7], [3.2, 2.9, -2.2, 0.8], [4.3, 2.0, -1.8, 0.5], [2.2, 2.1, -1.3, 0.45]].forEach(([x, y, z, r]) => {
     const c = add(new THREE.IcosahedronGeometry(r, 1), M.blue, x, y, z);
     c.scale.set(1.15, 0.7, 1);
   });
@@ -192,9 +192,9 @@ export function createHug(host) {
 
   /* ---- the camera: from the whole courtyard to the two of them, from the side ---- */
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
-  const from = { pos: V([-2.7, 1.85, 4.6]), look: V([-0.45, 1.25, -1.9]) };
+  const from = { pos: V([-0.6, 1.7, 6.4]), look: V([-0.1, 1.15, -1.9]) };
   const to = { pos: V([0.0, 0.8, 4.3]), look: V([0.0, 0.74, -0.6]) };           // the photograph's camera: square to the wall
-  const look = new THREE.Vector3();
+  const look = new THREE.Vector3(), start = new THREE.Vector3(), aim = new THREE.Vector3();
   let W = 1, H = 1, last = null;
 
   const size = (w, h) => {
@@ -206,8 +206,13 @@ export function createHug(host) {
 
   function draw(R, q) {
     last = [R, q];
-    camera.position.lerpVectors(from.pos, to.pos, q);
-    look.lerpVectors(from.look, to.look, q);
+    /* wide screens open with the pair in the right third, beside the words; tall ones, centred under them */
+    const wide = Math.min(1, Math.max(0, (R.w / R.h - 0.8) / 0.7));
+    start.copy(from.pos).x += -1.1 * wide;
+    aim.copy(from.look).x += -1.25 * wide;
+    aim.y += 1.1 * (1 - wide);                                                // tall: the pair low, under the words
+    camera.position.lerpVectors(start, to.pos, q);
+    look.lerpVectors(aim, to.look, q);
     camera.lookAt(look);
     /* a frame narrower than 4:3 (a phone) widens the view upward rather than cropping the sides away */
     const tall = Math.pow(Math.max(1, (4 / 3) / (R.w / R.h)), 0.6);

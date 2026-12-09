@@ -477,34 +477,32 @@ if (page && !reduce.matches) {
     return scene;
   };
 
-  /* ---------- variant /opcion-3/hero-3d/: the father and son of the home's photo, in 3D, open to the full screen ----------
-     src/hug3d.js (three.js) is fetched only here. The view covers the whole stage; its clip and the
-     camera's frame both follow the same rectangle, from the sheet's paper to the full screen */
+  /* ---------- variant /opcion-3/hero-3d/: the father and son of the home's photo, in 3D, behind the words ----------
+     src/hug3d.js (three.js) is fetched only here. The scene fills the stage; the scroll drives its camera
+     from the whole courtyard to the two of them, while the words and the paper veil under them leave */
   const deskHero = () => {
     const el = document.querySelector('[data-t3-desk]');
     if (!el) return null;
     const stage = el.firstElementChild;
-    const hole = el.querySelector('[data-desk-hole]');
     const view = el.querySelector('[data-desk-view]');
     const text = el.querySelector('[data-desk-text]');
     const xy = el.querySelector('[data-desk-xy]');
-    let g = null, desk = null, lastP = 0;
+    let R = null, desk = null, lastP = 0;
     const size = () => {
-      const st = stage.getBoundingClientRect(), r = hole.getBoundingClientRect();
-      g = { W: st.width, H: st.height, x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height };
-      desk?.size(g.W, g.H);
+      const st = stage.getBoundingClientRect();
+      R = { x: 0, y: 0, w: st.width, h: st.height };
+      desk?.size(R.w, R.h);
     };
     const fn = (p) => {
       lastP = p;
-      if (!g) size();
-      const q = ease(p / 0.85), o = 1 - q;
-      const R = { x: g.x * o, y: g.y * o, w: g.w + (g.W - g.w) * q, h: g.h + (g.H - g.h) * q };
-      const rad = 16 * o;
-      view.style.setProperty('--clip', `inset(${R.y.toFixed(1)}px ${(g.W - R.x - R.w).toFixed(1)}px ${(g.H - R.y - R.h).toFixed(1)}px ${R.x.toFixed(1)}px round ${rad.toFixed(1)}px)`);
-      text.style.transform = `translate3d(${(-q * 70).toFixed(1)}px, 0, 0)`;
-      text.style.opacity = String(1 - ease(p / 0.22));
+      if (!R) size();
+      const out = ease(p / 0.2);
+      text.style.transform = `translate3d(0, ${(-out * 40).toFixed(1)}px, 0)`;
+      text.style.opacity = String(1 - out);
+      text.style.visibility = out > 0.99 ? 'hidden' : '';
+      view.style.setProperty('--veil', String(1 - ease(p / 0.3)));
       if (desk) {
-        desk.frame(R, ease(p));
+        desk.frame(R, ease(p / 0.92));
         const c = desk.camera.position;
         xy.textContent = `X ${c.x.toFixed(2)} · Y ${c.y.toFixed(2)} · Z ${c.z.toFixed(2)}`;
       }
