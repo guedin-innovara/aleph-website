@@ -477,8 +477,8 @@ if (page && !reduce.matches) {
     return scene;
   };
 
-  /* ---------- variant /opcion-3/hero-3d/: the kitchen table in 3D opens to the full screen ----------
-     src/desk3d.js (three.js) is fetched only here. The view covers the whole stage; its clip and the
+  /* ---------- variant /opcion-3/hero-3d/: the father and son of the home's photo, in 3D, open to the full screen ----------
+     src/hug3d.js (three.js) is fetched only here. The view covers the whole stage; its clip and the
      camera's frame both follow the same rectangle, from the sheet's paper to the full screen */
   const deskHero = () => {
     const el = document.querySelector('[data-t3-desk]');
@@ -509,8 +509,8 @@ if (page && !reduce.matches) {
         xy.textContent = `X ${c.x.toFixed(2)} · Y ${c.y.toFixed(2)} · Z ${c.z.toFixed(2)}`;
       }
     };
-    import('./desk3d.js').then(({ createDesk }) => {
-      desk = createDesk(view);
+    import('./hug3d.js').then(({ createHug }) => {
+      desk = createHug(view);
       if (!desk) return;                                                        // no WebGL: the still picture stays
       view.classList.add('is-live');
       size();

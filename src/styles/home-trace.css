@@ -339,8 +339,8 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 
 
 /* ==========================================================================================
-   VARIANT /opcion-3/hero-3d/ (src/site/pages/home-trace-3d.js): the hero "Mesa", a kitchen table
-   modelled in 3D and drawn in two tones (src/desk3d.js), on graph paper. The view sits as a sheet
+   VARIANT /opcion-3/hero-3d/ (src/site/pages/home-trace-3d.js): the hero "Abrazo", the home photo's
+   father and son modelled in 3D, drawn in two tones (src/hug3d.js), on graph paper. The view sits as a sheet
    beside the words; pinned, the scroll opens it to the full screen (src/trace.js, deskHero).
    ========================================================================================== */
 body.page-t3-desk .site-header:not(.is-solid) .menu-toggle { color: var(--color-brand-dark); }
