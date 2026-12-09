@@ -44,6 +44,11 @@ float box(vec2 p, vec4 r, float rad) {
   vec2 q = abs(p - c) - (r.zw * 0.5 - rad);
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
 }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), u.x), u.y);
+}
 vec2 uvOf(vec2 f, vec4 r) { return (f - r.xy) / r.zw; }
 float inside(vec2 uv) { return step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); }
 float mask(sampler2D t, vec2 uv) { return texture2D(t, clamp(uv, 0.0, 1.0)).a * inside(uv); }
@@ -62,7 +67,11 @@ void main() {
     /* the blue spreads from him: the field rides on his plane */
     float fl = texture2D(tPrF, clamp(um, 0.0, 1.0)).r;
     vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
-    fl = mix(0.12 - 0.6 * length(o), fl, inside(um));
+    vec2 e2 = min(um, 1.0 - um) * uMan.zw / max(uMan.z, uMan.w);
+    float edge = smoothstep(0.0, 0.12, min(e2.x, e2.y));                       // near the drawing's edge the field eases down to
+    vec2 q = f / max(uRes.x, uRes.y);
+    float paper = 0.12 - 0.6 * length(o) + 0.16 * (noise(q * 5.0) + 0.5 * noise(q * 11.0) - 0.75);   // in uneven tongues, like the rest
+    fl = mix(paper, fl, edge * inside(um));                                   //    the paper's, so the blue never meets a straight cut
     float th = 1.03 - uFlood * 1.09;                                           // above the field at the start: no blue yet
     col = mix(img, NAVY, smoothstep(th - 0.012, th + 0.012, fl));
   } else {
