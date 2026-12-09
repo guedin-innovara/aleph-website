@@ -9,11 +9,9 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
-import './styles/home-alt.css'; // alternative home "Gathering", /opcion-2/ (scoped to .page-alt)
+import './styles/home-alt.css'; // .page-alt styles, still used by /preview/departments/
 import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
 import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
-import './styles/mission-places.css'; // Gathering mission, /opcion-2/ (scoped to .mission--places)
-import './styles/home-v3.css'; // alternative home "Almanac", /opcion-3/anterior/ (scoped to .page-v3)
 import './styles/motion.css'; // shared entries for src/motion.js (only under html.has-motion)
 import './styles/home-v4.css'; // alternative home "Film", /opcion-4/ (scoped to .page-v4)
 import './styles/guide.css'; // radius guide, /guia/ (scoped to .page-guide)

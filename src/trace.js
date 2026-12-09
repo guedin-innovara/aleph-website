@@ -5,7 +5,7 @@
 
    The drawn scene (after illoca's illustrated desk): each place's real photo is read as a texture and
    drawn in a fragment shader on graph paper, in three moves tied to the scroll: blue lines trace its
-   edges (a Sobel filter) across the sheet, then flat two-tone fills (navy, brand blue, paper) flood in
+   edges (a difference of Gaussians) across the sheet, then flat two-tone fills (navy, brand blue, paper) flood in
    under them while the camera pushes in, then the sheet is wiped clean for the next place. */
 
 const page = document.querySelector('.page-t3');
@@ -383,29 +383,7 @@ if (page && !reduce.matches) {
   };
   sheets();
 
-  /* ---------- review page /opcion-3/iniciativas/: the three options for the initiatives ---------- */
-  /* A (Coda): the names slide sideways one per step; the matching card lifts */
-  const initsA = () => {
-    const el = document.querySelector('[data-t3-ia]');
-    if (!el) return null;
-    const track = el.querySelector('[data-ia-track]');
-    const words = [...track.children];
-    const cards = [...el.querySelectorAll('.t3-ia__card')];
-    const n = words.length;
-    let cur = -1;
-    return { el, fn: (p) => {
-      const f = clamp(p * 1.1) * (n - 1);                                       // a little rest on the last one
-      const k = Math.floor(f), t = f - k;
-      const x = k + ease(clamp((t - 0.35) / 0.5));                               // hold, then glide to the next
-      track.style.setProperty('--x', x.toFixed(4));
-      const i = Math.round(x);
-      if (i === cur) return;
-      cur = i;
-      words.forEach((w, j) => w.classList.toggle('is-on', j === i));
-      cards.forEach((c, j) => c.classList.toggle('is-on', j === i));
-    } };
-  };
-  /* B (Humble): the folder on top sets the index; the ones under it step back */
+  /* ---------- 7: the initiative folders (Humble): the folder on top sets the index ---------- */
   const initsB = () => {
     const el = document.querySelector('[data-t3-ib]');
     if (!el) return;
@@ -423,16 +401,9 @@ if (page && !reduce.matches) {
     check();
   };
   initsB();
-  /* C (Daylight): each row draws its line and raises its photo once, as it comes into view */
-  const rows = document.querySelectorAll('[data-ic]');
-  if (rows.length) {
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }), { threshold: 0.3 });
-    rows.forEach((r) => io.observe(r));
-  }
 
-  /* ---------- review page /opcion-3/hero/: the arch window opens to the full screen ---------- */
+
+  /* ---------- 1: the hero's arch window opens to the full screen ---------- */
   const arcHero = () => {
     const el = document.querySelector('[data-t3-arc]');
     if (!el) return null;
@@ -507,9 +478,7 @@ if (page && !reduce.matches) {
   };
 
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
-  const scenes = [arcHero(), trace(), stats(), deptsScene(), letter(), initsA()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
-  const heroImg = document.querySelector('[data-t3-hero] img');
-  const heroText = document.querySelector('[data-t3-hero-text]');
+  const scenes = [arcHero(), trace(), stats(), deptsScene(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
 
   const measure = () => {
     vh = innerHeight;
@@ -524,13 +493,6 @@ if (page && !reduce.matches) {
   const frame = () => {
     raf = 0;
     let moving = false;
-    /* hero: the photo settles and the words lift away as it scrolls off */
-    if (heroImg && scrollY < vh * 1.2) {
-      const h = clamp(scrollY / vh);
-      heroImg.style.transform = `scale(${(1.08 - 0.08 * h).toFixed(4)}) translate3d(0, ${(h * 6).toFixed(2)}%, 0)`;
-      heroText.style.transform = `translate3d(0, ${(-h * 80).toFixed(1)}px, 0)`;
-      heroText.style.opacity = String(1 - ease(h / 0.7));
-    }
     scenes.forEach((s) => {
       if (!s.on && s.p >= 0) return;
       s.t = clamp((scrollY - s.top) / s.len);

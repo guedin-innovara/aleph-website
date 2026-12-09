@@ -4,22 +4,22 @@ import { picker, situations } from '../content/need-help.js';
 import { DEPTS, INITIATIVES, IMPACT } from './home.js';
 
 /* ALTERNATIVE HOME "Option 3" (/opcion-3/, Dec 8, 2026): "Trazo" (tracing). Built from the references
-   saved in the Mobbin collection "Aleph Help": Daylight (a full-bleed photo hero, a centred serif
-   title), Coda (mono pill labels hung on a dashed line, a figure shown one at a time on an arc, pill
+   saved in the Mobbin collection "Aleph Help": Daylight (a centred serif title, a lined grid), Coda (mono pill labels hung on a dashed line, a figure shown one at a time on an arc, pill
    tabs, colour cards), Humble (steps set as a staircase) and illoca (graph paper, a two-tone blue and
-   paper palette, the letter that slides out of its envelope, and the drawn scene). The previous
-   Option 3 ("Almanac") is kept at /opcion-3/anterior/.
-   1 Hero: the home's own photo full-bleed, the title centred over it, two actions.
+   paper palette, the letter that slides out of its envelope, and the drawn scene).
+   1 Hero "Arco" (Coda's dark field and concentric arches, Humble's words-left, picture-right): the
+     home's photo in an arch window ringed by thin arches. On load the arches draw and the window
+     rises; pinned, the scroll opens the window until the photo fills the screen (src/trace.js).
    2 Trazo, the signature scene (illoca): pinned; four real photos of the places Aleph shows up are
      drawn as blue lines on tracing paper, then filled in flat two-tone, as the camera pushes in
      (src/trace.js, WebGL). The place's name changes beside the frame.
    3 The promise (Coda "The facts"): three cards, the help page's own lines.
    4 Impact (Coda): one figure at a time on a dashed arc, pinned, with a counter and dots.
    5 What happens when you call (Humble roadmap): three steps rising as a staircase, then the phone.
-   6 Departments (Coda pill tabs): a tab bar, one department at a time.
+   6 Departments (Coda pill tabs): on wide screens, pinned, the scroll slides the seven panels
+     sideways and the bar marks the one in view; on phones and under reduced motion, tabs.
    7 Initiatives (Humble folder cards): a sticky index beside three folders that stack as the page
-     scrolls, each with "Who it is for" and "How Aleph helps" (labels mine, Aleph to review). Picked
-     from the three options on /opcion-3/iniciativas/.
+     scrolls, each with "Who it is for" and "How Aleph helps" (labels mine, Aleph to review).
    8 The letter (illoca "An open letter"): on a navy band, Aleph's mission rises out of an envelope,
      then the three actions.
    Copy: everything is the site's own, except the headings "Where we show up" and "What happens when
@@ -55,29 +55,30 @@ const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '' }) 
             </figure>`;
 
 /* A mono pill hung on a dashed line (Coda) */
-export const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
+const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
 
-/* 1: the hero, a full-bleed photo with the title over it. /opcion-3/hero/ (home-trace-arc.js) swaps in
-   another hero and keeps every other section */
 const HERO = `
-    <!-- 1 HERO -->
-    <section class="t3-hero" aria-labelledby="t3-title">
-      <div class="t3-hero__media" data-t3-hero>
-        <img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
-      </div>
-      <div class="t3-hero__inner container" data-t3-hero-text>
-        <p class="t3-hero__kicker">Since 1981 · Free and confidential</p>
-        <h1 class="t3-hero__title" id="t3-title">No one alone.<br />No one forgotten.</h1>
-        <p class="t3-hero__lede">Aleph cares for people who are cut off from their communities: in prison, in the military, and in crisis. And for the families who wait for them at home.</p>
-        <div class="t3-hero__actions">
-          <a class="btn t3-btn-light" href="/i-need-help/">Get help now ${chev}</a>
-          <a class="btn t3-btn-ghost" href="/i-want-to-help/">I want to help ${chev}</a>
+    <!-- 1 HERO "ARCO" (Coda, Humble): the photo in an arch window that opens to the full screen -->
+    <section class="t3-arc" data-t3-arc aria-labelledby="t3-title">
+      <div class="t3-arc__stage">
+        <svg class="t3-arc__lines" aria-hidden="true" data-arc-lines></svg>
+        <div class="t3-arc__text" data-arc-text>
+          ${pill('Since 1981 · Free and confidential', 't3-pill--light')}
+          <h1 class="t3-arc__title" id="t3-title"><span>No one alone.</span> <span class="t3-arc__soft">No one forgotten.</span></h1>
+          <p class="t3-arc__lede">Aleph cares for people who are cut off from their communities: in prison, in the military, and in crisis. And for the families who wait for them at home.</p>
+          <div class="t3-arc__actions">
+            <a class="btn t3-btn-light" href="/i-need-help/">Get help now ${chev}</a>
+            <a class="btn t3-btn-ghost" href="/i-want-to-help/">I want to help ${chev}</a>
+          </div>
+        </div>
+        <div class="t3-arc__slot" data-arc-slot>
+          <img class="t3-arc__img" data-arc-img src="/img/hero.jpg" alt="A father kneels to hold his young son close in a stone courtyard at golden hour, both wearing kippot" width="2880" height="1920" fetchpriority="high" sizes="100vw" />
         </div>
       </div>
     </section>
 `;
 
-export const renderWith = (hero) =>
+export const render = () =>
   layout({
     title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
     description: 'Alternative homepage layout for review. Not linked from the site.',
@@ -86,7 +87,8 @@ export const renderWith = (hero) =>
     current: '/',
     head: MOTION_HEAD,
     main: `
-${hero}    <!-- 2 TRAZO: the places, drawn -->
+${HERO}
+    <!-- 2 TRAZO: the places, drawn -->
     <section class="t3-trace" data-t3-trace style="--n: ${PLACES.length}" aria-labelledby="t3-trace-title">
       <div class="t3-trace__stage">
         <div class="t3-trace__text">
@@ -231,4 +233,3 @@ ${hero}    <!-- 2 TRAZO: the places, drawn -->
 `,
   });
 
-export const render = () => renderWith(HERO);

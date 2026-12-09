@@ -99,7 +99,7 @@ export const render = () =>
           <li><strong>Por tamaño, no por gusto.</strong> Una foto de 160 px o más lleva <code>--radius-media</code>; si es más pequeña, <code>--radius-thumb</code>.</li>
           <li><strong>Esquinas anidadas.</strong> Si algo redondeado va dentro de otra cosa redondeada: radio interior = radio exterior − margen (mínimo 8 px). Así las curvas quedan paralelas.</li>
           <li><strong>Todo lo que se pulsa es una píldora.</strong> Botones, enlaces tipo botón y conmutadores llevan <code>--radius-full</code>, a cualquier tamaño.</li>
-          <li><strong>Sin excepciones.</strong> La versión nueva de la Opción 2 usa solo la escala. En la versión anterior (/opcion-2/anterior/) las copias de las iniciativas tienen esquinas rectas a propósito, porque imitan papel fotográfico.</li>
+          <li><strong>Sin excepciones.</strong> La Opción 2 usa solo la escala.</li>
         </ol>
 
         <div class="g-dd">

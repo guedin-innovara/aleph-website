@@ -7,7 +7,7 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    client asked for something far more striking, from the reference premotio.com: one long staged
    scroll, giant type, an isometric wall of photos, a list that steps with the scroll, a sentence that
    travels sideways, rolling figures and a ring of cards. Same brand tokens, same content as the live
-   home; the previous Option 2 ("Gathering") is kept at /opcion-2/anterior/.
+   home.
    A Hero + wall: "No one alone. / No one (forgotten)." centred, with the previous Option 2's eight
      photos at its sides, floating in depth (src/drift.js, WebGL: they fly in on arrival, drift, blur
      and split colour as they come near; the title inverts over them, as in premotio's hero). The scroll
