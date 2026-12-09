@@ -477,9 +477,9 @@ if (page && !reduce.matches) {
     return scene;
   };
 
-  /* ---------- variant /opcion-3/hero-3d/: the father and son of the home's photo, in 3D, behind the words ----------
-     src/hug3d.js (three.js) is fetched only here. The scene fills the stage; the scroll drives its camera
-     from the whole courtyard to the two of them, while the words and the paper veil under them leave */
+  /* ---------- variant /opcion-3/hero-3d/: the photograph of a father and son, in depth, behind the words ----------
+     src/hug25d.js (three.js) is fetched only here. The scene fills the stage; the scroll drives its camera
+     from back and aside, drawn, to the photograph's own camera, where the drawing becomes the photograph */
   const deskHero = () => {
     const el = document.querySelector('[data-t3-desk]');
     if (!el) return null;
@@ -507,12 +507,12 @@ if (page && !reduce.matches) {
         xy.textContent = `X ${c.x.toFixed(2)} · Y ${c.y.toFixed(2)} · Z ${c.z.toFixed(2)}`;
       }
     };
-    import('./hug3d.js').then(({ createHug }) => {
+    import('./hug25d.js').then(({ createHug }) => {
       desk = createHug(view);
-      if (!desk) return;                                                        // no WebGL: the still picture stays
-      view.classList.add('is-live');
+      if (!desk) return;                                                        // no WebGL: the photograph stays
       size();
       fn(lastP);
+      desk.ready.then((ok) => { if (ok) { view.classList.add('is-live'); requestAnimationFrame(() => fn(lastP)); } });   // shown once its layers are in
       desk.intro();
     });
     return { el, size, fn };
