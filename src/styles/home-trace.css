@@ -373,3 +373,47 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
   .t3-ic__row .t3-ic__cell--text, .t3-ic__row--flip .t3-ic__cell--text { grid-column: 1; grid-row: 2; padding: var(--space-6) var(--gutter) var(--space-8); box-shadow: none; }
   .t3-opt__ref { margin-left: 0; }
 }
+
+
+/* ==========================================================================================
+   REVIEW PAGE /opcion-3/hero/ (src/site/pages/home-trace-arc.js): the hero "Arco". Coda's dark field
+   and thin concentric arches, Humble's words-left, picture-right. The photo sits in an arch window;
+   pinned, the scroll opens the window to the full screen (src/trace.js, arcHero).
+   ========================================================================================== */
+.t3-arc { position: relative; color: #fff; background-color: var(--color-brand-dark);
+  background-image: linear-gradient(var(--t3-grid-dark) 1px, transparent 1px), linear-gradient(90deg, var(--t3-grid-dark) 1px, transparent 1px); background-size: 28px 28px; }
+.t3-arc__stage { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--space-7); min-height: max(640px, 100svh); padding: var(--t3-top) var(--gutter) 0; overflow: hidden; isolation: isolate; }
+.t3-arc__lines { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.t3-arc__lines path { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.t3-arc__text { position: relative; z-index: 2; align-self: center; display: grid; justify-items: start; gap: var(--space-5); padding-bottom: var(--space-8); }
+.t3-arc .t3-pill { justify-items: start; }
+.t3-arc .t3-pill::after { margin-left: 18px; }
+.t3-arc__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 1rem + 4.3vw, 6rem); line-height: 0.98; letter-spacing: -0.035em; }
+.t3-arc__title span { display: block; }
+.t3-arc__soft { color: rgb(255 255 255 / 0.6); }
+.t3-arc__lede { margin: 0; max-width: 42ch; font-size: var(--text-lg); line-height: 1.5; color: rgb(255 255 255 / 0.88); }
+.t3-arc__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.t3-arc__slot { position: relative; z-index: 1; align-self: end; justify-self: center; width: min(100%, 470px); height: min(74svh, 660px); border-radius: 1000px 1000px 0 0; overflow: hidden; }
+.t3-arc__img { display: block; width: 100%; height: 100%; --pos: 66% 40%; }
+
+/* motion: the window is the full-bleed photo clipped to the arch; JS opens the clip */
+.has-t3 .t3-arc { height: 210svh; }
+.has-t3 .t3-arc__stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.has-t3 .t3-arc__slot { position: static; overflow: visible; border-radius: 0; }
+.has-t3 .t3-arc__img { position: absolute; inset: 0; z-index: 1; clip-path: var(--clip, inset(0)); will-change: clip-path, transform; animation: t3-arc-rise 1500ms var(--t3-ease) 150ms both; }
+.has-t3 .t3-arc__text > * { animation: t3-arc-up 1000ms var(--t3-ease) both; }
+.has-t3 .t3-arc__text > :nth-child(2) { animation-delay: 120ms; }
+.has-t3 .t3-arc__text > :nth-child(3) { animation-delay: 240ms; }
+.has-t3 .t3-arc__text > :nth-child(4) { animation-delay: 360ms; }
+.has-t3 .t3-arc__lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: t3-arc-draw 1800ms var(--t3-ease) calc(200ms + var(--k) * 140ms) forwards; }
+@keyframes t3-arc-rise { from { translate: 0 14%; opacity: 0; } }
+@keyframes t3-arc-up { from { translate: 0 24px; opacity: 0; } }
+@keyframes t3-arc-draw { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 900px) {
+  .t3-arc__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 1fr); row-gap: var(--space-5); padding-top: calc(var(--t3-top) - 16px); }
+  .t3-arc__text { align-self: start; gap: var(--space-4); padding-bottom: 0; }
+  .t3-arc__title { font-size: clamp(2.6rem, 1rem + 7vw, 4rem); }
+  .t3-arc__lede { font-size: var(--text-base); }
+  .t3-arc__slot { width: min(76vw, 340px); height: 100%; min-height: 200px; }
+}

@@ -391,8 +391,52 @@ if (page && !reduce.matches) {
     rows.forEach((r) => io.observe(r));
   }
 
+  /* ---------- review page /opcion-3/hero/: the arch window opens to the full screen ---------- */
+  const arcHero = () => {
+    const el = document.querySelector('[data-t3-arc]');
+    if (!el) return null;
+    const stage = el.firstElementChild;
+    const slot = el.querySelector('[data-arc-slot]');
+    const img = el.querySelector('[data-arc-img]');
+    const text = el.querySelector('[data-arc-text]');
+    const svg = el.querySelector('[data-arc-lines]');
+    let g = null;
+    const size = () => {
+      const st = stage.getBoundingClientRect(), r = slot.getBoundingClientRect();
+      const W = st.width, H = st.height;
+      g = { W, H, x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height };
+      const step = g.w * 0.17;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = [1, 2, 3, 4, 5].map((k) => {                              // concentric arches around the window (Coda)
+        const d = k * step, l = g.x - d, rr = g.x + g.w + d, R = (rr - l) / 2, top = g.y - d * 1.05;
+        return `<path pathLength="1" style="--k: ${k}" d="M${l.toFixed(1)} ${H + 4} V${(top + R).toFixed(1)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${rr.toFixed(1)} ${(top + R).toFixed(1)} V${H + 4}" />`;
+      }).join('');
+      svg.style.transformOrigin = `${g.x + g.w / 2}px ${H}px`;
+    };
+    return { el, size, fn: (p) => {
+      if (!g) size();
+      const q = ease(p / 0.85);
+      const o = 1 - q;
+      const R = (g.w / 2) * o;
+      const bottom = Math.max(0, g.H - g.y - g.h) * o;
+      const dw = Math.max(g.W, g.H * 1.5);                                       // the photo as "cover" draws it (3:2, --pos 66%)
+      const slack = dw - g.W, off = slack * 0.66;
+      const shift = (g.x + g.w / 2 - (0.72 * dw - off)) * o;                     // moves father and son into the arch
+      const off2 = Math.min(slack, Math.max(0, off - shift));                    // first by sliding the photo inside its box
+      const tx = shift - (off - off2);                                           // the rest by moving the box
+      if (slack > 0) img.style.setProperty('--pos', `${((off2 / slack) * 100).toFixed(2)}% 40%`);
+      const ty = Math.max(0, g.y + 0.28 * g.h - 0.32 * g.H) * o;                  // and down, so their faces sit under the arch's crown
+      img.style.setProperty('--clip', `inset(${(g.y * o - ty).toFixed(1)}px ${((g.W - g.x - g.w) * o + tx).toFixed(1)}px ${(bottom + ty).toFixed(1)}px ${(g.x * o - tx).toFixed(1)}px round ${R.toFixed(1)}px ${R.toFixed(1)}px 0 0)`);  // the clip is in the image's own frame, before its shift
+      img.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+      text.style.transform = `translate3d(${(-q * 70).toFixed(1)}px, 0, 0)`;
+      text.style.opacity = String(1 - ease(p / 0.22));
+      svg.style.transform = `scale(${(1 + q * 0.7).toFixed(4)})`;
+      svg.style.opacity = String(1 - ease(p / 0.6));
+    } };
+  };
+
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
-  const scenes = [trace(), stats(), letter(), initsA()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
+  const scenes = [arcHero(), trace(), stats(), letter(), initsA()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
   const heroImg = document.querySelector('[data-t3-hero] img');
   const heroText = document.querySelector('[data-t3-hero-text]');
 

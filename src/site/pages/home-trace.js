@@ -55,17 +55,11 @@ const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '' }) 
             </figure>`;
 
 /* A mono pill hung on a dashed line (Coda) */
-const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
+export const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
 
-export const render = () =>
-  layout({
-    title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
-    description: 'Alternative homepage layout for review. Not linked from the site.',
-    bodyClass: 'page-t3',
-    label: 'Home',
-    current: '/',
-    head: MOTION_HEAD,
-    main: `
+/* 1: the hero, a full-bleed photo with the title over it. /opcion-3/hero/ (home-trace-arc.js) swaps in
+   another hero and keeps every other section */
+const HERO = `
     <!-- 1 HERO -->
     <section class="t3-hero" aria-labelledby="t3-title">
       <div class="t3-hero__media" data-t3-hero>
@@ -81,8 +75,18 @@ export const render = () =>
         </div>
       </div>
     </section>
+`;
 
-    <!-- 2 TRAZO: the places, drawn -->
+export const renderWith = (hero) =>
+  layout({
+    title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
+    description: 'Alternative homepage layout for review. Not linked from the site.',
+    bodyClass: 'page-t3',
+    label: 'Home',
+    current: '/',
+    head: MOTION_HEAD,
+    main: `
+${hero}    <!-- 2 TRAZO: the places, drawn -->
     <section class="t3-trace" data-t3-trace style="--n: ${PLACES.length}" aria-labelledby="t3-trace-title">
       <div class="t3-trace__stage">
         <div class="t3-trace__text">
@@ -226,3 +230,5 @@ export const render = () =>
     </section>
 `,
   });
+
+export const render = () => renderWith(HERO);
