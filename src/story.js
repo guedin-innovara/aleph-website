@@ -42,7 +42,6 @@ uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
 const vec3 MAN = vec3(0.067, 0.224, 0.392);
-const vec3 BAR = vec3(0.145, 0.302, 0.451);
 
 float box(vec2 p, vec4 r, float rad) {
   vec2 c = r.xy + r.zw * 0.5;
@@ -94,8 +93,8 @@ void main() {
     /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
     vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
-    float tone = fieldPr(ub).y;
-    img = mix(img, mix(PAPER, BAR, clamp(tone * 1.15, 0.0, 1.0)), mask(tBars, ub) * (1.0 - uBars));   // the bars let go first
+    vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
+    img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars));               // the bars let go first
     img = mix(img, MAN, mask(tMan, um));
     /* the blue spreads from him: the field rides on his plane */
     float fl = fieldPr(um).x;
