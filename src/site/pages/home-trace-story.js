@@ -39,4 +39,11 @@ const HERO = `
     </section>
 `;
 
-export const render = () => renderWith(HERO, ' page-t3-story');
+/* the photo the hero ends on is also the first figure of section 2 (in place of the courtroom photo),
+   so the frame it settles into goes on to draw that same picture */
+const FIRST = 'src="/img/news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg" alt="" loading="lazy" width="800" height="600"';
+export const render = () => {
+  const html = renderWith(HERO, ' page-t3-story');
+  if (!html.includes(FIRST)) throw new Error('home-trace-story: the first figure of section 2 has moved');
+  return html.replace(FIRST, 'src="/img/hero-hug-photo.jpg" alt="" loading="lazy" width="1717" height="916"');
+};

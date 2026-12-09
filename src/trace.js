@@ -539,15 +539,17 @@ if (page && !reduce.matches) {
     let G = null, story = null, lib = null, lastP = 0;
     const lerp = (a, b, t) => a + (b - a) * t;
     const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
+    const dock = () => {                                                         // the frame of section 2, as it lays out now
+      if (!sheet || !G) return;
+      const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect();
+      G.dock = { x: r.left - ns.left, y: r.top - ns.top, w: r.width, h: r.height };
+      G.rad = parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0;
+    };
     const size = () => {
       const st = stage.getBoundingClientRect();
       const W = st.width, H = st.height;
       G = { W, H, full: { x: 0, y: 0, w: W, h: H }, dock: null, rad: 0 };
-      if (sheet) {
-        const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect();
-        G.dock = { x: r.left - ns.left, y: r.top - ns.top, w: r.width, h: r.height };
-        G.rad = parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0;
-      }
+      dock();
       if (lib) {
         const P = lib.placePrison(W, H);
         Object.assign(poster.style, { left: `${P.x}px`, top: `${P.y}px`, width: `${P.w}px`, height: `${P.h}px` });
@@ -564,6 +566,7 @@ if (page && !reduce.matches) {
       view.style.setProperty('--veil', String(1 - out));
       if (!story || !lib) return;
       const sm = (a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+      if (p > 0.74) dock();                                                     // measured live: fonts or the window may have moved it
       const dockT = ease((p - 0.76) / 0.14);                                     // 5: into the frame of section 2
       const D = G.dock || G.full;
       story.frame({
