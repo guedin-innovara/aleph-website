@@ -4,12 +4,13 @@
 
    Every transition is a threshold on a field made from the pictures themselves (offline, kept in
    public/img/story/): nothing is a generic wipe.
-   - prison-field.png, over the drawing of the man alone: R, how early each point turns navy (his figure
+   - prison-field.webp, over the drawing of the man alone: how early each point turns navy (his figure
      first, then his shadows and the bars, then the floor, then the paper, spreading out from the drawing's
-     own blues; ranked, so the blue covers the page at an even pace); G, the bars; B, the bars' tone.
-   - people-field.png, over the photograph: R, the drawn silhouette of the father and son (src/hug-pair.webp,
-     fitted to the people of the photograph at one uniform scale, 85% of their outline in common), softened;
-     G, the people of the photograph, softened; B, the distance from them, ranked. Mixing R into G and
+     own blues; ranked, so the blue covers the page at an even pace), at 16 bits in R (high) and G (low); B, the
+     bars' tone.
+   - people-field.webp, over the photograph (half its size): G, the people of the photograph, softened; the
+     distance from them, ranked, at 16 bits in B (high) and R (low). The drawn silhouette (pair.svg, fitted to
+     the people at one uniform scale, 85% of their outline in common) comes in as a vector. Mixing it into G and
      thresholding at the middle settles the drawn outline onto the real people without distorting either.
      As the blue draws back it keeps a ground under them (below their shoes, y 755 of 916), which the
      courtyard's paving then takes over.
@@ -27,7 +28,11 @@
 const VS = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 const FS = `
+#ifdef GL_OES_standard_derivatives
+#extension GL_OES_standard_derivatives : enable
+#endif
 precision highp float;
+uniform vec2 uPrFS, uPhFS;         // the two fields' sizes in texels
 uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive;
 uniform vec2 uRes;
 uniform vec4 uRoom, uBarsR, uMan;  // the three planes of the drawing, each where the camera puts it (device px, top left)
@@ -49,6 +54,34 @@ float noise(vec2 p) {
   vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), u.x), u.y);
 }
+/* the fields are stored at 16 bits, split over two channels, so their contours are smooth curves rather
+   than steps of 1/256: read four texels as they are (NEAREST), decode, then interpolate */
+float dec(float hi, float lo) { return (hi * 65280.0 + lo * 255.0) / 65535.0; }
+vec2 fieldPr(vec2 uv) {             // x: how early the point turns navy; y: the bars' tone
+  vec2 p = clamp(uv, 0.0, 1.0) * uPrFS - 0.5, i = floor(p), t = p - i, a = (i + 0.5) / uPrFS, e = 1.0 / uPrFS;
+  vec3 c00 = texture2D(tPrF, a).rgb, c10 = texture2D(tPrF, a + vec2(e.x, 0.0)).rgb;
+  vec3 c01 = texture2D(tPrF, a + vec2(0.0, e.y)).rgb, c11 = texture2D(tPrF, a + e).rgb;
+  vec2 v00 = vec2(dec(c00.r, c00.g), c00.b), v10 = vec2(dec(c10.r, c10.g), c10.b);
+  vec2 v01 = vec2(dec(c01.r, c01.g), c01.b), v11 = vec2(dec(c11.r, c11.g), c11.b);
+  return mix(mix(v00, v10, t.x), mix(v01, v11, t.x), t.y);
+}
+vec2 fieldPh(vec2 uv) {             // x: the distance from the father and son, ranked; y: their soft outline in the photo
+  vec2 p = clamp(uv, 0.0, 1.0) * uPhFS - 0.5, i = floor(p), t = p - i, a = (i + 0.5) / uPhFS, e = 1.0 / uPhFS;
+  vec3 c00 = texture2D(tPhF, a).rgb, c10 = texture2D(tPhF, a + vec2(e.x, 0.0)).rgb;
+  vec3 c01 = texture2D(tPhF, a + vec2(0.0, e.y)).rgb, c11 = texture2D(tPhF, a + e).rgb;
+  vec2 v00 = vec2(dec(c00.b, c00.r), c00.g), v10 = vec2(dec(c10.b, c10.r), c10.g);
+  vec2 v01 = vec2(dec(c01.b, c01.r), c01.g), v11 = vec2(dec(c11.b, c11.r), c11.g);
+  return mix(mix(v00, v10, t.x), mix(v01, v11, t.x), t.y);
+}
+/* a clean edge where v crosses th: one screen pixel of antialiasing, whatever the field's slope */
+float cut(float th, float v) {
+#ifdef GL_OES_standard_derivatives
+  float w = max(fwidth(v) * 0.7, 1e-4);
+#else
+  float w = 0.006;
+#endif
+  return smoothstep(th - w, th + w, v);
+}
 vec2 uvOf(vec2 f, vec4 r) { return (f - r.xy) / r.zw; }
 float inside(vec2 uv) { return step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); }
 float mask(sampler2D t, vec2 uv) { return texture2D(t, clamp(uv, 0.0, 1.0)).a * inside(uv); }
@@ -61,11 +94,11 @@ void main() {
     /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
     vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
-    float tone = texture2D(tPrF, clamp(ub, 0.0, 1.0)).b;
+    float tone = fieldPr(ub).y;
     img = mix(img, mix(PAPER, BAR, clamp(tone * 1.15, 0.0, 1.0)), mask(tBars, ub) * (1.0 - uBars));   // the bars let go first
     img = mix(img, MAN, mask(tMan, um));
     /* the blue spreads from him: the field rides on his plane */
-    float fl = texture2D(tPrF, clamp(um, 0.0, 1.0)).r;
+    float fl = fieldPr(um).x;
     vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
     vec2 e2 = min(um, 1.0 - um) * uMan.zw / max(uMan.z, uMan.w);
     float edge = smoothstep(0.0, 0.12, min(e2.x, e2.y));                       // near the drawing's edge the field eases down to
@@ -73,22 +106,21 @@ void main() {
     float paper = 0.12 - 0.6 * length(o) + 0.16 * (noise(q * 5.0) + 0.5 * noise(q * 11.0) - 0.75);   // in uneven tongues, like the rest
     fl = mix(paper, fl, edge * inside(um));                                   //    the paper's, so the blue never meets a straight cut
     float th = 1.03 - uFlood * 1.09;                                           // above the field at the start: no blue yet
-    col = mix(img, NAVY, smoothstep(th - 0.012, th + 0.012, fl));
+    col = mix(img, NAVY, cut(th, fl));
   } else {
     /* 3-5: on the photograph's ground */
     vec2 uv = uvOf(f, uPh);
-    vec3 ff = texture2D(tPhF, uv).rgb;
+    vec2 ff = fieldPh(uv);
     vec3 ph = texture2D(tPh, uv).rgb;
     float th = mix(-0.03, 1.03, uRecede);
-    float field = smoothstep(th - 0.01, th + 0.01, ff.b);                     // the blue draws back toward them
+    float field = cut(th, ff.x);                     // the blue draws back toward them
     float pair = mask(tPair, uvOf(f, uPair));                                  // the drawn embrace (a vector), settling on the real one
-    float shape = smoothstep(0.44, 0.56, mix(pair, ff.g, uMorph));
+    float shape = cut(0.5, mix(pair, ff.y, uMorph));
     float olive = mask(tOlive, uvOf(f, uOlive)) * uOliveOn * (1.0 - uSkin);   // the olive, drawn, until the real one takes over
-    float floorY = (uv.y * 916.0 - 755.0) / 6.0;                               // a navy ground under them, up to their shoes
-    float ground = smoothstep(-1.0, 1.0, floorY) * step(0.0, uv.x) * step(uv.x, 1.0);
+    float ground = cut(755.0, uv.y * 916.0) * step(0.0, uv.x) * step(uv.x, 1.0); // a navy ground under them, up to their shoes
     vec3 c = mix(PAPER, NAVY, max(max(field, shape), max(ground, olive)));
     float th2 = mix(1.03, -0.03, uScene);
-    float scene = smoothstep(th2 - 0.015, th2 + 0.015, ff.b);                 // the courtyard, from them outward
+    float scene = cut(th2, ff.x);                 // the courtyard, from them outward
     c = mix(c, ph, uGhost * (1.0 - shape));                                  // the courtyard shows through faintly while they turn real,
     c = mix(c, ph, max(shape * uSkin, scene));                                //    then opens out from them
     /* 5: into the frame of section 2; outside it the canvas clears to show that section */
@@ -103,7 +135,7 @@ void main() {
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
 export const PRISON = { w: 1672, h: 941, manX: 0.43 };
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
-   (as people-field.png's R), the olive where /opcion-3/hero-3d/ stands it by the wall */
+   (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
 const OLIVE = [969, -13, 1254 * 0.6, 1254 * 0.6];
 
@@ -142,6 +174,7 @@ export function createStory(host, urls) {
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return null;
+  gl.getExtension('OES_standard_derivatives');                                // clean, one-pixel edges (fwidth)
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
@@ -158,7 +191,7 @@ export function createStory(host, urls) {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
   ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
-    'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn']
+    'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   const texture = (unit, name) => {
@@ -180,8 +213,13 @@ export function createStory(host, urls) {
     img.src = url;
   });
   /* pictures and fields: uploaded once, as they are */
-  const load = (url, unit, name) => image(url).then((img) => {
+  const load = (url, unit, name, size) => image(url).then((img) => {
     texture(unit, name);
+    if (size) {                                                                // a field: read texel by texel (see fieldPr)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.uniform2f(U[size], img.naturalWidth, img.naturalHeight);
+    }
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);            // the fields are data, not colour
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   });
@@ -208,7 +246,7 @@ export function createStory(host, urls) {
   };
   const V = {};
   const ready = Promise.all([
-    load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF'),
+    load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF', 'uPrFS'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF', 'uPhFS'),
     vector(urls.man, 1, 'tMan').then((v) => { V.man = v; }), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
     vector(urls.pair, 6, 'tPair').then((v) => { V.pair = v; }), vector(urls.olive, 7, 'tOlive').then((v) => { V.olive = v; }),
   ]);
