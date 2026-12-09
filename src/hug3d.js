@@ -150,7 +150,8 @@ export function createHug(host) {
   const PAIR = [958, 295, 1122 * 0.319, 1402 * 0.338];
   place(pairUrl, PAIR, 5.57);
   /* the olive by the wall on the right: its trunk 6.2 m from the camera, its crown running out of the top */
-  place(oliveUrl, [969, 735 - 1247 * 0.6, 1254 * 0.6, 1254 * 0.6], 6.17);
+  const olive = place(oliveUrl, [969, 735 - 1247 * 0.6, 1254 * 0.6, 1254 * 0.6], 6.17);
+  const oliveX = olive.position.x, oliveW = olive.geometry.parameters.width;
   /* the pair's outline, for the pen in the intro */
   const rim = [];
   for (let i = 0; i < outline.length; i += 2) {
@@ -162,16 +163,17 @@ export function createHug(host) {
 
   /* ---- the camera: from the whole courtyard to the two of them, from the side ---- */
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
-  const from = { pos: V([-0.6, 1.7, 6.4]), look: V([-0.1, 1.15, -1.9]) };
+  const from = { pos: V([-0.35, 1.4, 4.4]), look: V([0.05, 0.85, -1.9]) };
   /* the photograph's camera: 1 m up, level, square to the wall, a long lens (30° tall), the pair in its
      right third (centre at x 1160 of 1717) and their feet at y 766 of 916: 5.57 m from them */
   const to = { pos: V([-0.875, 1.0, 4.97]), look: V([-0.875, 1.0, -10]) };
+  const probe = new THREE.Vector3();
   const look = new THREE.Vector3(), start = new THREE.Vector3(), aim = new THREE.Vector3();
   let W = 1, H = 1, last = null;
 
   const size = (w, h) => {
     W = Math.max(1, w); H = Math.max(1, h);
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(W, H, false);
     if (last) draw(...last);
   };
@@ -198,6 +200,16 @@ export function createHug(host) {
     /* a low sun in front and to the right (behind the camera) throws the embrace onto the wall, where the
        photograph has it; it sinks as you scroll */
     sun.position.set(2.6 + 5.2 * q, 1.7 + 1.0 * q, 7 + q);
+    /* the olive's image is cut at its right edge: keep that edge on the edge of the page, never inside it
+       (at the end it is where the photograph has it, which already runs off the right) */
+    camera.updateMatrixWorld();
+    let lo = -2, hi = 12;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      probe.set(mid, 1.2, olive.position.z).project(camera);
+      if (probe.x < 1) lo = mid; else hi = mid;
+    }
+    olive.position.x = Math.max(oliveX, lo - oliveW / 2 + 0.02);
     renderer.render(scene, camera);
   }
 
@@ -212,6 +224,7 @@ export function createHug(host) {
       const reveal = Math.min(1, Math.max(0, (t - 1.1) / 0.7));
       Object.values(M).forEach((m) => { m.opacity = reveal; });
       cards.forEach((m) => { m.opacity = reveal; });
+      pen.visible = reveal < 1;                                                 // the silhouette's own edge is cleaner than the pen's
       ink.opacity = 1 - 0.65 * reveal;
       if (last) draw(...last);
       if (reveal < 1) requestAnimationFrame(step);
@@ -223,6 +236,7 @@ export function createHug(host) {
     ink.dashSize = 1e4; ink.gapSize = 0; ink.opacity = 0.35;
     Object.values(M).forEach((m) => { m.opacity = 1; m.transparent = false; m.needsUpdate = true; });
     cards.forEach((m) => { m.opacity = 1; });
+    pen.visible = false;
     if (last) draw(...last);
   };
 
