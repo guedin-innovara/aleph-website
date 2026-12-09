@@ -1,7 +1,7 @@
 /* Option 3, hero variant "Abrazo" (/opcion-3/hero-3d/): the photo of the home's hero, a father who
    kneels to hold his young son in a stone courtyard at golden hour, modelled in 3D (three.js) and
    rendered as illoca's desk scene is: flat two-tone, paper where the low sun falls, brand blue in the
-   shade, the two figures in navy. Behind them a wall of stone courses, cypresses over it and an olive
+   shade, the father and the boy a flat vector illustration in the brand's blues. Behind them a wall of stone courses, cypresses over it and an olive
    tree; the low sun throws the shadow of the embrace onto the wall. The scene first appears as navy
    pen lines that draw themselves, then fills in.
    Loaded only on that page (dynamic import from src/trace.js), so no other page pays for three.js.
@@ -11,6 +11,8 @@
    W×H stage (the window the page clips open), with the camera at q (0: the whole courtyard, 1: the two
    of them, close, from the side). */
 import * as THREE from 'three';
+import pairUrl from './hug-pair.svg?url';
+import outline from './hug-pair-outline.js';
 
 /* Colours are written as they should appear: no colour management, no tone mapping */
 THREE.ColorManagement.enabled = false;
@@ -137,80 +139,40 @@ export function createHug(host) {
     c.scale.set(1.2, 0.65, 1);
   });
 
-  /* ---- the father and the boy, in profile against the wall (the pose of the final photograph) ----
-     Built in the pair's own frame: x runs from the boy (left) to the father (right), z toward us.
-     Every piece is navy and flat: what matters is the outline, which the photo replaces at the end. */
-  const pair = new THREE.Group();
-  pair.position.set(0, 0, -0.6);
-  scene.add(pair);
-  const P = (geo, p, s = [1, 1, 1], r = [0, 0, 0]) => {
-    const o = add(geo, M.figure, ...p, r, pair);
-    o.scale.set(...s);
-    return o;
+  /* ---- the father and the boy: a flat vector illustration (src/hug-pair.svg) drawn over the people of the
+     final photograph, stood upright where they kneel, square to that photograph's camera, so that at the
+     end of the scroll it lies exactly on them. Its pixels are the photograph's: 3.26 mm a pixel at their
+     depth, the crop's corner at (972, 291) of 1717 x 916. The low sun throws it onto the wall. ---- */
+  const K = 0.003259, CW = 373, CH = 493;
+  const px = (x, y) => [-0.875 + (972 + x - 858.5) * K, 1 + (458 - 291 - y) * K];
+  const art = document.createElement('canvas');
+  art.width = 1024; art.height = Math.round((1024 * CH) / CW);
+  const tex = new THREE.CanvasTexture(art);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const card = new THREE.Mesh(
+    new THREE.PlaneGeometry(CW * K, CH * K),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, alphaTest: 0.02, shadowSide: THREE.DoubleSide }),
+  );
+  const [cx, cy] = px(CW / 2, CH / 2);
+  card.position.set(cx, cy, -0.6);
+  card.castShadow = true;
+  card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+  card.visible = false;                                                         // until the drawing has loaded
+  scene.add(card);
+  const img = new Image();
+  img.onload = () => {
+    art.getContext('2d').drawImage(img, 0, 0, art.width, art.height);
+    tex.needsUpdate = true;
+    card.visible = true;
+    if (last) draw(...last);
   };
-  const blob = (p, s, r) => P(new THREE.SphereGeometry(1, 20, 14), p, s, r);
-  /* a tapered limb from a (radius ra) to b (radius rb), rounded at both ends; flat = its depth in x */
-  const seg = (a, b, ra, rb, flat = 1) => {
-    const A = V(a), B = V(b);
-    const o = P(new THREE.CylinderGeometry(rb, ra, A.distanceTo(B), 18), [0, 0, 0]);
-    o.position.copy(A).add(B).multiplyScalar(0.5);
-    o.quaternion.setFromUnitVectors(V([0, 1, 0]), B.clone().sub(A).normalize());
-    o.scale.set(flat, 1, 1);
-    blob(a, [ra * flat, ra, ra]);
-    blob(b, [rb * flat, rb, rb]);
-    return o;
-  };
-
-  /* the father: kneeling on his right knee (the far leg), his left knee up, his face bowed onto the boy's
-     head. Points measured on the photograph (pixels to metres at the pair's depth: 3.26 mm a pixel) */
-  blob([0.28, 0.47, 0], [0.13, 0.13, 0.19]);                                      // hips
-  seg([0.26, 0.45, 0.1], [-0.19, 0.5, 0.12], 0.115, 0.08);                       // left thigh, forward
-  seg([-0.19, 0.5, 0.12], [-0.17, 0.1, 0.12], 0.072, 0.05);                     // left shin, down
-  blob([-0.15, 0.04, 0.12], [0.15, 0.045, 0.058]);                                // left shoe, flat
-  seg([0.28, 0.47, -0.1], [0.1, 0.1, -0.1], 0.12, 0.09);                        // right thigh, to the knee on the stone
-  seg([0.1, 0.1, -0.1], [0.52, 0.1, -0.1], 0.09, 0.065);                      // right shin, back along the ground
-  blob([0.58, 0.15, -0.1], [0.05, 0.145, 0.056], [0, 0, -0.2]);                   // right shoe, up on its toes
-  seg([0.26, 0.56, 0], [0.12, 1.08, 0], 0.2, 0.215, 0.46);
-  blob([0.3, 0.38, 0], [0.12, 0.15, 0.18]);                                      // his seat, on his heel
-  blob([0.0, 0.64, 0], [0.16, 0.075, 0.15]);                                     // his lap, under the boy's sweater                          // the jacket
-  blob([0.27, 0.6, 0], [0.13, 0.08, 0.21]);                                        // its hem
-  blob([0.17, 1.09, 0.17], [0.1, 0.09, 0.1]);                                     // shoulders
-  blob([0.17, 1.09, -0.17], [0.1, 0.09, 0.1]);
-  seg([0.16, 1.12, 0], [0.13, 1.26, 0], 0.06, 0.055);                             // neck
-  blob([0.11, 1.355, 0], [0.105, 0.12, 0.096], [0, 0, 0.35]);                       // head, bowed onto the boy's
-  blob([0.17, 1.37, 0], [0.085, 0.095, 0.1]);                                      // hair, at the back
-  blob([0.0, 1.31, 0], [0.03, 0.024, 0.02], [0, 0, -0.4]);                        // nose
-  blob([0.05, 1.255, 0], [0.07, 0.058, 0.08], [0, 0, 0.5]);                       // beard
-  P(new THREE.SphereGeometry(0.128, 18, 6, 0, Math.PI * 2, 0, Math.PI * 0.28), [0.11, 1.355, 0], [1, 1, 1], [0, 0, -0.3]); // kippah, on the crown
-  seg([0.17, 1.07, 0.2], [0.07, 0.76, 0.24], 0.075, 0.062);                       // his near arm, across the boy's back
-  seg([0.07, 0.76, 0.24], [-0.2, 0.92, 0.14], 0.06, 0.04);
-  blob([-0.22, 0.93, 0.1], [0.06, 0.075, 0.03], [0, 0, 0.3]);                     // his hand, open on the boy's back
-  seg([0.17, 1.07, -0.2], [0.04, 0.7, -0.24], 0.075, 0.062);                     // his far arm, lower
-  seg([0.04, 0.7, -0.24], [-0.24, 0.83, -0.12], 0.06, 0.04);
-  blob([-0.28, 0.84, -0.08], [0.06, 0.07, 0.03]);
-
-  /* the boy: standing, his arms around his father's neck, his face in his father's neck */
-  blob([-0.3, 0.035, 0.06], [0.08, 0.035, 0.036], [0, 0, 0.15]);               // shoes, toes toward his father
-  blob([-0.3, 0.035, -0.06], [0.08, 0.035, 0.036], [0, 0, 0.15]);
-  seg([-0.29, 0.6, 0.06], [-0.27, 0.33, 0.06], 0.068, 0.056);                    // legs
-  seg([-0.27, 0.33, 0.06], [-0.3, 0.08, 0.06], 0.056, 0.045);
-  seg([-0.31, 0.6, -0.06], [-0.33, 0.33, -0.06], 0.068, 0.056);
-  seg([-0.33, 0.33, -0.06], [-0.34, 0.08, -0.06], 0.056, 0.045);
-  blob([-0.31, 0.62, 0], [0.1, 0.09, 0.13]);                                      // hips
-  seg([-0.28, 0.64, 0], [-0.13, 1.02, 0], 0.16, 0.14, 0.85);
-  blob([-0.04, 0.9, 0], [0.05, 0.22, 0.12]);                                     // where the two of them meet                        // the chunky sweater
-  blob([-0.12, 1.01, 0.12], [0.07, 0.065, 0.07]);                                 // shoulders
-  blob([-0.12, 1.01, -0.12], [0.07, 0.065, 0.07]);
-  seg([-0.09, 1.05, 0], [-0.06, 1.1, 0.03], 0.045, 0.042);                       // neck, leaning in
-  blob([-0.06, 1.18, 0.05], [0.098, 0.105, 0.09], [0, 0, -0.3]);                   // head, under his father's face
-  blob([0.03, 1.16, 0.05], [0.02, 0.018, 0.016]);                                  // nose
-  [[-0.09, 1.25, 0.05], [-0.05, 1.27, 0.1], [-0.01, 1.27, 0.03], [-0.11, 1.19, 0.08], [-0.08, 1.24, -0.02]]
-    .forEach((p) => blob(p, [0.045, 0.045, 0.045]));                              // curls
-  P(new THREE.SphereGeometry(0.112, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.26), [-0.06, 1.18, 0.05], [1, 1, 1], [0, 0, 0.45]); // kippah, on the crown
-  seg([-0.12, 1.01, 0.13], [0.03, 1.15, 0.21], 0.055, 0.047);                      // arms, over his father's shoulders
-  seg([0.03, 1.15, 0.21], [0.24, 1.15, 0.08], 0.047, 0.034);
-  seg([-0.12, 1.01, -0.13], [0.03, 1.15, -0.21], 0.055, 0.047);
-  seg([0.03, 1.15, -0.21], [0.24, 1.15, -0.08], 0.047, 0.034);
+  img.src = pairUrl;
+  /* its outline, for the pen in the intro */
+  const rim = [];
+  for (let i = 0; i < outline.length; i += 2) rim.push(...px(outline[i], outline[i + 1]), -0.599);
+  const pen = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(rim, 3)), ink);
+  pen.computeLineDistances();
+  scene.add(pen);
 
   /* ---- the camera: from the whole courtyard to the two of them, from the side ---- */
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
@@ -263,6 +225,7 @@ export function createHug(host) {
       ink.gapSize = d >= 1 ? 0 : 1e4;
       const reveal = Math.min(1, Math.max(0, (t - 1.1) / 0.7));
       Object.values(M).forEach((m) => { m.opacity = reveal; });
+      card.material.opacity = reveal;
       ink.opacity = 1 - 0.65 * reveal;
       if (last) draw(...last);
       if (reveal < 1) requestAnimationFrame(step);
@@ -273,6 +236,7 @@ export function createHug(host) {
   const still = () => {                                                         // reduced motion: drawn and filled at once
     ink.dashSize = 1e4; ink.gapSize = 0; ink.opacity = 0.35;
     Object.values(M).forEach((m) => { m.opacity = 1; m.transparent = false; m.needsUpdate = true; });
+    card.material.opacity = 1;
     if (last) draw(...last);
   };
 
