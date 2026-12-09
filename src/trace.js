@@ -11,26 +11,50 @@
 const page = document.querySelector('.page-t3');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ---------- Department tabs (Coda pill bar), WAI-ARIA tabs with arrow keys ---------- */
+/* ---------- Departments (Coda pill bar) ----------
+   Wide screens with motion: the section pins and the scroll slides the seven panels sideways
+   (deptsScene below); the bar is then a set of buttons that marks where you are (aria-current) and
+   jumps the scroll to a department. Phones, reduced motion: WAI-ARIA tabs with arrow keys. */
 const tabsRoot = page && document.querySelector('[data-t3-tabs]');
+const wide = window.matchMedia('(min-width: 901px)');
+const depts = { slide: false, go: null };                                       // go(i): set by deptsScene
 if (tabsRoot) {
-  const list = tabsRoot.querySelector('[role="tablist"]');
-  const tabs = [...list.querySelectorAll('[role="tab"]')];
-  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const list = tabsRoot.querySelector('.t3-tabs');
+  const tabs = [...list.querySelectorAll('.t3-tab')];
+  const panels = tabs.map((t, i) => document.getElementById(`t3-panel-${i}`));
+  let cur = 0;
   list.hidden = false;
-  const select = (i, focus) => {
+  const mark = (i) => {                                                         // the bar follows the scroll
+    cur = i;
     tabs.forEach((t, k) => {
-      const on = k === i;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      panels[k].hidden = !on;
-      panels[k].classList.toggle('is-new', on);
+      if (depts.slide) { if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); t.classList.toggle('is-on', k === i); }
+      else { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }
     });
+    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  const select = (i, focus) => {
+    if (depts.slide) { depts.go?.(i); if (focus) tabs[i].focus(); return; }
+    mark(i);
+    panels.forEach((p, k) => { p.hidden = k !== i; p.classList.toggle('is-new', k === i); });
     panels[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));    // its photo is drawn
     if (focus) tabs[i].focus();
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
   };
-  panels.forEach((p, k) => { p.hidden = k !== 0; });
+  const apply = () => {
+    depts.slide = wide.matches && !reduce.matches;
+    tabsRoot.classList.toggle('is-slide', depts.slide);
+    if (depts.slide) {                                                          // every panel shown, side by side
+      list.removeAttribute('role'); list.setAttribute('aria-label', 'Jump to a department');
+      tabs.forEach((t) => { t.removeAttribute('role'); t.removeAttribute('aria-selected'); t.removeAttribute('aria-controls'); t.tabIndex = 0; });
+      panels.forEach((p) => { p.removeAttribute('role'); p.hidden = false; });
+    } else {
+      list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', 'Departments');
+      tabs.forEach((t, i) => { t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', `t3-panel-${i}`); t.removeAttribute('aria-current'); t.classList.remove('is-on'); });
+      panels.forEach((p) => p.setAttribute('role', 'tabpanel'));
+      select(cur);
+    }
+    mark(cur);
+  };
+  depts.mark = mark;
   tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
   list.addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement);
@@ -40,6 +64,8 @@ if (tabsRoot) {
     e.preventDefault();
     select((to + tabs.length) % tabs.length, true);
   });
+  apply();
+  wide.addEventListener('change', apply);
 }
 
 if (page && !reduce.matches) {
@@ -435,8 +461,38 @@ if (page && !reduce.matches) {
     } };
   };
 
+  /* ---------- 6: the departments slide sideways as the page scrolls (wide screens) ---------- */
+  const deptsScene = () => {
+    const el = tabsRoot;
+    if (!el) return null;
+    const track = el.querySelector('.t3-panels');
+    const panels = [...track.children];
+    const n = panels.length;
+    let cur = -1;
+    const scene = { el, fn: (p) => {
+      if (!depts.slide) return;
+      const f = clamp(p * 1.06) * (n - 1);                                       // a little rest on the last one
+      const k = Math.floor(f), t = f - k;
+      const x = Math.min(n - 1, k + ease(clamp((t - 0.25) / 0.5)));             // hold, then glide to the next
+      track.style.setProperty('--x', x.toFixed(4));
+      const i = Math.round(x);
+      if (i === cur) return;
+      cur = i;
+      panels.forEach((q, j) => { q.classList.toggle('is-on', j === i); q.classList.toggle('is-new', j === i); });
+      panels[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));
+      depts.mark?.(i);
+    } };
+    depts.go = (i) => {                                                         // a button: scroll to that department
+      const top = el.getBoundingClientRect().top + scrollY;
+      const len = Math.max(1, el.offsetHeight - innerHeight);
+      const p = Math.max(0, i - 0.15) / (n - 1) / 1.06;
+      window.scrollTo({ top: top + p * len, behavior: 'smooth' });
+    };
+    return scene;
+  };
+
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
-  const scenes = [arcHero(), trace(), stats(), letter(), initsA()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
+  const scenes = [arcHero(), trace(), stats(), deptsScene(), letter(), initsA()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
   const heroImg = document.querySelector('[data-t3-hero] img');
   const heroText = document.querySelector('[data-t3-hero-text]');
 

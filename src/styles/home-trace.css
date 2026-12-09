@@ -135,7 +135,7 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
 .t3-tabs::-webkit-scrollbar { display: none; }
 .t3-tab { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: transparent; font: 500 var(--text-sm) / 1 var(--font-body); color: var(--color-text); cursor: pointer; transition: background-color 300ms var(--t3-ease), color 300ms var(--t3-ease); }
 .t3-tab:hover { background: rgb(13 33 72 / 0.06); }
-.t3-tab[aria-selected="true"] { background: var(--color-brand-dark); color: #fff; }
+.t3-tab[aria-selected="true"], .t3-tab.is-on { background: var(--color-brand-dark); color: #fff; }
 .t3-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 .t3-panels { display: grid; gap: var(--space-8); }
 .t3-panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: center; }
@@ -417,3 +417,18 @@ body.page-t3 .site-header:not(.is-solid) .header-help { color: #fff; box-shadow:
   .t3-arc__lede { font-size: var(--text-base); }
   .t3-arc__slot { width: min(76vw, 340px); height: 100%; min-height: 200px; }
 }
+
+
+/* 6, wide screens with motion: pinned, the scroll slides the departments sideways (src/trace.js,
+   deptsScene); the bar marks the one in view and jumps to any of them */
+.has-t3 .t3-depts.is-slide { height: calc(var(--n) * 60svh + 100svh); padding-block: 0; }
+.has-t3 .t3-depts.is-slide > .container { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); height: 100svh; padding-block: calc(var(--t3-top) - 12px) var(--space-6); }
+.has-t3 .t3-depts.is-slide .t3-head { gap: var(--space-2); margin-bottom: var(--space-4); }
+.has-t3 .t3-depts.is-slide .t3-pill::after { height: 14px; }
+.has-t3 .t3-depts.is-slide .t3-h2 { max-width: none; font-size: clamp(2rem, 1rem + 2.2vw, 3.25rem); }
+.has-t3 .t3-depts.is-slide .t3-tabs { margin-bottom: var(--space-5); }
+.has-t3 .t3-depts.is-slide .t3-tab { padding-inline: var(--space-3); }
+.has-t3 .t3-depts.is-slide .t3-panels { display: flex; gap: 0; align-self: center; width: calc(var(--n) * 100%); transform: translate3d(calc(var(--x, 0) * -100% / var(--n)), 0, 0); will-change: transform; }
+.has-t3 .t3-depts.is-slide .t3-panel { flex: 1 1 0; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-7); padding-right: var(--space-8); opacity: 0.28; transition: opacity 600ms var(--t3-ease); }
+.has-t3 .t3-depts.is-slide .t3-panel.is-on { opacity: 1; }
+.has-t3 .t3-depts.is-slide .t3-panel__sheet .t3-sheet__paper { height: clamp(240px, calc(100svh - 420px), 460px); width: auto; aspect-ratio: 3 / 2; }

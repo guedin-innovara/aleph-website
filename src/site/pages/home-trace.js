@@ -153,7 +153,7 @@ ${hero}    <!-- 2 TRAZO: the places, drawn -->
     </section>
 
     <!-- 6 DEPARTMENTS, PILL TABS -->
-    <section class="t3-depts" data-t3-tabs aria-labelledby="t3-depts-title">
+    <section class="t3-depts" data-t3-tabs style="--n: ${DEPTS.length}" aria-labelledby="t3-depts-title">
       <div class="container">
         <div class="t3-head">
           ${pill('Our departments')}
