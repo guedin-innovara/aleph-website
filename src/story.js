@@ -26,7 +26,7 @@ uniform vec2 uRes;
 uniform vec4 uPr;                 // the drawing's rectangle on the stage, device pixels, from the top left
 uniform vec4 uPh;                 // the photograph's rectangle (as object-fit: cover lays it out)
 uniform vec4 uClip;               // the frame it ends in: x, y, w, h
-uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uScene, uOut, uHand;
+uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
 
@@ -64,7 +64,8 @@ void main() {
     vec3 c = mix(PAPER, NAVY, max(max(field, shape), ground));
     float th2 = mix(1.03, -0.03, uScene);
     float scene = smoothstep(th2 - 0.015, th2 + 0.015, ff.b);                 // the courtyard, from them outward
-    c = mix(c, ph, max(shape * uSkin, scene));
+    c = mix(c, ph, uGhost * (1.0 - shape));                                  // the courtyard shows through faintly while they turn real,
+    c = mix(c, ph, max(shape * uSkin, scene));                                //    then opens out from them
     /* 5: into the frame of section 2; outside it the canvas clears to show that section */
     float rad = uRad;
     float d = box(f, uClip, rad);
@@ -120,7 +121,7 @@ export function createStory(host, urls) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['tPr', 'tPrF', 'tPh', 'tPhF', 'uRes', 'uPr', 'uPh', 'uClip', 'uRad', 'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uScene', 'uOut', 'uHand']
+  ['tPr', 'tPrF', 'tPh', 'tPhF', 'uRes', 'uPr', 'uPh', 'uClip', 'uRad', 'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   const load = (url, unit, name) => new Promise((resolve, reject) => {
@@ -154,13 +155,13 @@ export function createStory(host, urls) {
   };
   size();
 
-  /* s: { prison: rect, photo: rect, clip: rect, rad, mode, flood, bars, recede, morph, skin, scene, out, hand }, rects in CSS px */
+  /* s: { prison: rect, photo: rect, clip: rect, rad, mode, flood, bars, recede, morph, skin, ghost, scene, out, hand }, rects in CSS px */
   const frame = (s) => {
     const r4 = (k, R) => gl.uniform4f(U[k], R.x * dpr, R.y * dpr, R.w * dpr, R.h * dpr);
     gl.uniform2f(U.uRes, W, H);
     r4('uPr', s.prison); r4('uPh', s.photo); r4('uClip', s.clip);
     gl.uniform1f(U.uRad, s.rad * dpr);
-    ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'scene', 'out', 'hand'].forEach((k) => {
+    ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
     });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

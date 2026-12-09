@@ -577,7 +577,8 @@ if (page && !reduce.matches) {
         recede: sm(0.31, 0.45),                                                  // 3: and draws back to the two of them
         morph: sm(0.46, 0.57),                                                   // 4: the drawn embrace settles on the real one,
         skin: sm(0.49, 0.6),                                                    //    the photograph fills it,
-        scene: sm(0.58, 0.72),                                                    //    then the courtyard around them
+        ghost: sm(0.47, 0.6) * 0.45,                                             //    the courtyard already showing through,
+        scene: sm(0.55, 0.71),                                                    //    then opening out around them
         out: p > 0.75 ? 1 : 0,
         hand: sm(0.94, 1),                                                      // the section's own drawing takes over
       });
