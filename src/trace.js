@@ -71,6 +71,14 @@ if (tabsRoot) {
 if (page && !reduce.matches) {
   document.documentElement.classList.add('has-t3');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  /* The drawings read the original photo (the full JPEG in the img's src), not the smaller, more
+     compressed copy the browser picked from srcset: compression grain would turn into stray lines */
+  const originals = new Map();
+  const original = (img, done) => {
+    let o = originals.get(img);
+    if (!o) { o = new Image(); o.decoding = 'async'; o.src = img.getAttribute('src'); originals.set(img, o); }
+    if (o.complete && o.naturalWidth) done(o); else o.addEventListener('load', () => done(o), { once: true });
+  };
   const ease = (t) => 1 - Math.pow(1 - clamp(t), 3);
   const pad = (i) => String(i + 1).padStart(2, '0');
   let vh = innerHeight;
@@ -84,6 +92,11 @@ if (page && !reduce.matches) {
     const vec3 NAVY = vec3(0.051, 0.129, 0.282);
     const vec3 BLUE = vec3(0.216, 0.357, 0.514);
     float lum(vec2 uv){ return dot(texture2D(uTex, uv).rgb, vec3(0.299, 0.587, 0.114)); }
+    float blur(vec2 uv, vec2 r){                                              // a 3x3 Gaussian at radius r
+      float c = lum(uv) * 0.25;
+      c += (lum(uv + vec2(r.x, 0.0)) + lum(uv - vec2(r.x, 0.0)) + lum(uv + vec2(0.0, r.y)) + lum(uv - vec2(0.0, r.y))) * 0.125;
+      c += (lum(uv + r) + lum(uv - r) + lum(uv + vec2(r.x, -r.y)) + lum(uv + vec2(-r.x, r.y))) * 0.0625;
+      return c; }
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
@@ -95,16 +108,13 @@ if (page && !reduce.matches) {
       vec3 col = sheet;
       if (uHas > 0.5) {
         vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;
-        vec2 t = uTexel * 1.4;
-        float tl = lum(uv + vec2(-t.x, -t.y)), tc = lum(uv + vec2(0.0, -t.y)), tr = lum(uv + vec2(t.x, -t.y));
-        float ml = lum(uv + vec2(-t.x, 0.0)), mr = lum(uv + vec2(t.x, 0.0));
-        float bl = lum(uv + vec2(-t.x, t.y)), bc = lum(uv + vec2(0.0, t.y)), br = lum(uv + vec2(t.x, t.y));
-        float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
-        float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
-        float edge = smoothstep(0.16, 0.42, length(vec2(gx, gy)));            // the pen line
-        float l = (tl + tc + tr + ml + mr + bl + bc + br + lum(uv)) / 9.0;
-        vec3 tone = mix(NAVY, BLUE, smoothstep(0.2, 0.24, l));                 // three flat tones
-        tone = mix(tone, PAPER, smoothstep(0.5, 0.54, l));
+        vec2 st = max(uTexel, uScale / uRes);                                   // one step: a texel, or a screen pixel if larger
+        float g1 = blur(uv, st);                                                // a fine and a coarse blur of the photo...
+        float g2 = blur(uv, st * 2.6);
+        float edge = smoothstep(0.016, 0.05, g2 - g1);                          // ...their difference is the pen line (DoG): one clean stroke, no grain
+        float l = blur(uv, st * 1.8);                                           // tones from the smoothed photo: flat, no speckle
+        vec3 tone = mix(NAVY, BLUE, smoothstep(0.2, 0.235, l));                // three flat tones
+        tone = mix(tone, PAPER, smoothstep(0.5, 0.535, l));
         float nz = noise(px / (34.0 * uDpr));
         float d = vUv.x * 0.6 + (1.0 - vUv.y) * 0.4;                           // the pen moves from the top left
         float drawM = smoothstep(0.0, 0.05, uDraw * 1.4 - d - nz * 0.22);
@@ -155,18 +165,17 @@ if (page && !reduce.matches) {
       /* the photos: loaded now (they sit hidden behind the canvas), uploaded once each */
       imgs.forEach((img, i) => {
         img.loading = 'eager';
-        const up = () => {
+        original(img, (src) => {
           const t = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, t);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-          textures[i] = { t, w: img.naturalWidth, h: img.naturalHeight };
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+          textures[i] = { t, w: src.naturalWidth, h: src.naturalHeight };
           last = -1; draw(curP);
-        };
-        if (img.complete && img.naturalWidth) up(); else img.addEventListener('load', up, { once: true });
+        });
       });
     }
 
@@ -283,19 +292,24 @@ if (page && !reduce.matches) {
     const U = {};
     ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     const tex = new Map();
+    const wait = new Set();
     const texOf = (img) => {
       if (tex.has(img)) return tex.get(img);
-      if (!img.complete || !img.naturalWidth) return null;
+      if (!wait.has(img)) {                                                     // fetch the original once, then redraw
+        wait.add(img);
+        original(img, (src) => { make(img, src); items.filter((it) => it.img === img && it.t0 < 0).forEach(render); });
+      }
+      return null;
+    };
+    const make = (img, src) => {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-      const o = { t, w: img.naturalWidth, h: img.naturalHeight };
-      tex.set(img, o);
-      return o;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+      tex.set(img, { t, w: src.naturalWidth, h: src.naturalHeight });
     };
     document.documentElement.classList.add('has-sheets');
     const items = els.map((el, k) => ({ el, k, img: el.querySelector('img'), cv: el.querySelector('canvas'), xy: el.querySelector('[data-sheet-xy]'), t0: -1, lp: 0, seen: false }));
