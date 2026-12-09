@@ -477,9 +477,9 @@ if (page && !reduce.matches) {
     return scene;
   };
 
-  /* ---------- variant /opcion-3/hero-3d/: the photograph of a father and son, in depth, behind the words ----------
-     src/hug25d.js (three.js) is fetched only here. The scene fills the stage; the scroll drives its camera
-     from back and aside, drawn, to the photograph's own camera, where the drawing becomes the photograph */
+  /* ---------- variant /opcion-3/hero-3d/: the father and son of the home's photo, in 3D, behind the words ----------
+     src/hug3d.js (three.js) is fetched only here. The scene fills the stage; the scroll drives its camera
+     from the whole courtyard to the two of them, while the words and the paper veil under them leave */
   const deskHero = () => {
     const el = document.querySelector('[data-t3-desk]');
     if (!el) return null;
@@ -487,11 +487,13 @@ if (page && !reduce.matches) {
     const view = el.querySelector('[data-desk-view]');
     const text = el.querySelector('[data-desk-text]');
     const xy = el.querySelector('[data-desk-xy]');
-    let R = null, desk = null, lastP = 0;
+    const photo = el.querySelector('[data-desk-photo]');
+    let R = null, desk = null, fit = null, lastP = 0;
     const size = () => {
       const st = stage.getBoundingClientRect();
       R = { x: 0, y: 0, w: st.width, h: st.height };
       desk?.size(R.w, R.h);
+      if (fit) photo.style.setProperty('--pos', `${(fit(R).pos * 100).toFixed(2)}% 50%`);   // the crop the camera ends on
     };
     const fn = (p) => {
       lastP = p;
@@ -503,16 +505,18 @@ if (page && !reduce.matches) {
       view.style.setProperty('--veil', String(1 - ease(p / 0.3)));
       if (desk) {
         desk.frame(R, ease(p / 0.92));
+        photo.style.opacity = String(ease((p - 0.84) / 0.13));                  // the photograph comes through at the end
         const c = desk.camera.position;
         xy.textContent = `X ${c.x.toFixed(2)} · Y ${c.y.toFixed(2)} · Z ${c.z.toFixed(2)}`;
       }
     };
-    import('./hug25d.js').then(({ createHug }) => {
+    import('./hug3d.js').then(({ createHug, photoFit }) => {
       desk = createHug(view);
-      if (!desk) return;                                                        // no WebGL: the photograph stays
+      fit = photoFit;
+      if (!desk) return;                                                        // no WebGL: the still picture stays
+      view.classList.add('is-live');
       size();
       fn(lastP);
-      desk.ready.then((ok) => { if (ok) { view.classList.add('is-live'); requestAnimationFrame(() => fn(lastP)); } });   // shown once its layers are in
       desk.intro();
     });
     return { el, size, fn };

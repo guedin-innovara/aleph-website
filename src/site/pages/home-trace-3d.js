@@ -3,22 +3,26 @@ import { renderWith, pill } from './home-trace.js';
 
 /* VARIANT of Option 3 (/opcion-3/hero-3d/, Dec 9, 2026): the hero "Abrazo". Not linked from the site;
    every other section is Option 3's own.
-   A photograph made for this page (a father kneeling to hold his son against a stone wall at golden
-   hour) fills the hero behind the words, in depth: split in two layers, background and the pair, each
-   projected from the photograph's own camera (src/hug25d.js, three.js, loaded only here). On load it
-   draws itself in the pen and two tones of Option 3; pinned, the scroll brings the camera in from back
-   and aside (the pair moves against the wall) to the photograph's own point of view, where the drawing
-   gives way to the photograph (src/trace.js, deskHero). A coordinate readout sits in the corner.
-   Without WebGL or with reduced motion: the photograph.
+   After illoca's desk scene (Mobbin, the "Aleph Help" collection): the home's hero photo, a father who
+   kneels to hold his young son in a stone courtyard at golden hour, modelled in 3D and drawn flat in
+   two tones, paper and brand blue, the two figures in navy. A wall of stone courses, cypresses over
+   it, an olive tree; the low sun throws the shadow of their embrace onto the wall. It fills the hero
+   behind the words, with a coordinate readout in the corner. On load its pen lines draw themselves,
+   then the tones fill in. Pinned, the scroll drives the camera, from the whole courtyard to the two
+   of them, from the side, and the sun sinks; it ends on the camera of the photograph made for this page
+   (public/img/hero-hug-photo.jpg), which comes through, the silhouettes on its people (src/trace.js deskHero, src/hug3d.js with three.js, loaded only here). Without WebGL or
+   with reduced motion: a still picture of the same scene.
    Copy: the home's own. Styles: src/styles/home-trace.css (".t3-desk"). */
 export const route = 'opcion-3/hero-3d/index.html';
 
 const HERO = `
-    <!-- 1 HERO "ABRAZO": the photograph of a father and son, in depth, drawn, then real -->
+    <!-- 1 HERO "ABRAZO": the father and son of the home photo, in 3D, drawn in two tones -->
     <section class="t3-desk" data-t3-desk aria-labelledby="t3-title">
       <div class="t3-desk__stage">
-        <div class="t3-desk__view" data-desk-view role="img" aria-label="A father kneels to hold his young son close against a stone wall at golden hour; their shadow falls on the stones">
-          <img class="t3-desk__poster" src="/img/hero-hug.jpg" alt="" width="1717" height="916" fetchpriority="high" sizes="(max-aspect-ratio: 15/8) 188vh, 100vw" />
+        <div class="t3-desk__view" data-desk-view role="img" aria-label="An illustration of a father kneeling to hold his young son close in a stone courtyard, low sun behind them">
+          <img class="t3-desk__poster t3-desk__poster--wide" src="/img/hero-hug.jpg" alt="" width="1920" height="1200" loading="lazy" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" />
+          <img class="t3-desk__poster t3-desk__poster--tall" src="/img/hero-hug-tall.jpg" alt="" width="800" height="1734" loading="lazy" sizes="100vw" />
+          <img class="t3-desk__photo" data-desk-photo src="/img/hero-hug-photo.jpg" alt="" width="1717" height="916" loading="lazy" sizes="(max-aspect-ratio: 15/8) 188vh, 100vw" />
         </div>
         <div class="t3-desk__text" data-desk-text>
           ${pill('Since 1981 · Free and confidential')}
@@ -29,7 +33,7 @@ const HERO = `
             <a class="btn btn--secondary" href="/i-want-to-help/">I want to help ${chev}</a>
           </div>
         </div>
-        <span class="t3-desk__xy" data-desk-xy aria-hidden="true">X −0.70 · Y 1.10 · Z 1.50</span>
+        <span class="t3-desk__xy" data-desk-xy aria-hidden="true">X −1.70 · Y 1.70 · Z 6.40</span>
       </div>
     </section>
 `;
