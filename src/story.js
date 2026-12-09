@@ -6,7 +6,7 @@
    public/img/story/): nothing is a generic wipe.
    - prison-field.png, over the drawing of the man alone: R, how early each point turns navy (his figure
      first, then his shadows and the bars, then the floor, then the paper, spreading out from the drawing's
-     own blues; ranked, so the blue covers the page at an even pace); G, the bars.
+     own blues; ranked, so the blue covers the page at an even pace); G, the bars; B, the bars' tone.
    - people-field.png, over the photograph: R, the drawn silhouette of the father and son (src/hug-pair.webp,
      fitted to the people of the photograph at one uniform scale, 85% of their outline in common), softened;
      G, the people of the photograph, softened; B, the distance from them, ranked. Mixing R into G and
@@ -14,61 +14,76 @@
      As the blue draws back it keeps a ground under them (below their shoes, y 755 of 916), which the
      courtyard's paving then takes over.
 
-   createStory(host) puts a canvas in host and returns { frame(state), size(), ready } or null without WebGL.
-   ready resolves once the four pictures are on the GPU. */
+   The drawing is taken apart into planes, so the camera can move among them: the room (its soft light and
+   shadows, prison-room.webp, a picture since soft light has no edges to keep), the bars and the man
+   (prison-bars.svg, prison-man.svg, vectors traced from the drawing). Over the photograph the father and son
+   (pair.svg) and the olive (olive.svg) are vectors too, traced from src/hug-pair.webp and src/hug-olive.webp.
+   Vectors are drawn at the size they appear (crisp at any width); each plane has a depth, and near ones grow
+   and travel more as the camera moves (plane()), until all settle exactly on the photograph.
+
+   createStory(host, urls) puts a canvas in host and returns { frame(state), size(), ready } or null without
+   WebGL. ready resolves once every picture is on the GPU. */
 
 const VS = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 const FS = `
 precision highp float;
-uniform sampler2D tPr, tPrF, tPh, tPhF;
+uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive;
 uniform vec2 uRes;
-uniform vec4 uPr;                 // the drawing's rectangle on the stage, device pixels, from the top left
-uniform vec4 uPh;                 // the photograph's rectangle (as object-fit: cover lays it out)
-uniform vec4 uClip;               // the frame it ends in: x, y, w, h
-uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand;
+uniform vec4 uRoom, uBarsR, uMan;  // the three planes of the drawing, each where the camera puts it (device px, top left)
+uniform vec4 uPh, uPair, uOlive;   // the photograph's ground and the two silhouettes over it
+uniform vec4 uClip;                // the frame it ends in: x, y, w, h
+uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
+const vec3 MAN = vec3(0.067, 0.224, 0.392);
+const vec3 BAR = vec3(0.145, 0.302, 0.451);
 
 float box(vec2 p, vec4 r, float rad) {
   vec2 c = r.xy + r.zw * 0.5;
   vec2 q = abs(p - c) - (r.zw * 0.5 - rad);
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
 }
+vec2 uvOf(vec2 f, vec4 r) { return (f - r.xy) / r.zw; }
+float inside(vec2 uv) { return step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); }
+float mask(sampler2D t, vec2 uv) { return texture2D(t, clamp(uv, 0.0, 1.0)).a * inside(uv); }
 
 void main() {
   vec2 f = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec3 col;
   float a = 1.0;
   if (uMode < 0.5) {
-    /* 1-2: the man alone; his blue spreads over everything */
-    vec2 uv = (f - uPr.xy) / uPr.zw;
-    float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-    vec3 img = mix(PAPER, texture2D(tPr, clamp(uv, 0.0, 1.0)).rgb, inside);
-    vec2 fl = texture2D(tPrF, clamp(uv, 0.0, 1.0)).rg;
-    vec2 o = max(max(-uv, uv - 1.0), 0.0) * uPr.zw / max(uPr.z, uPr.w);    // past the drawing's edge: paper the blue reaches last
-    fl = mix(vec2(0.12 - 0.6 * length(o), 0.0), fl, inside);
-    img = mix(img, PAPER, fl.g * uBars);                                       // the bars let go first
-    float th = 1.0 - uFlood * 1.06;
-    col = mix(img, NAVY, smoothstep(th - 0.012, th + 0.012, fl.r));
+    /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
+    vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
+    vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
+    float tone = texture2D(tPrF, clamp(ub, 0.0, 1.0)).b;
+    img = mix(img, mix(PAPER, BAR, clamp(tone * 1.15, 0.0, 1.0)), mask(tBars, ub) * (1.0 - uBars));   // the bars let go first
+    img = mix(img, MAN, mask(tMan, um));
+    /* the blue spreads from him: the field rides on his plane */
+    float fl = texture2D(tPrF, clamp(um, 0.0, 1.0)).r;
+    vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
+    fl = mix(0.12 - 0.6 * length(o), fl, inside(um));
+    float th = 1.03 - uFlood * 1.09;                                           // above the field at the start: no blue yet
+    col = mix(img, NAVY, smoothstep(th - 0.012, th + 0.012, fl));
   } else {
     /* 3-5: on the photograph's ground */
-    vec2 uv = (f - uPh.xy) / uPh.zw;
+    vec2 uv = uvOf(f, uPh);
     vec3 ff = texture2D(tPhF, uv).rgb;
     vec3 ph = texture2D(tPh, uv).rgb;
     float th = mix(-0.03, 1.03, uRecede);
     float field = smoothstep(th - 0.01, th + 0.01, ff.b);                     // the blue draws back toward them
-    float shape = smoothstep(0.44, 0.56, mix(ff.r, ff.g, uMorph));            // the drawn embrace, settling on the real one
+    float pair = mask(tPair, uvOf(f, uPair));                                  // the drawn embrace (a vector), settling on the real one
+    float shape = smoothstep(0.44, 0.56, mix(pair, ff.g, uMorph));
+    float olive = mask(tOlive, uvOf(f, uOlive)) * uOliveOn * (1.0 - uSkin);   // the olive, drawn, until the real one takes over
     float floorY = (uv.y * 916.0 - 755.0) / 6.0;                               // a navy ground under them, up to their shoes
     float ground = smoothstep(-1.0, 1.0, floorY) * step(0.0, uv.x) * step(uv.x, 1.0);
-    vec3 c = mix(PAPER, NAVY, max(max(field, shape), ground));
+    vec3 c = mix(PAPER, NAVY, max(max(field, shape), max(ground, olive)));
     float th2 = mix(1.03, -0.03, uScene);
     float scene = smoothstep(th2 - 0.015, th2 + 0.015, ff.b);                 // the courtyard, from them outward
     c = mix(c, ph, uGhost * (1.0 - shape));                                  // the courtyard shows through faintly while they turn real,
     c = mix(c, ph, max(shape * uSkin, scene));                                //    then opens out from them
     /* 5: into the frame of section 2; outside it the canvas clears to show that section */
-    float rad = uRad;
-    float d = box(f, uClip, rad);
+    float d = box(f, uClip, uRad);
     float inFrame = 1.0 - smoothstep(-0.75, 0.75, d);
     col = mix(PAPER, c, mix(1.0, inFrame, uOut));
     a = mix(1.0, inFrame, uOut) * (1.0 - uHand * inFrame);
@@ -78,6 +93,18 @@ void main() {
 
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
 export const PRISON = { w: 1672, h: 941, manX: 0.43 };
+/* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
+   (as people-field.png's R), the olive where /opcion-3/hero-3d/ stands it by the wall */
+const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
+const OLIVE = [969, -13, 1254 * 0.6, 1254 * 0.6];
+
+/* a plane at depth k (0 far, 1 near) seen by a camera that moved in by zoom and across by pan, about F:
+   near planes grow and travel more, which is all the depth the eye needs */
+const plane = (R, k, cam) => {
+  const s = 1 + (cam.zoom - 1) * k;
+  return { x: cam.fx + (R.x - cam.fx) * s + cam.px * k, y: cam.fy + (R.y - cam.fy) * s + cam.py * k, w: R.w * s, h: R.h * s };
+};
+const sub = (R, [x, y, w, h]) => ({ x: R.x + (x / PHOTO.w) * R.w, y: R.y + (y / PHOTO.h) * R.h, w: (w / PHOTO.w) * R.w, h: (h / PHOTO.h) * R.h });
 
 /* where the photograph sits in a rectangle R as object-fit: cover, kept on the pair on narrow screens */
 export function coverPhoto(R) {
@@ -121,29 +148,61 @@ export function createStory(host, urls) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['tPr', 'tPrF', 'tPh', 'tPhF', 'uRes', 'uPr', 'uPh', 'uClip', 'uRad', 'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand']
+  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
+    'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
-  const load = (url, unit, name) => new Promise((resolve, reject) => {
+  const texture = (unit, name) => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(U[name], unit);
+    return t;
+  };
+  const image = (url) => new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
-    img.onload = () => {
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);          // the fields are data, not colour
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-      gl.uniform1i(U[name], unit);
-      resolve();
-    };
+    img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = url;
   });
-  const ready = Promise.all([load(urls.prison, 0, 'tPr'), load(urls.prisonField, 1, 'tPrF'), load(urls.photo, 2, 'tPh'), load(urls.photoField, 3, 'tPhF')]);
+  /* pictures and fields: uploaded once, as they are */
+  const load = (url, unit, name) => image(url).then((img) => {
+    texture(unit, name);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);            // the fields are data, not colour
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  });
+  /* vectors (SVG): drawn at the size they appear on screen, again whenever they grow past it, so their
+     edges stay sharp at any width and zoom */
+  const vectors = [];
+  const vector = (url, unit, name) => image(url).then((img) => {
+    const v = { img, unit, t: texture(unit, name), w: 0, ratio: img.naturalHeight / img.naturalWidth || 1 };
+    vectors.push(v);
+    return v;
+  });
+  const paint = (v, px) => {
+    if (!v) return;                                                             // not loaded yet
+    const w = Math.min(4096, Math.ceil(px / 256) * 256);
+    if (w <= v.w) return;
+    v.w = w;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = Math.max(1, Math.round(w * v.ratio));
+    c.getContext('2d').drawImage(v.img, 0, 0, c.width, c.height);
+    gl.activeTexture(gl.TEXTURE0 + v.unit);
+    gl.bindTexture(gl.TEXTURE_2D, v.t);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  };
+  const V = {};
+  const ready = Promise.all([
+    load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF'),
+    vector(urls.man, 1, 'tMan').then((v) => { V.man = v; }), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
+    vector(urls.pair, 6, 'tPair').then((v) => { V.pair = v; }), vector(urls.olive, 7, 'tOlive').then((v) => { V.olive = v; }),
+  ]);
 
   let W = 1, H = 1, dpr = 1;
   const size = () => {
@@ -155,13 +214,20 @@ export function createStory(host, urls) {
   };
   size();
 
-  /* s: { prison: rect, photo: rect, clip: rect, rad, mode, flood, bars, recede, morph, skin, ghost, scene, out, hand }, rects in CSS px */
+  /* s: { prison, photo, clip: rects in CSS px; cam1, cam3: { zoom, px, py } for the drawing and the photograph;
+     rad, mode, flood, bars, recede, morph, skin, ghost, scene, out, hand, oliveOn } */
   const frame = (s) => {
     const r4 = (k, R) => gl.uniform4f(U[k], R.x * dpr, R.y * dpr, R.w * dpr, R.h * dpr);
     gl.uniform2f(U.uRes, W, H);
-    r4('uPr', s.prison); r4('uPh', s.photo); r4('uClip', s.clip);
+    const P = s.prison, c1 = { ...s.cam1, fx: P.x + 0.44 * P.w, fy: P.y + 0.6 * P.h };
+    const man = plane(P, 1, c1), bars = plane(P, 0.62, c1);
+    r4('uRoom', plane(P, 0.3, c1)); r4('uBarsR', bars); r4('uMan', man);
+    const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
+    const pair = plane(pairBox, 1, c3), olive = plane(sub(Ph, OLIVE), 0.55, c3);
+    r4('uPh', plane(Ph, 0.8, c3)); r4('uPair', pair); r4('uOlive', olive); r4('uClip', s.clip);
+    if (s.mode < 0.5) { paint(V.man, man.w * dpr); paint(V.bars, bars.w * dpr); } else { paint(V.pair, pair.w * dpr); paint(V.olive, olive.w * dpr); }
     gl.uniform1f(U.uRad, s.rad * dpr);
-    ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand'].forEach((k) => {
+    ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
     });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

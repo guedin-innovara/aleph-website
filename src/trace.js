@@ -574,10 +574,13 @@ if (page && !reduce.matches) {
         photo: lerpR(lib.coverPhoto(G.full), lib.coverPhoto(D), dockT),
         clip: lerpR(G.full, D, dockT),
         rad: G.rad * dockT,
+        cam1: (() => { const t = sm(0, 0.3); return { zoom: 1 + 0.12 * t, px: -0.025 * G.W * t, py: -0.012 * G.H * t }; })(),   // 1-2: the camera moves in among the planes,
+        cam3: (() => { const t = 1 - sm(0.3, 0.46); return { zoom: 1 + 0.08 * t, px: 0.02 * G.W * t, py: 0 }; })(),             // 3: and settles back onto the photograph
         mode: p < 0.3 ? 0 : 1,
         bars: sm(0.05, 0.17),                                                    // 2: the bars let go,
         flood: sm(0.08, 0.29),                                                   //    the blue spreads from the drawing
         recede: sm(0.31, 0.45),                                                  // 3: and draws back to the two of them
+        oliveOn: sm(0.36, 0.46),                                                 //    the olive drawn in beside them
         morph: sm(0.46, 0.57),                                                   // 4: the drawn embrace settles on the real one,
         skin: sm(0.49, 0.6),                                                    //    the photograph fills it,
         ghost: sm(0.47, 0.6) * 0.45,                                             //    the courtyard already showing through,
@@ -591,11 +594,10 @@ if (page && !reduce.matches) {
     };
     import('./story.js').then((m) => {
       const base = poster.getAttribute('src');
+      const at = (name) => base.replace('prison.webp', name);
       story = m.createStory(view, {
-        prison: base,
-        prisonField: base.replace('prison.webp', 'prison-field.png'),
-        photo: still.getAttribute('src'),
-        photoField: base.replace('prison.webp', 'people-field.png'),
+        room: at('prison-room.webp'), man: at('prison-man.svg'), bars: at('prison-bars.svg'), prisonField: at('prison-field.png'),
+        photo: still.getAttribute('src'), photoField: at('people-field.png'), pair: at('pair.svg'), olive: at('olive.svg'),
       });
       lib = m;
       if (!story) { el.classList.add('no-gl'); return; }                          // no WebGL: the drawing stays still
