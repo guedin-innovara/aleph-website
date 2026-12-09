@@ -9,12 +9,8 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
-import './styles/home-alt.css'; // .page-alt styles, still used by /preview/departments/
-import './styles/departments-options.css'; // /preview/departments/ comparison (scoped to .page-depts)
-import './styles/hero-cinema.css'; // alternative hero, /preview/hero/ (scoped to .cine)
 import './styles/motion.css'; // shared entries for src/motion.js (only under html.has-motion)
 import './styles/home-v4.css'; // alternative home "Film", /opcion-4/ (scoped to .page-v4)
-import './styles/guide.css'; // radius guide, /guia/ (scoped to .page-guide)
 import './styles/home-scene.css'; // Option 2 "Escena", /opcion-2/ (scoped to .page-s2)
 import './styles/home-trace.css'; // Option 3 "Trazo", /opcion-3/ (scoped to .page-t3)
 import './cart.js';
@@ -225,104 +221,6 @@ function setupProgress(el) {
         if (d < bestD) { bestD = d; best = k; }
       });
       set(best);
-    };
-  }
-  if (mode === 'pin' && el.hasAttribute('data-cine')) {
-    // Alternative "cinema" hero (preview): one eased value per beat, written as custom properties
-    const easeIn = (t) => t ** 1.6;
-    const ph = (p, a, b) => clamp01((p - a) / (b - a));
-    const set = (k, v) => el.style.setProperty(k, v.toFixed(4));
-    el.onProgress = (p) => {
-      if (!el.pinned) { el.classList.remove('is-past-copy'); return; }
-      const t1 = easeInOut(ph(p, 0, 0.16));
-      set('--t1', t1);
-      set('--open', easeInOut(ph(p, 0.04, 0.36)));
-      set('--push', easeIn(ph(p, 0.34, 0.92)));
-      set('--t2', easeInOut(ph(p, 0.3, 0.42)) * (1 - easeInOut(ph(p, 0.6, 0.7))));
-      set('--lift2', easeInOut(ph(p, 0.6, 0.7)));
-      set('--b1', easeInOut(ph(p, 0.46, 0.66)));
-      set('--b2', easeInOut(ph(p, 0.56, 0.78)));
-      set('--veil', easeInOut(ph(p, 0.66, 0.86)));
-      el.classList.toggle('is-past-copy', t1 > 0.98);
-    };
-  }
-  if (mode === 'pin' && el.hasAttribute('data-gather')) {
-    // Alternative home hero (preview): eight photos sit around the title and buttons, then gather into
-    // a 4×2 mosaic below them while "No one alone." turns into "No one forgotten.". They never cross
-    // the text: the side photos stay in columns beside it while they move down (--ga), and only once
-    // they are below it do they move across and resize (--gb). The two photos below the text stay below.
-    const ph = (p, a, b) => clamp01((p - a) / (b - a));
-    const stage = el.firstElementChild;
-    const photos = [...el.querySelectorAll('.gather__photo')];
-    const textParts = [...el.querySelectorAll('.gather__eyebrow, .gather__title, .gather__ctas')];
-    const layout = () => {
-      if (!el.pinned) return;
-      const s = stage.getBoundingClientRect();
-      const W = s.width;
-      const H = s.height;
-      const M = 32; // clear margin around the text (covers the turned corners and the 28px title shift)
-      const box = textParts.map((n) => n.getBoundingClientRect()).reduce((u, r) => ({
-        l: Math.min(u.l, r.left - s.left), r: Math.max(u.r, r.right - s.left), t: Math.min(u.t, r.top - s.top), b: Math.max(u.b, r.bottom - s.top),
-      }), { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity });
-      box.b += 28; // the second title line rises from 28px lower
-      const top0 = 104; // below the header
-      const safe = box.b + M; // the band where everything ends, below the text
-      const band = Math.max(H - safe - 16, 160);
-      // End: 4×2 mosaic in the band
-      const cellW = W * 0.1625;
-      const end = (col, row) => ({ x: W * 0.16 + col * W * 0.1725, y: safe + band * (0.04 + row * 0.5), w: cellW, h: band * 0.44 });
-      const ends = [end(0, 0), end(1, 0), end(0, 1), end(3, 0), end(2, 0), end(3, 1), end(1, 1), end(2, 1)];
-      // Start: three in a column on each side of the text, two below it
-      const colW = Math.min(box.l - M - 12, W * 0.13);
-      const sides = colW >= 72;
-      const starts = [];
-      if (sides) {
-        const h = colW * 0.95;
-        const gap = Math.max(Math.min((H - top0 - 3 * h - 24) / 2, 28), 8);
-        const lx = (k) => (k % 2 ? 12 : box.l - M - colW);
-        const rx = (k) => (k % 2 ? W - 12 - colW : box.r + M);
-        [0, 1, 2].forEach((k) => starts.push({ x: lx(k), y: top0 + k * (h + gap), w: colW, h }));
-        [0, 1, 2].forEach((k) => starts.push({ x: rx(k), y: top0 + 18 + k * (h + gap), w: colW, h }));
-      } else {
-        // Too narrow for columns beside the text: these six start low in the band instead
-        [0.02, 0.18, 0.34, 0.52, 0.68, 0.84].forEach((fx, k) => starts.push({ x: W * fx, y: safe + band * (k % 2 ? 0.5 : 0.06), w: W * 0.13, h: band * 0.42 }));
-      }
-      starts.push({ x: W * 0.34, y: safe + band * 0.3, w: W * 0.12, h: band * 0.5 });
-      starts.push({ x: W * 0.53, y: safe + band * 0.22, w: W * 0.11, h: band * 0.5 });
-      photos.forEach((p, i) => {
-        const a = starts[i];
-        const z = ends[i];
-        // When (in down-progress) this photo's top clears the text: from then on it may also move across
-        p.clearAt = z.y > a.y ? clamp01((safe - a.y) / (z.y - a.y)) : 0;
-        p.style.setProperty('--x0', `${a.x.toFixed(1)}px`); p.style.setProperty('--y0', `${a.y.toFixed(1)}px`);
-        p.style.setProperty('--w0', `${a.w.toFixed(1)}px`); p.style.setProperty('--h0', `${a.h.toFixed(1)}px`);
-        p.style.setProperty('--x1', `${z.x.toFixed(1)}px`); p.style.setProperty('--y1', `${z.y.toFixed(1)}px`);
-        p.style.setProperty('--w1', `${z.w.toFixed(1)}px`); p.style.setProperty('--h1', `${z.h.toFixed(1)}px`);
-      });
-    };
-    document.fonts?.ready.then(() => { el.laidOut = false; requestAnimationFrame(() => el.onProgress?.(el.lastP ?? 0)); });
-    window.addEventListener('resize', () => { el.laidOut = false; });
-    el.onProgress = (p) => {
-      if (!el.pinned) return;
-      el.lastP = p;
-      if (!el.laidOut) { layout(); el.laidOut = true; }
-      // One slow, continuous gathering (3–80% of the pinned scroll). Each photo moves down on a gentle
-      // curve and starts moving across the moment its top is below the text, so the two motions
-      // overlap instead of running one after the other.
-      const g = ph(p, 0.03, 0.8);
-      const down = (t) => easeInOutSine(ph(t, 0, 0.7));
-      el.style.setProperty('--g', easeInOutSine(g).toFixed(4));
-      photos.forEach((ph_) => {
-        const d = down(g);
-        // first moment (in g) at which the photo is below the text
-        let lo = 0, hi = 1;
-        for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (down(m) >= ph_.clearAt) hi = m; else lo = m; }
-        const start = ph_.clearAt <= 0 ? 0 : hi;
-        const across = start >= 1 ? 0 : easeInOutSine(ph((g - start) / (1 - start), 0, 1));
-        ph_.style.setProperty('--ga', d.toFixed(4));
-        ph_.style.setProperty('--gb', (d >= ph_.clearAt ? across : 0).toFixed(4));
-      });
-      el.style.setProperty('--s', easeInOutSine(ph(p, 0.66, 0.84)).toFixed(4));
     };
   }
   if (mode === 'pin' && el.hasAttribute('data-film')) {
@@ -912,70 +810,10 @@ document.querySelectorAll('[data-to-top]').forEach((a) =>
   })
 );
 
-/* ---------- /preview/departments/: option 1 cover and option 2 one-at-a-time ---------- */
-document.querySelectorAll('[data-dept-cover]').forEach((cover) => {
-  const links = [...cover.querySelectorAll('.cover__link')];
-  const shots = [...cover.querySelectorAll('.cover__shot')];
-  const show = (i) => {
-    links.forEach((l, k) => l.classList.toggle('is-active', k === i));
-    shots.forEach((s, k) => s.classList.toggle('is-active', k === i));
-  };
-  links.forEach((l, i) => { l.addEventListener('pointerenter', () => show(i)); l.addEventListener('focus', () => show(i)); });
-});
-document.querySelectorAll('[data-dept-solo]').forEach((solo) => {
-  const slides = [...solo.querySelectorAll('.solo__slide')];
-  let current = 0;
-  const show = (i) => {
-    current = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.hidden = k !== current; });
-  };
-  solo.classList.add('is-solo');
-  show(0);
-  solo.querySelector('[data-solo-prev]')?.addEventListener('click', () => show(current - 1));
-  solo.querySelector('[data-solo-next]')?.addEventListener('click', () => show(current + 1));
-  // Swipe on touch screens
-  let x0 = null;
-  solo.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
-  solo.addEventListener('pointerup', (e) => {
-    if (x0 === null) return;
-    const dx = e.clientX - x0;
-    x0 = null;
-    if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
-  });
-});
-
-/* ---------- /opcion-3/: "One family's path". The step nearest the middle of the screen is active;
-   the sticky stage on the left shows its number and name and fills the bar up to it. ---------- */
-document.querySelectorAll('[data-journey]').forEach((section) => {
-  const steps = [...section.querySelectorAll('[data-step]')];
-  const n = section.querySelector('[data-journey-n]');
-  const name = section.querySelector('[data-journey-name]');
-  const bars = [...section.querySelectorAll('[data-journey-bar] li')];
-  let current = 0;
-  const show = (i) => {
-    if (i === current) return;
-    current = i;
-    steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
-    bars.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.classList.toggle('is-done', k < i); });
-    if (n) n.textContent = String(i + 1).padStart(2, '0');
-    if (name) {
-      name.textContent = steps[i].dataset.stage;
-      name.classList.remove('is-swap');
-      void name.offsetWidth; // restart the swap animation
-      name.classList.add('is-swap');
-    }
-  };
-  const seen = new IntersectionObserver(
-    (entries) => entries.forEach((e) => { if (e.isIntersecting) show(Number(e.target.dataset.step)); }),
-    { rootMargin: '-45% 0px -45% 0px' },
-  );
-  steps.forEach((s) => seen.observe(s));
-});
-
 /* ---------- /opcion-4/ ("Film"): the hero changes scene every 6 seconds. The phrase of the current
    scene lights up and its bar fills; Pause stops both (and resumes where it left off). Under reduced
    motion it starts paused. ---------- */
-document.querySelectorAll('[data-film]').forEach((hero) => {
+document.querySelectorAll('.v4-hero[data-film]').forEach((hero) => { // not the home's initiatives strip, which shares data-film
   const MS = 6000;
   const scenes = [...hero.querySelectorAll('.v4-hero__scene')];
   const words = [...hero.querySelectorAll('.v4-hero__word')];

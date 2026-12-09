@@ -92,7 +92,7 @@
   --radius-full: 999px;
   --radius-card: 24px;   /* one rule for every card (ref. Melius) */
   --radius-media: 16px;  /* images inside / next to cards */
-  --radius-thumb: 12px;  /* small images under 160px (thumbnails, mosaic tiles) — radius guide: /guia/ */
+  --radius-thumb: 12px;  /* small images under 160px (thumbnails, mosaic tiles) */
   --border-card: 1px solid rgb(13 33 72 / 0.08);
 
   /* Motion */

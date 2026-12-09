@@ -28,7 +28,7 @@ import { DEPTS, INITIATIVES, IMPACT } from './home.js';
    Scenes A to E pin (position: sticky) while the scroll drives them: src/scene.js reads each one's
    progress and eases it (a lerp, like a smooth-scroll library, without taking over the scroll).
    Under reduced motion, or with no JS, nothing pins: every scene is a plain static layout.
-   Styles: src/styles/home-scene.css (scoped to .page-s2). Radii follow the guide at /guia/. */
+   Styles: src/styles/home-scene.css (scoped to .page-s2). Radii follow the scale in tokens.css. */
 export const route = 'opcion-2/index.html';
 
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';

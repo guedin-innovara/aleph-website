@@ -1,6 +1,6 @@
 /* ALTERNATIVE HOME "Option 2" "Escena" (/opcion-2/): src/site/pages/home-scene.js, scroll in src/scene.js.
    Everything is scoped to .page-s2. First the static layout (no JS, or reduced motion); then, under
-   html.has-motion, the pinned stages. Radii: the guide at /guia/ (card 24, media 16, thumb 12, full). */
+   html.has-motion, the pinned stages. Radii: card 24, media 16, thumb 12, full. */
 
 .page-s2 {
   --s2-mute: #85878b;            /* inactive giant lines: 3.6:1 on the paper, large text only */
