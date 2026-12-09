@@ -1,5 +1,4 @@
-/* Scroll choreography shared by the alternative homes (src/motion.js): Option 2 "Gathering"
-   (/opcion-2/) and Option 4 "Film" (/opcion-4/). Only under html.has-motion, which is set when motion
+/* Scroll choreography for Option 2 (/opcion-2/, src/motion.js). Only under html.has-motion, which is set when motion
    is allowed: without it (or under prefers-reduced-motion) nothing is hidden or moved. Transform and
    opacity only. Hierarchy: quick micro entries for text and buttons; a masked rise for headlines;
    slower, larger moves for cards and photographs. */

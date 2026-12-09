@@ -10,7 +10,6 @@ import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
 import './styles/motion.css'; // shared entries for src/motion.js (only under html.has-motion)
-import './styles/home-v4.css'; // alternative home "Film", /opcion-4/ (scoped to .page-v4)
 import './styles/home-scene.css'; // Option 2 "Escena", /opcion-2/ (scoped to .page-s2)
 import './styles/home-trace.css'; // Option 3 "Trazo", /opcion-3/ (scoped to .page-t3)
 import './cart.js';
@@ -809,50 +808,3 @@ document.querySelectorAll('[data-to-top]').forEach((a) =>
     document.getElementById('main')?.focus({ preventScroll: true });
   })
 );
-
-/* ---------- /opcion-4/ ("Film"): the hero changes scene every 6 seconds. The phrase of the current
-   scene lights up and its bar fills; Pause stops both (and resumes where it left off). Under reduced
-   motion it starts paused. ---------- */
-document.querySelectorAll('.v4-hero[data-film]').forEach((hero) => { // not the home's initiatives strip, which shares data-film
-  const MS = 6000;
-  const scenes = [...hero.querySelectorAll('.v4-hero__scene')];
-  const words = [...hero.querySelectorAll('.v4-hero__word')];
-  const bars = [...hero.querySelectorAll('.v4-film__bar li')];
-  const film = hero.querySelector('.v4-film');
-  const toggle = hero.querySelector('[data-film-toggle]');
-  hero.style.setProperty('--film-ms', `${MS}ms`);
-  let i = 0;
-  let timer = 0;
-  let started = 0;
-  let left = MS;
-  let paused = false;
-  const show = (n) => {
-    i = n;
-    scenes.forEach((el, k) => el.classList.toggle('is-active', k === i));
-    words.forEach((el, k) => el.classList.toggle('is-active', k === i));
-    bars.forEach((el, k) => {
-      el.classList.remove('is-active');
-      el.classList.toggle('is-done', k < i);
-    });
-    void bars[i].offsetWidth; // restart the fill animation
-    bars[i].classList.add('is-active');
-  };
-  const run = (ms) => {
-    clearTimeout(timer);
-    started = performance.now();
-    left = ms;
-    timer = setTimeout(() => { show((i + 1) % scenes.length); run(MS); }, ms);
-  };
-  const setPaused = (p) => {
-    paused = p;
-    film.classList.toggle('is-paused', p);
-    toggle.textContent = p ? 'Play' : 'Pause';
-    toggle.setAttribute('aria-pressed', String(p));
-    if (p) { clearTimeout(timer); left = Math.max(0, left - (performance.now() - started)); }
-    else run(left);
-  };
-  toggle.addEventListener('click', () => setPaused(!paused));
-  show(0);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { left = MS; started = performance.now(); setPaused(true); }
-  else run(MS);
-});

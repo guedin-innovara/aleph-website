@@ -1,5 +1,4 @@
-/* Scroll choreography shared by the alternative homes (Option 2 "Gathering" /opcion-2/ and Option 4
-   "Film" /opcion-4/): it runs on any page whose markup carries data-in. Transform and opacity only.
+/* Scroll choreography for Option 2 (/opcion-2/): it runs on any page whose markup carries data-in. Transform and opacity only.
    Nothing here runs under prefers-reduced-motion, and nothing is hidden before html.has-motion is
    set (by MOTION_HEAD in src/site/motion-head.js, or here), so the page reads fine without it.
    Generic styles: src/styles/motion.css; page-specific touches live in each page's stylesheet.
