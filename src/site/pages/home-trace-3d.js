@@ -10,7 +10,7 @@ import { renderWith, pill } from './home-trace.js';
    behind the words, with a coordinate readout in the corner. On load its pen lines draw themselves,
    then the tones fill in. Pinned, the scroll drives the camera, from the whole courtyard to the two
    of them, from the side, and the sun sinks; it ends on the camera of the photograph made for this page
-   (public/img/hero-hug-photo.jpg), which comes through, the illustrated pair (src/hug-pair.svg) lying on its people (src/trace.js deskHero, src/hug3d.js with three.js, loaded only here). Without WebGL or
+   (public/img/hero-hug-photo.jpg), which comes through, the silhouettes (src/hug-pair.webp, src/hug-olive.webp) lying on its people and its olive (src/trace.js deskHero, src/hug3d.js with three.js, loaded only here). Without WebGL or
    with reduced motion: a still picture of the same scene.
    Copy: the home's own. Styles: src/styles/home-trace.css (".t3-desk"). */
 export const route = 'opcion-3/hero-3d/index.html';

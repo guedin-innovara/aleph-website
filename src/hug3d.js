@@ -1,7 +1,7 @@
 /* Option 3, hero variant "Abrazo" (/opcion-3/hero-3d/): the photo of the home's hero, a father who
    kneels to hold his young son in a stone courtyard at golden hour, modelled in 3D (three.js) and
    rendered as illoca's desk scene is: flat two-tone, paper where the low sun falls, brand blue in the
-   shade, the father and the boy a flat vector illustration in the brand's blues. Behind them a wall of stone courses, cypresses over it and an olive
+   shade, the father and the boy and the olive as navy silhouettes. Behind them a wall of stone courses, cypresses over it and an olive
    tree; the low sun throws the shadow of the embrace onto the wall. The scene first appears as navy
    pen lines that draw themselves, then fills in.
    Loaded only on that page (dynamic import from src/trace.js), so no other page pays for three.js.
@@ -11,7 +11,8 @@
    W×H stage (the window the page clips open), with the camera at q (0: the whole courtyard, 1: the two
    of them, close, from the side). */
 import * as THREE from 'three';
-import pairUrl from './hug-pair.svg?url';
+import pairUrl from './hug-pair.webp';
+import oliveUrl from './hug-olive.webp';
 import outline from './hug-pair-outline.js';
 
 /* Colours are written as they should appear: no colour management, no tone mapping */
@@ -75,7 +76,6 @@ export function createHug(host) {
   const mat = (rgb) => new THREE.MeshToonMaterial({ color: new THREE.Color(...rgb), gradientMap: ramp, transparent: true, opacity: 0 });
   const M = {
     paper: mat(PAPER),
-    figure: new THREE.MeshBasicMaterial({ color: new THREE.Color(...NAVY), transparent: true, opacity: 0 }),   // the two of them: a flat navy silhouette
     blue: mat(BLUE),                                                               // blue in the light, navy in the shade
   };
   const ink = new THREE.LineDashedMaterial({ color: new THREE.Color(...NAVY), dashSize: 0, gapSize: 1e3, transparent: true, opacity: 1 });
@@ -100,14 +100,6 @@ export function createHug(host) {
   };
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   const V = (a) => new THREE.Vector3(...a);
-  /* a limb: a capsule from a to b */
-  const limb = (a, b, r, m = M.figure) => {
-    const A = V(a), B = V(b);
-    const o = add(new THREE.CapsuleGeometry(r, Math.max(0.001, A.distanceTo(B)), 4, 10), m, 0, 0, 0);
-    o.position.copy(A).add(B).multiplyScalar(0.5);
-    o.quaternion.setFromUnitVectors(V([0, 1, 0]), B.clone().sub(A).normalize());
-    return o;
-  };
 
   /* ---- the courtyard: paving, a wall of stone courses with merlons ---- */
   add(box(22, 0.1, 18), M.paper, 0, -0.05, 0);
@@ -125,51 +117,45 @@ export function createHug(host) {
   joints(course);
   for (let x = -8.6; x < 9; x += 1.2) add(box(0.6, 0.45, 0.6), M.paper, x, WH + 0.22, WZ);
 
-  /* ---- cypresses over the wall, an olive tree in the courtyard ---- */
+  /* ---- cypresses over the wall ---- */
   [[-1.6, 6.4, -5.6], [-0.4, 7.2, -6.2], [0.9, 6, -5.4], [3.6, 6.8, -6], [5.2, 5.8, -5.5]].forEach(([x, h, z]) => {
     const t = add(new THREE.SphereGeometry(1, 10, 9), M.blue, x, h / 2 + 0.6, z);
     t.scale.set(0.5, h / 2, 0.5);
   });
-  limb([2.15, 0, -1.4], [2.05, 1.7, -1.35], 0.12);                             // the olive, close to the wall on the right: a tall trunk, a light crown
-  limb([2.05, 1.7, -1.35], [2.6, 2.9, -1.45], 0.08);
-  limb([2.05, 1.7, -1.35], [1.4, 2.8, -1.2], 0.07);
-  limb([1.4, 2.8, -1.2], [0.9, 2.55, -1.1], 0.04);
-  [[2.7, 3.1, -1.5, 0.5], [1.5, 3.0, -1.2, 0.45], [2.1, 3.4, -1.4, 0.5], [3.1, 2.7, -1.3, 0.35], [0.95, 2.6, -1.0, 0.28], [1.95, 2.7, -1.2, 0.3], [2.6, 2.45, -1.3, 0.25]].forEach(([x, y, z, r]) => {
-    const c = add(new THREE.IcosahedronGeometry(r, 1), M.blue, x, y, z);
-    c.scale.set(1.2, 0.65, 1);
-  });
 
-  /* ---- the father and the boy: a flat vector illustration (src/hug-pair.svg) drawn over the people of the
-     final photograph, stood upright where they kneel, square to that photograph's camera, so that at the
-     end of the scroll it lies exactly on them. Its pixels are the photograph's: 3.26 mm a pixel at their
-     depth, the crop's corner at (972, 291) of 1717 x 916. The low sun throws it onto the wall. ---- */
-  const K = 0.003259, CW = 373, CH = 493;
-  const px = (x, y) => [-0.875 + (972 + x - 858.5) * K, 1 + (458 - 291 - y) * K];
-  const art = document.createElement('canvas');
-  art.width = 1024; art.height = Math.round((1024 * CH) / CW);
-  const tex = new THREE.CanvasTexture(art);
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const card = new THREE.Mesh(
-    new THREE.PlaneGeometry(CW * K, CH * K),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, alphaTest: 0.02, shadowSide: THREE.DoubleSide }),
-  );
-  const [cx, cy] = px(CW / 2, CH / 2);
-  card.position.set(cx, cy, -0.6);
-  card.castShadow = true;
-  card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-  card.visible = false;                                                         // until the drawing has loaded
-  scene.add(card);
-  const img = new Image();
-  img.onload = () => {
-    art.getContext('2d').drawImage(img, 0, 0, art.width, art.height);
-    tex.needsUpdate = true;
-    card.visible = true;
-    if (last) draw(...last);
+  /* ---- the father and the boy, and the olive: two navy silhouettes (src/hug-pair.webp, src/hug-olive.webp)
+     stood upright in the courtyard, square to the final photograph's camera, each placed where its subject is
+     in that photograph so that at the end of the scroll they lie on it. place(rect, D) turns a rectangle of
+     the photograph's pixels (x, y, w, h), at D metres from its camera, into a plane in the scene; the low sun
+     throws both onto the wall. ---- */
+  const F = 5.57 / 0.003259;                                                    // the photograph's focal length, in its pixels
+  const at = (X, Y, D) => [-0.875 + ((X - 858.5) * D) / F, 1 + ((458 - Y) * D) / F];
+  const loader = new THREE.TextureLoader();
+  const cards = [];
+  const place = (url, [x, y, w, h], D) => {
+    const tex = loader.load(url, () => { if (last) draw(...last); });
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry((w * D) / F, (h * D) / F),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, alphaTest: 0.02, shadowSide: THREE.DoubleSide }),
+    );
+    m.position.set(...at(x + w / 2, y + h / 2, D), 4.97 - D);
+    m.castShadow = true;
+    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+    scene.add(m);
+    cards.push(m.material);
+    return m;
   };
-  img.src = pairUrl;
-  /* its outline, for the pen in the intro */
+  /* the pair: its silhouette fitted to the people of the photograph (87% of their outline in common) */
+  const PAIR = [958, 295, 1122 * 0.319, 1402 * 0.338];
+  place(pairUrl, PAIR, 5.57);
+  /* the olive by the wall on the right: its trunk 6.2 m from the camera, its crown running out of the top */
+  place(oliveUrl, [969, 735 - 1247 * 0.6, 1254 * 0.6, 1254 * 0.6], 6.17);
+  /* the pair's outline, for the pen in the intro */
   const rim = [];
-  for (let i = 0; i < outline.length; i += 2) rim.push(...px(outline[i], outline[i + 1]), -0.599);
+  for (let i = 0; i < outline.length; i += 2) {
+    rim.push(...at(PAIR[0] + outline[i] * 0.319, PAIR[1] + outline[i + 1] * 0.338, 5.57), -0.599);
+  }
   const pen = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(rim, 3)), ink);
   pen.computeLineDistances();
   scene.add(pen);
@@ -225,7 +211,7 @@ export function createHug(host) {
       ink.gapSize = d >= 1 ? 0 : 1e4;
       const reveal = Math.min(1, Math.max(0, (t - 1.1) / 0.7));
       Object.values(M).forEach((m) => { m.opacity = reveal; });
-      card.material.opacity = reveal;
+      cards.forEach((m) => { m.opacity = reveal; });
       ink.opacity = 1 - 0.65 * reveal;
       if (last) draw(...last);
       if (reveal < 1) requestAnimationFrame(step);
@@ -236,7 +222,7 @@ export function createHug(host) {
   const still = () => {                                                         // reduced motion: drawn and filled at once
     ink.dashSize = 1e4; ink.gapSize = 0; ink.opacity = 0.35;
     Object.values(M).forEach((m) => { m.opacity = 1; m.transparent = false; m.needsUpdate = true; });
-    card.material.opacity = 1;
+    cards.forEach((m) => { m.opacity = 1; });
     if (last) draw(...last);
   };
 
