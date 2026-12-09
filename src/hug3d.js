@@ -88,12 +88,6 @@ export function createHug(host) {
     o.quaternion.setFromUnitVectors(V([0, 1, 0]), B.clone().sub(A).normalize());
     return o;
   };
-  const ball = (r, m, p, s = [1, 1, 1]) => {
-    const o = add(new THREE.SphereGeometry(r, 18, 12), m, ...p);
-    o.scale.set(...s);
-    return o;
-  };
-  const kippah = (r, p, tilt) => add(new THREE.SphereGeometry(r, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.32), M.figure, ...p, tilt);
 
   /* ---- the courtyard: paving, a wall of stone courses with merlons ---- */
   add(box(22, 0.1, 18), M.paper, 0, -0.05, 0);
@@ -124,53 +118,82 @@ export function createHug(host) {
     c.scale.set(1.15, 0.7, 1);
   });
 
-  /* ---- the father and the boy, built facing the wall, then turned to show us their profile ---- */
-  const n0 = scene.children.length;
-  /* the father, kneeling on his right knee */
-  limb([-0.13, 0.56, 0.05], [-0.15, 0.53, -0.36], 0.085);                         // left thigh, forward
-  limb([-0.15, 0.53, -0.36], [-0.15, 0.08, -0.36], 0.07);                          // left shin, down
-  add(box(0.12, 0.08, 0.27), M.figure, -0.15, 0.04, -0.42);
-  limb([0.13, 0.56, 0.05], [0.15, 0.1, -0.04], 0.085);                            // right thigh, to the knee on the stone
-  limb([0.15, 0.1, -0.04], [0.15, 0.08, 0.4], 0.07);                              // right shin, back along the ground
-  add(box(0.12, 0.2, 0.08), M.figure, 0.15, 0.1, 0.48, [0.6, 0, 0]);
-  const torso = add(new THREE.CapsuleGeometry(0.2, 0.36, 6, 14), M.figure, 0, 0.93, 0.0, [-0.18, 0, 0]);
-  torso.scale.set(1.15, 1, 0.75);
-  limb([0, 1.2, -0.05], [0, 1.3, -0.09], 0.055);                                  // neck
-  ball(0.115, M.figure, [0.02, 1.42, -0.1], [0.92, 1.05, 1]);                     // head, turned toward the boy
-  ball(0.028, M.figure, [0.03, 1.4, -0.215], [0.8, 1.2, 1.2]);                      // nose
-  kippah(0.12, [0.02, 1.445, -0.1], [-0.35, 0, 0.1]);
-  limb([-0.24, 1.18, 0.0], [-0.34, 1.0, -0.33], 0.058);                            // his left arm, around the boy's back
-  limb([-0.34, 1.0, -0.33], [-0.04, 1.02, -0.58], 0.05);
-  ball(0.055, M.figure, [0.0, 1.03, -0.6], [1.3, 1, 0.6]);
-  limb([0.24, 1.18, 0.0], [0.32, 0.92, -0.32], 0.058);                             // his right arm, lower on the boy's back
-  limb([0.32, 0.92, -0.32], [0.05, 0.86, -0.58], 0.05);
-  ball(0.055, M.figure, [0.02, 0.87, -0.6], [1.3, 1, 0.6]);
-
-  /* the boy, standing, his arms around his father's neck, his face over his father's left shoulder ---- */
-  limb([-0.07, 0.56, -0.44], [-0.08, 0.05, -0.47], 0.055);                        // legs
-  limb([0.07, 0.56, -0.44], [0.09, 0.05, -0.5], 0.055);
-  add(box(0.08, 0.06, 0.17), M.figure, -0.08, 0.03, -0.44);
-  add(box(0.08, 0.06, 0.17), M.figure, 0.09, 0.03, -0.47);
-  const sweater = add(new THREE.CapsuleGeometry(0.135, 0.3, 6, 14), M.figure, -0.02, 0.83, -0.42, [0.22, 0, 0.12]);
-  sweater.scale.set(1.1, 1, 0.8);
-  limb([-0.06, 1.03, -0.36], [-0.11, 1.12, -0.3], 0.04, M.figure);                  // neck
-  ball(0.1, M.figure, [-0.17, 1.22, -0.25], [0.95, 1.05, 1]);                     // head, cheek to his father's
-  ball(0.022, M.figure, [-0.2, 1.2, -0.15], [0.8, 1.1, 1.2]);                       // nose
-  kippah(0.1, [-0.17, 1.245, -0.27], [-0.45, 0, 0.25]);
-  limb([-0.15, 1.04, -0.36], [-0.3, 1.2, -0.08], 0.045, M.figure);                 // one arm over the left shoulder
-  limb([-0.3, 1.2, -0.08], [-0.06, 1.27, 0.08], 0.04, M.figure);
-  limb([0.1, 1.04, -0.38], [0.26, 1.2, -0.12], 0.045, M.figure);                     // the other over the right
-  limb([0.26, 1.2, -0.12], [0.05, 1.28, 0.06], 0.04, M.figure);
+  /* ---- the father and the boy, in profile against the wall (the pose of the final photograph) ----
+     Built in the pair's own frame: x runs from the boy (left) to the father (right), z toward us.
+     Every piece is navy and flat: what matters is the outline, which the photo replaces at the end. */
   const pair = new THREE.Group();
-  scene.children.slice(n0).forEach((o) => pair.add(o));
-  pair.rotation.y = Math.PI * 0.5;
-  pair.position.set(0.25, 0, -0.6);
+  pair.position.set(0, 0, -0.6);
   scene.add(pair);
+  const P = (geo, p, s = [1, 1, 1], r = [0, 0, 0]) => {
+    const o = add(geo, M.figure, ...p, r, pair);
+    o.scale.set(...s);
+    return o;
+  };
+  const blob = (p, s, r) => P(new THREE.SphereGeometry(1, 20, 14), p, s, r);
+  /* a tapered limb from a (radius ra) to b (radius rb), rounded at both ends; flat = its depth in x */
+  const seg = (a, b, ra, rb, flat = 1) => {
+    const A = V(a), B = V(b);
+    const o = P(new THREE.CylinderGeometry(rb, ra, A.distanceTo(B), 18), [0, 0, 0]);
+    o.position.copy(A).add(B).multiplyScalar(0.5);
+    o.quaternion.setFromUnitVectors(V([0, 1, 0]), B.clone().sub(A).normalize());
+    o.scale.set(flat, 1, 1);
+    blob(a, [ra * flat, ra, ra]);
+    blob(b, [rb * flat, rb, rb]);
+    return o;
+  };
+
+  /* the father: kneeling on his right knee (the far leg), his left knee up, facing the boy */
+  blob([0.12, 0.56, 0], [0.14, 0.12, 0.19]);                                     // hips
+  seg([0.08, 0.55, 0.1], [-0.32, 0.52, 0.12], 0.095, 0.066);                       // left thigh, forward
+  seg([-0.32, 0.52, 0.12], [-0.3, 0.1, 0.12], 0.062, 0.046);                       // left shin, down
+  blob([-0.37, 0.05, 0.12], [0.15, 0.05, 0.058]);                                 // left shoe, flat
+  seg([0.14, 0.55, -0.1], [0.08, 0.08, -0.1], 0.095, 0.066);                       // right thigh, to the knee on the stone
+  seg([0.08, 0.08, -0.1], [0.5, 0.1, -0.1], 0.062, 0.046);                         // right shin, back along the ground
+  blob([0.57, 0.1, -0.1], [0.14, 0.05, 0.056], [0, 0, 1.1]);                       // right shoe, toes tucked
+  seg([0.1, 0.62, 0], [0.0, 1.04, 0], 0.2, 0.215, 0.66);                          // the jacket
+  blob([0.1, 0.66, 0], [0.14, 0.08, 0.21]);                                       // its hem
+  blob([0.02, 1.05, 0.17], [0.1, 0.09, 0.1]);                                     // shoulders
+  blob([0.02, 1.05, -0.17], [0.1, 0.09, 0.1]);
+  seg([0.0, 1.08, 0], [0.0, 1.22, 0], 0.06, 0.055);                              // neck
+  blob([0.0, 1.32, 0], [0.105, 0.122, 0.096], [0, 0, 0.3]);                        // head, bowed toward the boy
+  blob([0.06, 1.35, 0], [0.09, 0.095, 0.1]);                                      // hair, at the back
+  blob([-0.105, 1.3, 0], [0.032, 0.024, 0.02], [0, 0, -0.6]);                     // nose
+  blob([-0.05, 1.23, 0], [0.07, 0.058, 0.08], [0, 0, 0.5]);                        // beard
+  P(new THREE.SphereGeometry(0.128, 18, 6, 0, Math.PI * 2, 0, Math.PI * 0.28), [0.0, 1.32, 0], [1, 1, 1], [0, 0, -0.45]); // kippah, on the crown
+  seg([0.03, 1.04, 0.2], [-0.22, 0.88, 0.24], 0.065, 0.052);                      // his near arm, around the boy
+  seg([-0.22, 0.88, 0.24], [-0.44, 0.95, 0.12], 0.05, 0.036);
+  blob([-0.485, 0.97, 0.08], [0.02, 0.08, 0.05], [0.3, 0, 0.15]);                    // his hand, open on the boy's back
+  seg([0.03, 1.04, -0.2], [-0.2, 0.82, -0.24], 0.065, 0.052);                     // his far arm
+  seg([-0.2, 0.82, -0.24], [-0.44, 0.8, -0.1], 0.05, 0.036);
+  blob([-0.49, 0.82, -0.06], [0.02, 0.075, 0.05]);
+
+  /* the boy: standing, a little on his toes, his arms around his father's neck, his cheek on his shoulder */
+  blob([-0.41, 0.035, 0.07], [0.075, 0.032, 0.035], [0, 0, 0.15]);                // shoes
+  blob([-0.41, 0.035, -0.07], [0.075, 0.032, 0.035], [0, 0, 0.15]);
+  seg([-0.46, 0.6, 0.07], [-0.44, 0.33, 0.07], 0.058, 0.046);                     // legs
+  seg([-0.44, 0.33, 0.07], [-0.45, 0.08, 0.07], 0.046, 0.036);
+  seg([-0.46, 0.6, -0.07], [-0.45, 0.33, -0.07], 0.058, 0.046);
+  seg([-0.45, 0.33, -0.07], [-0.46, 0.08, -0.07], 0.046, 0.036);
+  blob([-0.46, 0.63, 0], [0.1, 0.09, 0.135]);                                     // hips
+  seg([-0.46, 0.66, 0], [-0.36, 0.94, 0], 0.15, 0.14, 0.78);                      // the chunky sweater
+  blob([-0.36, 0.93, 0.12], [0.07, 0.065, 0.07]);                                 // shoulders
+  blob([-0.36, 0.93, -0.12], [0.07, 0.065, 0.07]);
+  seg([-0.34, 0.97, 0], [-0.3, 1.02, 0.04], 0.045, 0.042);                        // neck, leaning in
+  blob([-0.25, 1.09, 0.08], [0.098, 0.105, 0.09], [0, 0, -0.35]);                 // head, on his father's shoulder
+  blob([-0.155, 1.085, 0.08], [0.02, 0.018, 0.016]);                              // nose
+  [[-0.31, 1.16, 0.06], [-0.27, 1.19, 0.11], [-0.22, 1.2, 0.05], [-0.34, 1.1, 0.09], [-0.32, 1.04, 0.04], [-0.29, 1.15, -0.01]]
+    .forEach((p) => blob(p, [0.045, 0.045, 0.045]));                              // curls
+  P(new THREE.SphereGeometry(0.112, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.26), [-0.25, 1.09, 0.08], [1, 1, 1], [0, 0, 0.55]); // kippah, on the crown
+  seg([-0.36, 0.93, 0.13], [-0.1, 1.1, 0.21], 0.055, 0.047);                      // arms, over his father's shoulders
+  seg([-0.1, 1.1, 0.21], [0.07, 1.16, 0.08], 0.047, 0.034);
+  seg([-0.36, 0.93, -0.13], [-0.1, 1.1, -0.21], 0.055, 0.047);
+  seg([-0.1, 1.1, -0.21], [0.07, 1.16, -0.08], 0.047, 0.034);
+
 
   /* ---- the camera: from the whole courtyard to the two of them, from the side ---- */
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
   const from = { pos: V([-2.7, 1.85, 4.6]), look: V([-0.45, 1.25, -1.9]) };
-  const to = { pos: V([1.6, 1.0, 3.0]), look: V([-0.45, 0.92, -1.9]) };
+  const to = { pos: V([0.0, 0.8, 4.3]), look: V([0.0, 0.74, -0.6]) };           // the photograph's camera: square to the wall
   const look = new THREE.Vector3();
   let W = 1, H = 1, last = null;
 
@@ -193,9 +216,8 @@ export function createHug(host) {
     camera.aspect = R.w / R.h;
     camera.setViewOffset(R.w, R.h, -R.x, -R.y, W, H);
     camera.updateProjectionMatrix();
-    /* a low sun in front and to the right throws the embrace onto the wall; it sinks as you scroll */
-    const a = 1.3 - 0.08 * q;
-    sun.position.set(8.8 * Math.cos(a), 1.75 - 0.25 * q, -1 + 8.8 * Math.sin(a));
+    /* a low sun in front and to the right (behind the camera) throws the embrace onto the wall; it sinks as you scroll */
+    sun.position.set(2.6 - 0.6 * q, 1.7 - 0.45 * q, 7);
     renderer.render(scene, camera);
   }
 
