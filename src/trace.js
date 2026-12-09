@@ -522,15 +522,98 @@ if (page && !reduce.matches) {
     return { el, size, fn };
   };
 
+  /* ---------- prototype /opcion-3/historia/: the man alone becomes the father and son (src/story.js) ----------
+     One canvas, one shader, five stages on the hero's progress p. Its last stretch overlaps the next
+     section (body.page-t3-story .t3-trace, a negative margin): that section is already pinned under the
+     stage while the photograph settles into its frame, so nothing jumps and the photo exists once. */
+  const storyHero = () => {
+    const el = document.querySelector('[data-t3-story]');
+    if (!el) return null;
+    const stage = el.firstElementChild;
+    const view = el.querySelector('[data-story-view]');
+    const text = el.querySelector('[data-story-text]');
+    const poster = el.querySelector('[data-story-poster]');
+    const next = document.querySelector('[data-t3-trace]');
+    const sheet = next?.querySelector('.t3-trace__sheet');
+    const still = el.querySelector('.t3-story__still img');
+    let G = null, story = null, lib = null, lastP = 0;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
+    const size = () => {
+      const st = stage.getBoundingClientRect();
+      const W = st.width, H = st.height;
+      G = { W, H, full: { x: 0, y: 0, w: W, h: H }, dock: null, rad: 0 };
+      if (sheet) {
+        const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect();
+        G.dock = { x: r.left - ns.left, y: r.top - ns.top, w: r.width, h: r.height };
+        G.rad = parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0;
+      }
+      if (lib) {
+        const P = lib.placePrison(W, H);
+        Object.assign(poster.style, { left: `${P.x}px`, top: `${P.y}px`, width: `${P.w}px`, height: `${P.h}px` });
+      }
+      story?.size();
+    };
+    const fn = (p) => {
+      lastP = p;
+      if (!G) size();
+      const out = ease((p - 0.04) / 0.09);                                       // 1: the words leave first
+      text.style.transform = `translate3d(0, ${(-out * 40).toFixed(1)}px, 0)`;
+      text.style.opacity = String(1 - out);
+      text.style.visibility = out > 0.99 ? 'hidden' : '';
+      view.style.setProperty('--veil', String(1 - out));
+      if (!story || !lib) return;
+      const sm = (a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+      const dockT = ease((p - 0.82) / 0.13);                                     // 5: into the frame of section 2
+      const D = G.dock || G.full;
+      story.frame({
+        prison: lib.placePrison(G.W, G.H),
+        photo: lerpR(lib.coverPhoto(G.full), lib.coverPhoto(D), dockT),
+        clip: lerpR(G.full, D, dockT),
+        rad: G.rad * dockT,
+        mode: p < 0.37 ? 0 : 1,
+        bars: sm(0.08, 0.24),                                                    // 2: the bars let go,
+        flood: sm(0.12, 0.36),                                                   //    the blue spreads from the drawing
+        recede: sm(0.39, 0.53),                                                  // 3: and draws back to the two of them
+        morph: sm(0.55, 0.68),                                                   // 4: the drawn embrace settles on the real one,
+        skin: sm(0.58, 0.72),                                                    //    the photograph fills it,
+        scene: sm(0.66, 0.8),                                                    //    then the courtyard around them
+        out: p > 0.8 ? 1 : 0,
+        hand: sm(0.955, 1),                                                      // the section's own drawing takes over
+      });
+      next?.style.setProperty('--enter', String(ease((p - 0.84) / 0.12)));
+      next?.style.setProperty('--dock', String(ease((p - 0.9) / 0.07)));
+    };
+    import('./story.js').then((m) => {
+      const base = poster.getAttribute('src');
+      story = m.createStory(view, {
+        prison: base,
+        prisonField: base.replace('prison.webp', 'prison-field.png'),
+        photo: still.getAttribute('src'),
+        photoField: base.replace('prison.webp', 'people-field.png'),
+      });
+      lib = m;
+      if (!story) { el.classList.add('no-gl'); return; }                          // no WebGL: the drawing stays still
+      story.ready.then(() => {
+        view.classList.add('is-live');                                           // turns on the overlap with section 2
+        dispatchEvent(new Event('resize'));
+        size();
+        fn(lastP);
+      });
+    });
+    return { el, size, fn };
+  };
+
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
-  const scenes = [arcHero(), deskHero(), trace(), stats(), deptsScene(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
+  const scenes = [arcHero(), deskHero(), storyHero(), trace(), stats(), deptsScene(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
 
   const measure = () => {
     vh = innerHeight;
     scenes.forEach((s) => {
       s.size?.();
-      s.top = s.el.getBoundingClientRect().top + scrollY;
-      s.len = Math.max(1, s.el.offsetHeight - vh);
+      const lead = Math.max(0, -parseFloat(getComputedStyle(s.el).marginTop) - vh);  // a section overlapped by the one before (/opcion-3/historia/) starts once uncovered
+      s.top = s.el.getBoundingClientRect().top + scrollY + lead;
+      s.len = Math.max(1, s.el.offsetHeight - vh - lead);
       s.p = -1;
     });
   };

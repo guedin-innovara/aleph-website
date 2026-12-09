@@ -385,3 +385,55 @@ body.page-t3-desk .site-header:not(.is-solid) .header-help { color: var(--color-
   .t3-desk__title { font-size: clamp(2.6rem, 1rem + 7vw, 4rem); }
   .t3-desk__lede { font-size: var(--text-base); }
 }
+
+
+/* ==========================================================================================
+   PROTOTYPE /opcion-3/historia/ (src/site/pages/home-trace-story.js): the hero tells one story on the
+   scroll, from a man alone in a cell to the father and son of the home's photograph, which settles into
+   the frame of the next section. One canvas (src/story.js), driven by src/trace.js (storyHero).
+   Without the pinned layouts (reduced motion, no script) it is the drawing beside the words, then the photo.
+   ========================================================================================== */
+.t3-story { position: relative; z-index: 2; }
+.t3-story__stage { position: relative; display: grid; align-content: center; min-height: max(640px, 100svh); padding: var(--t3-top) var(--gutter) var(--space-8); overflow: hidden; isolation: isolate; }
+.t3-story__view { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+/* paper under the words while they are there, so the drawing never fights them */
+.t3-story__view::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--veil, 1);
+  background: linear-gradient(90deg, rgb(251 250 247 / 0.94) 0%, rgb(251 250 247 / 0.75) 30%, rgb(251 250 247 / 0) 50%); }
+.t3-story__poster { position: absolute; left: 66.5%; bottom: 0; height: 102%; width: auto; max-width: none; display: block; transform: translateX(-43%); }   /* as placePrison (src/story.js) */
+.t3-story__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.t3-story__view.is-live canvas { opacity: 1; }
+.t3-story__view.is-live .t3-story__poster { visibility: hidden; }
+.t3-story__text { position: relative; z-index: 2; display: grid; justify-items: start; gap: var(--space-5); max-width: 36rem; }
+.t3-story .t3-pill { justify-items: start; }
+.t3-story .t3-pill::after { margin-left: 18px; }
+.t3-story__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 1rem + 4.3vw, 6rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--color-text); }
+.t3-story__title span { display: block; }
+.t3-story__lede { margin: 0; max-width: 42ch; font-size: var(--text-lg); line-height: 1.5; color: var(--color-text-2); }
+.t3-story__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.t3-story__still { margin: 0 auto; max-width: calc(var(--container) + var(--gutter) * 2); padding: var(--space-8) var(--gutter) 0; }
+.t3-story__still img { display: block; width: 100%; height: auto; border-radius: var(--radius-media); }
+
+.has-t3 .t3-story { height: 560svh; }
+.has-t3 .t3-story__stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.has-t3 .t3-story__still { display: none; }
+.has-t3 .t3-story__text > * { animation: t3-arc-up 1000ms var(--t3-ease) both; }
+.has-t3 .t3-story__text > :nth-child(2) { animation-delay: 120ms; }
+.has-t3 .t3-story__text > :nth-child(3) { animation-delay: 240ms; }
+.has-t3 .t3-story__text > :nth-child(4) { animation-delay: 360ms; }
+/* the last fifth of the hero's scroll runs over section 2, already pinned beneath it (see storyHero) */
+.has-t3 body.page-t3-story:has(.t3-story__view.is-live) .t3-trace { position: relative; z-index: 1; margin-top: calc(-100svh - (560svh - 100svh) * 0.2); }
+.has-t3 body.page-t3-story .t3-trace__text { opacity: var(--enter, 1); transform: translate3d(0, calc((1 - var(--enter, 1)) * 48px), 0); }
+.has-t3 body.page-t3-story .t3-trace__frame { opacity: var(--dock, 1); }
+body.page-t3-story .site-header:not(.is-solid) .menu-toggle { color: var(--color-brand-dark); }
+body.page-t3-story .site-header:not(.is-solid) .header-help { color: var(--color-brand-dark); box-shadow: inset 0 0 0 1.5px var(--color-brand-dark); }
+
+@media (max-width: 900px) {
+  .t3-story__stage { align-content: start; padding-top: calc(var(--t3-top) - 16px); }
+  .t3-story__view::after { background: linear-gradient(180deg, rgb(251 250 247 / 0.96) 0%, rgb(251 250 247 / 0.85) 42%, rgb(251 250 247 / 0) 60%); }
+  .t3-story__poster { left: 50%; height: auto; width: 205%; }
+  .t3-story__text { gap: var(--space-4); }
+  .t3-story__title { font-size: clamp(2.6rem, 1rem + 7vw, 4rem); }
+  .t3-story__lede { font-size: var(--text-base); }
+  .has-t3 .t3-story { height: 400svh; }
+  .has-t3 body.page-t3-story:has(.t3-story__view.is-live) .t3-trace { margin-top: calc(-100svh - (400svh - 100svh) * 0.2); }
+}
