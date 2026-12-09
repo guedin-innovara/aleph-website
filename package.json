@@ -20,6 +20,7 @@
   "dependencies": {
     "@fontsource-variable/hedvig-letters-serif": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0"
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "three": "^0.170.0"
   }
 }

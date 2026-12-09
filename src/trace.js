@@ -477,8 +477,51 @@ if (page && !reduce.matches) {
     return scene;
   };
 
+  /* ---------- variant /opcion-3/hero-3d/: the kitchen table in 3D opens to the full screen ----------
+     src/desk3d.js (three.js) is fetched only here. The view covers the whole stage; its clip and the
+     camera's frame both follow the same rectangle, from the sheet's paper to the full screen */
+  const deskHero = () => {
+    const el = document.querySelector('[data-t3-desk]');
+    if (!el) return null;
+    const stage = el.firstElementChild;
+    const hole = el.querySelector('[data-desk-hole]');
+    const view = el.querySelector('[data-desk-view]');
+    const text = el.querySelector('[data-desk-text]');
+    const xy = el.querySelector('[data-desk-xy]');
+    let g = null, desk = null, lastP = 0;
+    const size = () => {
+      const st = stage.getBoundingClientRect(), r = hole.getBoundingClientRect();
+      g = { W: st.width, H: st.height, x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height };
+      desk?.size(g.W, g.H);
+    };
+    const fn = (p) => {
+      lastP = p;
+      if (!g) size();
+      const q = ease(p / 0.85), o = 1 - q;
+      const R = { x: g.x * o, y: g.y * o, w: g.w + (g.W - g.w) * q, h: g.h + (g.H - g.h) * q };
+      const rad = 16 * o;
+      view.style.setProperty('--clip', `inset(${R.y.toFixed(1)}px ${(g.W - R.x - R.w).toFixed(1)}px ${(g.H - R.y - R.h).toFixed(1)}px ${R.x.toFixed(1)}px round ${rad.toFixed(1)}px)`);
+      text.style.transform = `translate3d(${(-q * 70).toFixed(1)}px, 0, 0)`;
+      text.style.opacity = String(1 - ease(p / 0.22));
+      if (desk) {
+        desk.frame(R, ease(p));
+        const c = desk.camera.position;
+        xy.textContent = `X ${c.x.toFixed(2)} · Y ${c.y.toFixed(2)} · Z ${c.z.toFixed(2)}`;
+      }
+    };
+    import('./desk3d.js').then(({ createDesk }) => {
+      desk = createDesk(view);
+      if (!desk) return;                                                        // no WebGL: the still picture stays
+      view.classList.add('is-live');
+      size();
+      fn(lastP);
+      desk.intro();
+    });
+    return { el, size, fn };
+  };
+
   /* ---------- the pinned scenes: progress through each section, eased (a lerp) ---------- */
-  const scenes = [arcHero(), trace(), stats(), deptsScene(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
+  const scenes = [arcHero(), deskHero(), trace(), stats(), deptsScene(), letter()].filter(Boolean).map((s) => ({ ...s, top: 0, len: 1, p: -1, t: 0, on: true }));
 
   const measure = () => {
     vh = innerHeight;

@@ -55,7 +55,7 @@ const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '' }) 
             </figure>`;
 
 /* A mono pill hung on a dashed line (Coda) */
-const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
+export const pill = (text, cls = '') => `<p class="t3-pill ${cls}"><span>${text}</span></p>`;
 
 const HERO = `
     <!-- 1 HERO "ARCO" (Coda, Humble): the photo in an arch window that opens to the full screen -->
@@ -78,16 +78,17 @@ const HERO = `
     </section>
 `;
 
-export const render = () =>
+/* hero: the markup of section 1; cls: extra body classes. /opcion-3/hero-3d/ (home-trace-3d.js) passes its own */
+export const renderWith = (hero = HERO, cls = '') =>
   layout({
     title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
     description: 'Alternative homepage layout for review. Not linked from the site.',
-    bodyClass: 'page-t3',
+    bodyClass: `page-t3${cls}`,
     label: 'Home',
     current: '/',
     head: MOTION_HEAD,
     main: `
-${HERO}
+${hero}
     <!-- 2 TRAZO: the places, drawn -->
     <section class="t3-trace" data-t3-trace style="--n: ${PLACES.length}" aria-labelledby="t3-trace-title">
       <div class="t3-trace__stage">
@@ -233,3 +234,4 @@ ${HERO}
 `,
   });
 
+export const render = () => renderWith();
