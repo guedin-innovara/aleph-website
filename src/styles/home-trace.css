@@ -442,3 +442,28 @@ body.page-t3-story.is-story-navy .site-header .header-help { color: #fff; box-sh
   .has-t3 .t3-story { height: 410svh; }
   .has-t3 body.page-t3-story:has(.t3-story__view.is-live) .t3-trace { margin-top: calc(-100svh - (410svh - 100svh) * 0.25); }
 }
+
+/* ==========================================================================================
+   Option 4 (/opcion-3/historia/) only: the template tells taken out (design review, Dec 10, 2026).
+   Option 3 keeps its own. Nothing here adds content; it only removes decoration that carried no meaning:
+   graph paper, "Fig. 0x" tabs and X/Y read-outs on photographs, 01 / 04 counters and "No." badges,
+   the grey half of the section headings, the pill-on-a-dashed-line label, the dotted arc, and the
+   cards around things nobody clicks. Interactive containers (tabs, folders, the call card) stay.
+   ========================================================================================== */
+body.page-t3-story :is(.t3-trace, .t3-letter, .t3-stairs, .t3-fact) { background-image: none; }
+body.page-t3-story :is(.t3-trace__tab, .t3-sheet__tab, .t3-trace__xy, .t3-sheet__xy, .t3-trace__count, .t3-stats__count, .t3-stats__arc, .t3-panel__n, .t3-fact .t3-badge, .t3-ib__index span) { display: none !important; }
+/* headings in one voice: the second phrase is not a different colour */
+body.page-t3-story :is(.t3-h2, .t3-ib__title) .t3-soft { color: inherit; }
+/* section labels: plain small caps, no capsule, no hanging line (the hero keeps its own) */
+body.page-t3-story main > :not(.t3-story) .t3-pill::after { display: none; }
+body.page-t3-story main > :not(.t3-story) .t3-pill span { padding: 0; border-radius: 0; box-shadow: none; color: var(--color-text-2); letter-spacing: 0.12em; }
+body.page-t3-story .t3-letter .t3-pill span { color: rgb(255 255 255 / 0.72); }
+/* the promise: three columns under a hairline, not three cards */
+body.page-t3-story .t3-fact { min-height: 0; margin-top: 0; padding: var(--space-5) 0 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--color-line); }
+/* what happens when you call: the steps stand on a hairline; only the call itself is a card */
+body.page-t3-story .t3-stairs { background-color: transparent; box-shadow: none; padding-inline: 0; border-radius: 0; }
+body.page-t3-story .t3-stair:not(.t3-stair--call) { background: none; box-shadow: inset 0 1px 0 var(--color-line); border-radius: 0; padding-inline: 0 var(--space-5); }
+body.page-t3-story .t3-stair__rule { display: none; }
+/* initiatives: the two blocks read as label + text, without side stripes (the coral one marked nothing) */
+body.page-t3-story :is(.t3-ib__block, .t3-ib__block--mark) { padding-left: 0; border-left: 0; }
+body.page-t3-story .t3-ib__block--mark .t3-ib__k { color: var(--color-text-2); }
