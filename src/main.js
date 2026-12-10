@@ -9,6 +9,7 @@ import './styles/home.css';
 import './styles/need-help.css';
 import './styles/want-to-help.css';
 import './styles/pages.css';
+import './styles/need-help-v2.css'; // TEST VERSION of I Need Help, /borradores/i-need-help-v2/ (scoped to .page-help-v2)
 import './styles/motion.css'; // shared entries for src/motion.js (only under html.has-motion)
 import './styles/home-scene.css'; // Option 2 "Escena", /opcion-2/ (scoped to .page-s2)
 import './styles/home-trace.css'; // Option 3 "Trazo", /opcion-3/ (scoped to .page-t3)
