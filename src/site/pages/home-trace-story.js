@@ -5,9 +5,10 @@ import { renderWith, pill } from './home-trace.js';
    the site; every other section is Option 3's own. Isolation → transition → connection → humanity → hope:
    1 the hero as approved: words left, the man sitting alone behind bars right (public/img/story/prison.webp);
    2 the blue of his shadows spreads over the page, from the shapes of the drawing itself, the bars fade;
-   3 the blue draws back to the silhouette of a father kneeling to hold his son (src/hug-pair.webp);
-   4 the silhouette becomes the photograph: its outline settles on the real people, their photo shows
-     inside it, then the wall, the paving and the olive spread out from them (public/img/hero-hug-photo.jpg);
+   3 the blue draws back to the watercolour of a father kneeling to hold his son, the olive beside them
+     (public/img/story/hug-scene.webp, the approved picture, shown through masks of its layers);
+   4 the watercolour becomes the photograph: the real people dissolve in where the drawn ones are, then the
+     wall, the paving and the olive spread out from them (public/img/hero-hug-photo.jpg);
    5 the photograph shrinks into the frame of section 2, whose words come in beside it.
    One WebGL canvas, one fragment shader (src/story.js), driven by the scroll (src/trace.js storyHero);
    the fields it thresholds are made from the pictures themselves (public/img/story/*-field.png).

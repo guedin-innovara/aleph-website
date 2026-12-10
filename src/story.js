@@ -9,17 +9,14 @@
      own blues; ranked, so the blue covers the page at an even pace), at 16 bits in R (high) and G (low); B, the
      bars' tone.
    - people-field.webp, over the photograph (half its size): G, the people of the photograph, softened; the
-     distance from them, ranked, at 16 bits in B (high) and R (low). The drawn silhouette (pair.svg, fitted to
-     the people at one uniform scale, 85% of their outline in common) comes in as a vector. Mixing it into G and
-     thresholding at the middle settles the drawn outline onto the real people without distorting either.
-     As the blue draws back it keeps a ground under them (below their shoes, y 755 of 916), which the
-     courtyard's paving then takes over.
+     distance from them, ranked, at 16 bits in B (high) and R (low). As the blue draws back it uncovers the
+     approved watercolour of the father and son (hug-scene.webp, as supplied), shown through masks of its own
+     layers (hug-masks.webp), fitted onto the photograph at one uniform scale (its pair on the people), so the
+     real people dissolve in through their own outline (G) with no morph, and the courtyard opens from them.
 
    The drawing is taken apart into planes, so the camera can move among them: the room (its soft light and
    shadows, prison-room.webp, a picture since soft light has no edges to keep), the bars and the man
-   (prison-bars.svg, prison-man.svg, vectors traced from the drawing). Over the photograph the father and son
-   (pair.svg) and the olive (olive.svg) are vectors too, traced from src/hug-pair.webp and src/hug-olive.webp.
-   Vectors are drawn at the size they appear (crisp at any width); each plane has a depth, and near ones grow
+   (prison-bars.svg, prison-man.webp). Vectors are drawn at the size they appear (crisp at any width); each plane has a depth, and near ones grow
    and travel more as the camera moves (plane()), until all settle exactly on the photograph.
 
    createStory(host, urls) puts a canvas in host and returns { frame(state), size(), ready } or null without
@@ -33,14 +30,15 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uPrFS, uPhFS;         // the two fields' sizes in texels
-uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive;
+uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tWc, tWcM;
 uniform vec2 uRes;
 uniform vec4 uRoom, uBarsR, uMan, uManB;  // the three planes of the drawing, each where the camera puts it (device px, top left)
-uniform vec4 uPh, uPair, uOlive;   // the photograph's ground and the two silhouettes over it
+uniform vec4 uPh, uWc;            // the photograph, and the watercolour of the father and son fitted onto it
 uniform vec4 uClip;                // the frame it ends in: x, y, w, h
 uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
+const vec3 IVORY2PAPER = vec3(251.0 / 248.0, 250.0 / 247.0, 247.0 / 243.0);   // the watercolour's ivory is the page's paper
 
 float box(vec2 p, vec4 r, float rad) {
   vec2 c = r.xy + r.zw * 0.5;
@@ -117,15 +115,28 @@ void main() {
     vec3 ph = texture2D(tPh, uv).rgb;
     float th = mix(-0.03, 1.03, uRecede);
     float field = cut(th, ff.x);                     // the blue draws back toward them
-    float pair = mask(tPair, uvOf(f, uPair));                                  // the drawn embrace (a vector), settling on the real one
-    float shape = cut(0.5, mix(pair, ff.y, uMorph));
-    float olive = mask(tOlive, uvOf(f, uOlive)) * uOliveOn * (1.0 - uSkin);   // the olive, drawn, until the real one takes over
-    float ground = cut(755.0, uv.y * 916.0) * step(0.0, uv.x) * step(uv.x, 1.0); // a navy ground under them, up to their shoes
-    vec3 c = mix(PAPER, NAVY, max(max(field, shape), max(ground, olive)));
+    /* the watercolour (hug-scene.webp, the approved picture as it is) shown through its own layers' masks
+       (hug-masks.webp: r father and son, g olive, b floor), on one rectangle fitted to the photograph */
+    vec2 uw = uvOf(f, uWc), uk = clamp(uw, 0.0, 1.0);
+    vec3 wcol = texture2D(tWc, uk).rgb * IVORY2PAPER;
+    wcol = mix(wcol, vec3(0.098, 0.211, 0.353), smoothstep(1.0, 1.06, uw.y));   // below its foot, the floor's own navy (no stretched rows)
+    vec3 wm = texture2D(tWcM, uk).rgb;
+    float iw = inside(uw);
+    float pairM = wm.r * iw * (1.0 - uSkin);                                   // the drawn pair gives way as the real one comes in
+    float crown = smoothstep(0.0, 0.3, uw.y) * smoothstep(1.0, 0.93, uw.x);   // the olive, cut by the picture's top and side, into the paper
+    float oliveM = wm.g * iw * crown * uOliveOn;
+    float floorM = wm.b * step(0.0, uw.y);                                     // the floor runs on past the picture's sides and foot
+    vec3 c = mix(PAPER, wcol, floorM);
+    c = mix(c, wcol, oliveM);
+    c = mix(c, wcol, pairM);
+    c = mix(c, NAVY, field);
     float th2 = mix(1.03, -0.03, uScene);
     float scene = cut(th2, ff.x);                 // the courtyard, from them outward
-    c = mix(c, ph, uGhost * (1.0 - shape));                                  // the courtyard shows through faintly while they turn real,
-    c = mix(c, ph, max(shape * uSkin, scene));                                //    then opens out from them
+    /* into the photograph by dissolving, no morph: the drawn pair sits on the real one, so the real people
+       come in through their own soft outline, then the courtyard opens out from them */
+    float people = smoothstep(0.3, 0.7, ff.y);
+    c = mix(c, ph, uGhost * (1.0 - pairM));
+    c = mix(c, ph, max(people * uSkin, scene));                                //    then opens out from them
     /* 5: into the frame of section 2; outside it the canvas clears to show that section */
     float d = box(f, uClip, uRad);
     float inFrame = 1.0 - smoothstep(-0.75, 0.75, d);
@@ -142,7 +153,9 @@ const MANBOX = [0.483073, 0.413086, 0.333333, 0.500000];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
-const OLIVE = [969, -13, 1254 * 0.6, 1254 * 0.6];
+/* the watercolour of the father and son (1933 × 814) on the photograph: one uniform scale, its pair on the
+   drawn silhouette above (83% of their outlines in common), its floor where the navy ground was (y 758) */
+const WC = [138, 215, 1933 * 0.77576, 814 * 0.77576];
 
 /* a plane at depth k (0 far, 1 near) seen by a camera that moved in by zoom and across by pan, about F:
    near planes grow and travel more, which is all the depth the eye needs */
@@ -195,7 +208,7 @@ export function createStory(host, urls) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
+  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tWc', 'tWcM', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uWc', 'uClip', 'uRad',
     'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
@@ -262,7 +275,7 @@ export function createStory(host, urls) {
   const ready = Promise.all([
     load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF', 'uPrFS'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF', 'uPhFS'),
     picture(urls.man, 1, 'tMan'), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
-    vector(urls.pair, 6, 'tPair').then((v) => { V.pair = v; }), vector(urls.olive, 7, 'tOlive').then((v) => { V.olive = v; }),
+    load(urls.hug, 6, 'tWc'), load(urls.hugMasks, 7, 'tWcM'),
   ]);
 
   let W = 1, H = 1, dpr = 1;
@@ -287,9 +300,8 @@ export function createStory(host, urls) {
     const man = plane(P, 1, c1), bars = plane(P, 0.62 + 0.38 * j, c1);
     r4('uRoom', plane(P, 0.3 + 0.7 * j, c1)); r4('uBarsR', bars); r4('uMan', man);
     const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
-    const pair = plane(pairBox, 1, c3), olive = plane(sub(Ph, OLIVE), 0.55, c3);
-    r4('uPh', plane(Ph, 0.8, c3)); r4('uPair', pair); r4('uOlive', olive); r4('uClip', s.clip);
-    if (s.mode < 0.5) { paint(V.bars, bars.w * dpr); } else { paint(V.pair, pair.w * dpr); paint(V.olive, olive.w * dpr); }
+    r4('uPh', plane(Ph, 0.8, c3)); r4('uWc', plane(sub(Ph, WC), 0.8, c3)); r4('uClip', s.clip);   // on the photograph's plane: they stay on it
+    if (s.mode < 0.5) paint(V.bars, bars.w * dpr);
     gl.uniform1f(U.uRad, s.rad * dpr);
     ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);

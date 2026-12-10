@@ -629,7 +629,7 @@ if (page && !reduce.matches) {
       const at = (name) => base.replace('prison.webp', name);
       story = m.createStory(view, {
         room: at('prison-room.webp'), man: at('prison-man.webp'), bars: at('prison-bars.svg'), prisonField: at('prison-field.webp'),
-        photo: still.getAttribute('src'), photoField: at('people-field.webp'), pair: at('pair.svg'), olive: at('olive.svg'),
+        photo: still.getAttribute('src'), photoField: at('people-field.webp'), hug: at('hug-scene.webp'), hugMasks: at('hug-masks.webp'),
       });
       lib = m;
       if (!story) { el.classList.add('no-gl'); return; }                          // no WebGL: the drawing stays still
