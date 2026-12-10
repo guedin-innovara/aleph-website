@@ -1,3 +1,7 @@
+/* The previous homepage, kept as a draft at /borradores/home-anterior/ (src/site/pages/home.js): it keeps
+   the type it was approved with, under the shared header and footer */
+.page-home { --track-hero: -0.015em; --track-display: -0.02em; --track-label: 0.06em; --leading-display: 1.02; }
+
 /* ================= HERO ================= */
 /* Scroll-scrubbed "camera push-in" (ref. Mercury): the section is taller than the viewport and
    its sticky stage stays pinned while scroll progress drives the scene. Phases (share of travel):

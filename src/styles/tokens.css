@@ -103,6 +103,14 @@
   --dur-menu: 300ms;   /* Figma: Smart Animate 300ms ease-out */
 
   --shadow-card: 0 1px 2px rgb(13 33 72 / 0.06), 0 12px 32px -12px rgb(13 33 72 / 0.18);
+
+  /* Option 3 system (the site's language since Dec 10, 2026; first set in home-trace.css): display serif
+     drawn tight, mono labels opened up, photographs as framed sheets with one long, soft navy shadow */
+  --track-hero: -0.035em;     /* page titles */
+  --track-display: -0.03em;   /* section and card titles in the display serif */
+  --track-label: 0.08em;      /* mono capitals: labels, dates, eyebrows */
+  --leading-display: 1.02;
+  --shadow-media: 0 0 0 1px var(--color-line), 0 40px 80px -40px rgb(13 33 72 / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

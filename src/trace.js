@@ -533,7 +533,7 @@ if (page && !reduce.matches) {
     return { el, size, fn };
   };
 
-  /* ---------- prototype /opcion-3/historia/: the man alone becomes the father and son (src/story.js) ----------
+  /* ---------- the homepage (first /opcion-3/historia/): the man alone becomes the father and son (src/story.js) ----------
      One canvas, one shader, five stages on the hero's progress p. Its last stretch overlaps the next
      section (body.page-t3-story .t3-trace, a negative margin): that section is already pinned under the
      stage while the photograph settles into its frame, so nothing jumps and the photo exists once. */

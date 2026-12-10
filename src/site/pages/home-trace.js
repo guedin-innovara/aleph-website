@@ -78,11 +78,17 @@ const HERO = `
     </section>
 `;
 
-/* hero: the markup of section 1; cls: extra body classes. /opcion-3/hero-3d/ (home-trace-3d.js) passes its own */
-export const renderWith = (hero = HERO, cls = '') =>
+/* hero: the markup of section 1; cls: extra body classes; meta: title and description (the previews say
+   they are previews; the homepage, home-trace-story.js, passes the home's own). /opcion-3/hero-3d/
+   (home-trace-3d.js) passes its own hero */
+const PREVIEW = {
+  title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
+  description: 'Alternative homepage layout for review. Not linked from the site.',
+};
+export const renderWith = (hero = HERO, cls = '', meta = PREVIEW) =>
   layout({
-    title: '[Preview] Aleph Institute — No one alone. No one forgotten.',
-    description: 'Alternative homepage layout for review. Not linked from the site.',
+    title: meta.title,
+    description: meta.description,
     bodyClass: `page-t3${cls}`,
     label: 'Home',
     current: '/',

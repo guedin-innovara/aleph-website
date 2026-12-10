@@ -2,7 +2,12 @@ import { layout, chev, PHONE, TEL } from '../layout.js';
 import { HOURS } from '../content/need-help.js';
 import { latest, newsRow } from './news.js';
 
-export const route = 'index.html';
+/* DRAFT (Dec 10, 2026): this was the published homepage until Option 3 "Historia" took its place
+   (src/site/pages/home-trace-story.js). Kept whole, at an unlinked address and out of search engines,
+   to compare with or bring back: to restore it, give it back route 'index.html' and move the story's
+   home route. Its styles (home.css) and motion (main.js, motion.js) stay in the shared bundle. */
+export const route = 'borradores/home-anterior/index.html';
+const NOINDEX_HEAD = '\n  <meta name="robots" content="noindex, nofollow" />';
 
 /* Hero footage (optional). Leave empty to use the photo push-in. To switch to a Mercury-style
    scroll-scrubbed video, drop the files in public/video/ and set the paths: a 5–8 s continuous
@@ -144,7 +149,8 @@ const heroPhoto = () => `
 
 export const render = () =>
   layout({
-    title: 'Aleph Institute — No one alone. No one forgotten.',
+    title: '[Borrador] Aleph Institute — homepage anterior',
+    head: NOINDEX_HEAD,
     description:
       'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
     bodyClass: 'page-home',
