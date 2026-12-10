@@ -111,7 +111,7 @@ const heroVideo = () =>
           </video>`
     : '';
 
-const heroPhoto = () => `
+export const heroPhoto = () => `
     <!-- HERO (Figma: Hero - Homepage 1440×950) -->
     <section class="hero on-dark${HERO_VIDEO.lg ? ' hero--video' : ''}" data-hero aria-labelledby="hero-title">
       <div class="hero__sticky">

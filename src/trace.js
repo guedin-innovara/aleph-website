@@ -533,7 +533,7 @@ if (page && !reduce.matches) {
     return { el, size, fn };
   };
 
-  /* ---------- the homepage (first /opcion-3/historia/): the man alone becomes the father and son (src/story.js) ----------
+  /* ---------- the homepage's section 2 "Our story" (first the hero of /opcion-3/historia/): the man alone becomes the father and son (src/story.js) ----------
      One canvas, one shader, five stages on the hero's progress p. Its last stretch overlaps the next
      section (body.page-t3-story .t3-trace, a negative margin): that section is already pinned under the
      stage while the photograph settles into its frame, so nothing jumps and the photo exists once. */
@@ -590,7 +590,7 @@ if (page && !reduce.matches) {
     const fn = (p) => {
       lastP = p;
       if (!G) size();
-      const out = ease((p - 0.03) / 0.07);                                       // 1: the words leave first
+      const out = ease((p - 0.05) / 0.06);                                       // 1: the words leave first (read while the section pins)
       text.style.transform = `translate3d(0, ${(-out * 40).toFixed(1)}px, 0)`;
       text.style.opacity = String(1 - out);
       text.style.visibility = out > 0.99 ? 'hidden' : '';
