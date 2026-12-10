@@ -96,7 +96,8 @@ void main() {
     vec2 fm = fieldPr(um);                                                     // y: his shadow on the floor, baked from his outline
     img = mix(img, img * vec3(0.45, 0.55, 0.7), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
     vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
-    img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars));               // the bars let go first
+    float top = smoothstep(0.0, 0.34 * uRes.y, f.y);                           // their tops fade to the paper, clear of the nav
+    img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars) * top);         // the bars let go first
     img = mix(img, MAN, mask(tMan, um));
     /* the blue spreads from him: the field rides on his plane */
     float fl = fm.x;

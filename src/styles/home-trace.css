@@ -395,6 +395,7 @@ body.page-t3-desk .site-header:not(.is-solid) .header-help { color: var(--color-
    ========================================================================================== */
 .t3-story { position: relative; z-index: 2; }
 .t3-story__stage { position: relative; display: grid; align-content: center; min-height: max(640px, 100svh); padding: var(--t3-top) var(--gutter) var(--space-8); overflow: hidden; isolation: isolate; }
+.t3-story__stage { padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2)); }   /* the copy starts on the container's edge, as the nav does; the picture stays full bleed */
 .t3-story__view { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 /* paper under the words while they are there, so the drawing never fights them */
 .t3-story__view::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--veil, 1);
@@ -403,6 +404,7 @@ body.page-t3-desk .site-header:not(.is-solid) .header-help { color: var(--color-
 .t3-story__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
 .t3-story__view.is-live canvas { opacity: 1; }
 .t3-story__view.is-live .t3-story__poster { visibility: hidden; }
+.t3-story__poster { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%); mask-image: linear-gradient(180deg, transparent 0%, #000 34%); }   /* as the shader: the tops of the bars fade out under the nav */
 .t3-story__text { position: relative; z-index: 2; display: grid; justify-items: start; gap: var(--space-5); max-width: 36rem; }
 .t3-story .t3-pill { justify-items: start; }
 .t3-story .t3-pill::after { margin-left: 18px; }
