@@ -627,12 +627,9 @@ if (page && !reduce.matches) {
     import('./story.js').then((m) => {
       const base = poster.getAttribute('src');
       const at = (name) => base.replace('prison.webp', name);
-      const shared = (name) => at(name).replace('/story-b/', '/story/');           // scene B (/opcion-3/historia-b/) has its own drawing only
-      const sceneB = document.body.classList.contains('page-t3-story-b');
       story = m.createStory(view, {
         room: at('prison-room.webp'), man: at('prison-man.webp'), bars: at('prison-bars.svg'), prisonField: at('prison-field.webp'),
-        photo: still.getAttribute('src'), photoField: shared('people-field.webp'), pair: shared('pair.svg'), olive: shared('olive.svg'),
-        ...(sceneB ? { shade: at('prison-shade.webp') } : {}),
+        photo: still.getAttribute('src'), photoField: at('people-field.webp'), pair: at('pair.svg'), olive: at('olive.svg'),
       });
       lib = m;
       if (!story) { el.classList.add('no-gl'); return; }                          // no WebGL: the drawing stays still

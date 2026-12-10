@@ -33,13 +33,11 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uPrFS, uPhFS;         // the two fields' sizes in texels
-uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive, tShade;
+uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive;
 uniform vec2 uRes;
 uniform vec4 uRoom, uBarsR, uMan, uManB;  // the three planes of the drawing, each where the camera puts it (device px, top left)
 uniform vec4 uPh, uPair, uOlive;   // the photograph's ground and the two silhouettes over it
 uniform vec4 uClip;                // the frame it ends in: x, y, w, h
-uniform float uShadeOn;           // scene B (/opcion-3/historia-b/): its shadows are a layer of their own (tShade)
-uniform vec4 uLayers;              //    and its light, bar shadows, his shadow and his figure can each be turned (0..1)
 uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
@@ -93,20 +91,15 @@ void main() {
   if (uMode < 0.5) {
     /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
-    vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur) * mix(1.0, uLayers.x, uShadeOn));
+    vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
     vec2 fm = fieldPr(um);                                                     // y: his shadow on the floor, baked from his outline
     img = mix(img, img * vec3(0.10, 0.16, 0.29), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
-    /* scene B: the bars' shadows ride on the bars' plane (they start at their feet), his on his; both go with
-       the bars as they let go. Tints and strengths as in the still (tools/story-b/poster.py) */
-    float sb = texture2D(tShade, clamp(ub, 0.0, 1.0)).r * inside(ub) * 0.62 * uLayers.y * (1.0 - uBars);
-    float sm = texture2D(tShade, clamp(um, 0.0, 1.0)).g * inside(um) * 0.75 * uLayers.z;
-    img *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.50, 0.62, 0.86), sb) * mix(vec3(1.0), vec3(0.42, 0.48, 0.62), sm), uShadeOn);
     vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
     float top = smoothstep(0.0, 0.34 * uRes.y, f.y);                           // their tops fade to the paper, clear of the nav
     img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars) * top);         // the bars let go first
     vec2 uk = (um - uManB.xy) / uManB.zw;                                     // his picture: a square in the frame
     vec4 mt = texture2D(tMan, clamp(uk, 0.0, 1.0)) * inside(uk) * inside(um);
-    img = mix(img, mt.rgb, mt.a * mix(1.0, uLayers.w, uShadeOn));
+    img = mix(img, mt.rgb, mt.a);
     /* the blue spreads from him: the field rides on his plane */
     float fl = fm.x;
     vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
@@ -203,7 +196,7 @@ export function createStory(host, urls) {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
   ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
-    'uMode', 'uShadeOn', 'uLayers', 'tShade', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
+    'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   const texture = (unit, name) => {
@@ -266,13 +259,10 @@ export function createStory(host, urls) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   };
   const V = {};
-  let shade = false;
   const ready = Promise.all([
     load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF', 'uPrFS'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF', 'uPhFS'),
     picture(urls.man, 1, 'tMan'), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
     vector(urls.pair, 6, 'tPair').then((v) => { V.pair = v; }), vector(urls.olive, 7, 'tOlive').then((v) => { V.olive = v; }),
-    urls.shade && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) > 8                // scene B only; a ninth unit (nearly every GPU has 16)
-      ? load(urls.shade, 8, 'tShade').then(() => { shade = true; }) : null,
   ]);
 
   let W = 1, H = 1, dpr = 1;
@@ -301,9 +291,6 @@ export function createStory(host, urls) {
     r4('uPh', plane(Ph, 0.8, c3)); r4('uPair', pair); r4('uOlive', olive); r4('uClip', s.clip);
     if (s.mode < 0.5) { paint(V.bars, bars.w * dpr); } else { paint(V.pair, pair.w * dpr); paint(V.olive, olive.w * dpr); }
     gl.uniform1f(U.uRad, s.rad * dpr);
-    gl.uniform1f(U.uShadeOn, shade ? 1 : 0);
-    const L = s.layers || [1, 1, 1, 1];                                         // light, bar shadows, his shadow, figure
-    gl.uniform4f(U.uLayers, L[0], L[1], L[2], L[3]);
     ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
     });
