@@ -558,8 +558,10 @@ if (page && !reduce.matches) {
     const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
     const dock = () => {                                                         // the frame of section 2, as it lays out now
       if (!sheet || !G) return;
-      const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect();
-      G.dock = { x: r.left - ns.left, y: r.top - ns.top, w: r.width, h: r.height };
+      // across, from the canvas itself (section 2's stage is centred in a container, the canvas spans the window);
+      // down, from section 2's pinned stage, so the frame is where it will rest once both are pinned
+      const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect(), vs = stage.getBoundingClientRect();
+      G.dock = { x: r.left - vs.left, y: r.top - ns.top, w: r.width, h: r.height };
       G.rad = parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0;
     };
     const size = () => {
