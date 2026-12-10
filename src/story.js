@@ -5,19 +5,19 @@
    Every transition is a threshold on a field made from the pictures themselves (offline, kept in
    public/img/story/): nothing is a generic wipe.
    - prison-field.webp, over the drawing of the man alone: how early each point turns navy (his figure
-     first, then his shadows and the bars, then the floor, then the paper, spreading out from the drawing's
-     own blues; ranked, so the blue covers the page at an even pace), at 16 bits in R (high) and G (low); B, the
-     bars' tone.
+     first, then up the bars from the floor, then the light on the floor, then the paper, spreading out from
+     him; ranked, so the blue covers the page at an even pace), at 16 bits in R (high) and G (low).
    - people-field.webp, over the photograph (half its size): G, the people of the photograph, softened; the
      distance from them, ranked, at 16 bits in B (high) and R (low). As the blue draws back it uncovers the
      approved watercolour of the father and son (hug-scene.webp, as supplied), shown through masks of its own
      layers (hug-masks.webp), fitted onto the photograph at one uniform scale (its pair on the people), so the
      real people dissolve in through their own outline (G) with no morph, and the courtyard opens from them.
 
-   The drawing is taken apart into planes, so the camera can move among them: the room (its soft light and
-   shadows, prison-room.webp, a picture since soft light has no edges to keep), the bars and the man
-   (prison-bars.svg, prison-man.webp). Vectors are drawn at the size they appear (crisp at any width); each plane has a depth, and near ones grow
-   and travel more as the camera moves (plane()), until all settle exactly on the photograph.
+   The approved drawing (aleph_prision_assets_2d: 00, 1672 × 941) is taken apart into its own layers, so the
+   camera can move among them: the room without him and without its bars (prison-room.webp), the bars
+   (prison-bars.webp) and him (prison-man.webp); put back together at rest they are the drawing itself
+   (prison.webp, the poster). Each plane has a depth, and near ones grow and travel more as the camera moves
+   (plane()); the depths are kept close, since the room behind him is only an approximation.
 
    createStory(host, urls) puts a canvas in host and returns { frame(state), size(), ready } or null without
    WebGL. ready resolves once every picture is on the GPU. */
@@ -87,14 +87,13 @@ void main() {
   vec3 col;
   float a = 1.0;
   if (uMode < 0.5) {
-    /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
+    /* 1-2: the man alone, three planes: the room, the bars and him */
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
     vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
     vec2 fm = fieldPr(um);                                                     // y: his shadow on the floor, baked from his outline
     img = mix(img, img * vec3(0.10, 0.16, 0.29), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
-    vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
-    float top = smoothstep(0.0, 0.34 * uRes.y, f.y);                           // their tops fade to the paper, clear of the nav
-    img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars) * top);         // the bars let go first
+    vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade upward, as drawn
+    img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars));               // the bars let go first
     vec2 uk = (um - uManB.xy) / uManB.zw;                                     // his picture: a square in the frame
     vec4 mt = texture2D(tMan, clamp(uk, 0.0, 1.0)) * inside(uk) * inside(um);
     img = mix(img, mt.rgb, mt.a);
@@ -147,9 +146,9 @@ void main() {
 }`;
 
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
-export const PRISON = { w: 1536, h: 1024, manX: 0.623, manY: 0.63 };
-/* where his picture (a 1024 square at twice the frame's resolution) sits in the frame, as fractions */
-const MANBOX = [0.483073, 0.413086, 0.333333, 0.500000];
+export const PRISON = { w: 1672, h: 941, manX: 0.7411, manY: 0.6493 };
+/* where his picture (a 1024 square at the drawing's own resolution) sits in the frame, as fractions */
+const MANBOX = [816 / 1672, 211 / 941, 1024 / 1672, 1024 / 941];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
@@ -174,17 +173,19 @@ export function coverPhoto(R) {
   return { x: R.x + (R.w - w) * pos, y: R.y + (R.h - h) / 2, w, h };
 }
 
-/* where the drawing of the man sits on the stage: it has no background of its own (it is drawn on paper),
-   so it is placed, not cropped: on wide screens full height with the man two thirds across, beside the
-   words; on tall ones twice the width, the man centred, low, under the words */
+/* where the drawing of the man sits on the stage, never stretched, never cropped on wide screens: one
+   scale, its floor on the bottom of the stage and its right edge on the stage's (its bottom and right edges
+   are not paper; its top and left are, so the page's paper carries on past them). Wide screens: as large as
+   fits (contain), so the man stays right of the words and clear of the nav. Tall ones: 2.1 times the width
+   (at most half the stage's height), the man centred, low, under the words. The poster (.t3-story__poster) does the same in CSS */
 export function placePrison(W, H) {
-  const tall = W / H < 0.9;
-  if (tall) {
-    const w = W * 1.75, h = (w * PRISON.h) / PRISON.w;
-    return { x: W * 0.5 - PRISON.manX * w, y: H - h * 0.97, w, h };
+  const r = PRISON.w / PRISON.h;
+  if (W / H < 0.9) {
+    const w = Math.min(W * 2.1, H * 0.52 * r);                                // no taller than half the stage: he stays under the words
+    return { x: Math.max(W - w, W * 0.5 - PRISON.manX * w), y: H - w / r, w, h: w / r };
   }
-  const h = H * 0.94, w = (h * PRISON.w) / PRISON.h;
-  return { x: W * 0.665 - PRISON.manX * w, y: H - h, w, h };
+  const w = Math.min(W, H * r), h = w / r;
+  return { x: W - w, y: H - h, w, h };
 }
 
 export function createStory(host, urls) {
@@ -241,40 +242,20 @@ export function createStory(host, urls) {
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);            // the fields are data, not colour
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   });
-  /* a picture with its own transparency (him), mipmapped so it stays smooth when drawn small */
+  /* a picture with its own transparency (him, the bars), mipmapped so it stays smooth when drawn small */
   const picture = (url, unit, name) => image(url).then((img) => {
     texture(unit, name);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const pot = (n) => (n & (n - 1)) === 0;                                    // WebGL 1 mipmaps only powers of two (him)
+    const mip = pot(img.naturalWidth) && pot(img.naturalHeight);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform4f(U.uManB, MANBOX[0], MANBOX[1], MANBOX[2], MANBOX[3]);
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   });
-  /* vectors (SVG): drawn at the size they appear on screen, again whenever they grow past it, so their
-     edges stay sharp at any width and zoom */
-  const vectors = [];
-  const vector = (url, unit, name) => image(url).then((img) => {
-    const v = { img, unit, t: texture(unit, name), w: 0, ratio: img.naturalHeight / img.naturalWidth || 1 };
-    vectors.push(v);
-    return v;
-  });
-  const paint = (v, px) => {
-    if (!v) return;                                                             // not loaded yet
-    const w = Math.min(4096, Math.ceil(px / 256) * 256);
-    if (w <= v.w) return;
-    v.w = w;
-    const c = document.createElement('canvas');
-    c.width = w; c.height = Math.max(1, Math.round(w * v.ratio));
-    c.getContext('2d').drawImage(v.img, 0, 0, c.width, c.height);
-    gl.activeTexture(gl.TEXTURE0 + v.unit);
-    gl.bindTexture(gl.TEXTURE_2D, v.t);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-  };
-  const V = {};
+  gl.uniform4f(U.uManB, MANBOX[0], MANBOX[1], MANBOX[2], MANBOX[3]);
   const ready = Promise.all([
     load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF', 'uPrFS'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF', 'uPhFS'),
-    picture(urls.man, 1, 'tMan'), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
+    picture(urls.man, 1, 'tMan'), picture(urls.bars, 2, 'tBars'),
     load(urls.hug, 6, 'tWc'), load(urls.hugMasks, 7, 'tWcM'),
   ]);
 
@@ -297,11 +278,10 @@ export function createStory(host, urls) {
     /* while the blue spreads it climbs the bars and runs over the floor: its field rides on his plane, so the
        room and the bars come to his depth as it does, and its tongues stay on the bars the camera moves */
     const f = Math.min(1, Math.max(0, s.flood / 0.08)), j = f * f * (3 - 2 * f);
-    const man = plane(P, 1, c1), bars = plane(P, 0.62 + 0.38 * j, c1);
-    r4('uRoom', plane(P, 0.3 + 0.7 * j, c1)); r4('uBarsR', bars); r4('uMan', man);
+    const man = plane(P, 1, c1), bars = plane(P, 0.85 + 0.15 * j, c1);
+    r4('uRoom', plane(P, 0.7 + 0.3 * j, c1)); r4('uBarsR', bars); r4('uMan', man);
     const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
     r4('uPh', plane(Ph, 0.8, c3)); r4('uWc', plane(sub(Ph, WC), 0.8, c3)); r4('uClip', s.clip);   // on the photograph's plane: they stay on it
-    if (s.mode < 0.5) paint(V.bars, bars.w * dpr);
     gl.uniform1f(U.uRad, s.rad * dpr);
     ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
