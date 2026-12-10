@@ -87,7 +87,7 @@ if (page && !reduce.matches) {
   /* ---------- the drawing: one shader for the pinned scene and the small sheets ---------- */
   const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
   const FS = `precision mediump float;
-    uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas;
+    uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas, uPhoto;
     varying vec2 vUv;
     const vec3 PAPER = vec3(0.984, 0.980, 0.969);
     const vec3 NAVY = vec3(0.051, 0.129, 0.282);
@@ -121,6 +121,8 @@ if (page && !reduce.matches) {
         float drawM = smoothstep(0.0, 0.05, uDraw * 1.4 - d - nz * 0.22);
         float fillM = smoothstep(0.0, 0.12, uFill * 1.55 - vUv.y * 0.15 - (1.0 - vUv.y) * 0.75 - nz * 0.4);
         float wipe = smoothstep(0.0, 0.06, uErase * 1.45 - vUv.x - nz * 0.3);
+        float photoM = smoothstep(0.0, 0.1, uPhoto * 1.5 - (1.0 - vUv.x) * 0.6 - vUv.y * 0.4 - nz * 0.3);   // the photograph itself, first
+        col = mix(col, texture2D(uTex, uv).rgb, photoM);
         col = mix(col, tone, fillM);
         col = mix(col, NAVY, edge * drawM * (1.0 - fillM * 0.7));
         col = mix(col, sheet, wipe);
@@ -141,6 +143,7 @@ if (page && !reduce.matches) {
     const xy = el.querySelector('[data-trace-xy]');
     const imgs = [...el.querySelectorAll('.t3-trace__imgs img')];
     const n = places.length;
+    const photoFirst = document.body.classList.contains('page-t3-story');
 
 
     let W = 1, H = 1, dpr = 1, curP = 0, last = -1, step = -1;
@@ -162,7 +165,7 @@ if (page && !reduce.matches) {
       const a = gl.getAttribLocation(prog, 'aPos');
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+      ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
       /* the photos: loaded now (they sit hidden behind the canvas), uploaded once each */
       imgs.forEach((img, i) => {
         img.loading = 'eager';
@@ -199,8 +202,9 @@ if (page && !reduce.matches) {
         count.textContent = fig.textContent = pad(i);
         name.textContent = places[i].textContent.replace('.', '');
       }
-      const zoom = 1 + 0.14 * ease(lp);                                         // the camera pushes in
-      if (xy) xy.textContent = `X ${(i * 412.37 + lp * 236.1).toFixed(2)} · Y ${(318.9 - lp * 141.6 + i * 57.2).toFixed(2)} · ${Math.round(zoom * 100)}%`;
+      const lz = photoFirst ? clamp((lp - 0.22) / 0.78) : lp;                    // historia: the photo holds still first
+      const zoom = 1 + 0.14 * ease(lz);                                         // the camera pushes in
+      if (xy) xy.textContent = `X ${(i * 412.37 + lz * 236.1).toFixed(2)} · Y ${(318.9 - lz * 141.6 + i * 57.2).toFixed(2)} · ${Math.round(zoom * 100)}%`;
       if (!gl || Math.abs(p - last) < 0.0004) return;
       last = p;
       const tx = textures[i];
@@ -213,14 +217,21 @@ if (page && !reduce.matches) {
         if (ia > ca) sx = ca / ia; else sy = ia / ca;
         sx /= zoom; sy /= zoom;
         gl.uniform2f(U.uScale, sx, sy);
-        gl.uniform2f(U.uOff, (1 - sx) / 2 + 0.03 * lp * sx, (1 - sy) / 2 - 0.02 * lp * sy);
+        gl.uniform2f(U.uOff, (1 - sx) / 2 + 0.03 * lz * sx, (1 - sy) / 2 - 0.02 * lz * sy);
         gl.uniform2f(U.uTexel, 1 / tx.w, 1 / tx.h);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tx.t);
         gl.uniform1i(U.uTex, 0);
       }
-      gl.uniform1f(U.uDraw, ease(lp / 0.38));
-      gl.uniform1f(U.uFill, ease((lp - 0.32) / 0.42));
+      if (photoFirst) {                                                        // historia: each place is the photograph, then its two tones
+        gl.uniform1f(U.uPhoto, i === 0 ? 1 : ease(lp / 0.16));                  //    the first arrives as a photo from the hero
+        gl.uniform1f(U.uDraw, ease((lp - 0.24) / 0.3));
+        gl.uniform1f(U.uFill, ease((lp - 0.3) / 0.36));
+      } else {
+        gl.uniform1f(U.uPhoto, 0);
+        gl.uniform1f(U.uDraw, ease(lp / 0.38));
+        gl.uniform1f(U.uFill, ease((lp - 0.32) / 0.42));
+      }
       gl.uniform1f(U.uErase, i < n - 1 ? ease((lp - 0.86) / 0.14) : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -291,7 +302,7 @@ if (page && !reduce.matches) {
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     const U = {};
-    ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     const tex = new Map();
     const wait = new Set();
     const texOf = (img) => {
@@ -556,6 +567,7 @@ if (page && !reduce.matches) {
     }
     const lerp = (a, b, t) => a + (b - a) * t;
     const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
+    const centred = (c, R) => ({ ...c, x: R.x + (R.w - c.w) / 2 });            // in the frame, cropped as section 2 crops it (centred)
     const dock = () => {                                                         // the frame of section 2, as it lays out now
       if (!sheet || !G) return;
       // across, from the canvas itself (section 2's stage is centred in a container, the canvas spans the window);
@@ -591,7 +603,7 @@ if (page && !reduce.matches) {
       const lx = look.x * 0.015 * G.W, ly = look.y * 0.01 * G.H;                 // the pointer's lean (none once the photograph is in place)
       story.frame({
         prison: lib.placePrison(G.W, G.H),
-        photo: lerpR(lib.coverPhoto(G.full), lib.coverPhoto(D), dockT),
+        photo: lerpR(lib.coverPhoto(G.full), centred(lib.coverPhoto(D), D), dockT),
         clip: lerpR(G.full, D, dockT),
         rad: G.rad * dockT,
         cam1: (() => { const t = sm(0, 0.3); return { zoom: 1 + 0.12 * t, px: -0.025 * G.W * t - lx, py: -0.012 * G.H * t - ly }; })(),   // 1-2: the camera moves in among the planes,
