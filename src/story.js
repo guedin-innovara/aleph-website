@@ -35,13 +35,12 @@ precision highp float;
 uniform vec2 uPrFS, uPhFS;         // the two fields' sizes in texels
 uniform sampler2D tRoom, tMan, tBars, tPrF, tPh, tPhF, tPair, tOlive;
 uniform vec2 uRes;
-uniform vec4 uRoom, uBarsR, uMan;  // the three planes of the drawing, each where the camera puts it (device px, top left)
+uniform vec4 uRoom, uBarsR, uMan, uManB;  // the three planes of the drawing, each where the camera puts it (device px, top left)
 uniform vec4 uPh, uPair, uOlive;   // the photograph's ground and the two silhouettes over it
 uniform vec4 uClip;                // the frame it ends in: x, y, w, h
 uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.051, 0.129, 0.282);
-const vec3 MAN = vec3(0.067, 0.224, 0.392);
 
 float box(vec2 p, vec4 r, float rad) {
   vec2 c = r.xy + r.zw * 0.5;
@@ -98,7 +97,9 @@ void main() {
     vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
     float top = smoothstep(0.0, 0.34 * uRes.y, f.y);                           // their tops fade to the paper, clear of the nav
     img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars) * top);         // the bars let go first
-    img = mix(img, MAN, mask(tMan, um));
+    vec2 uk = (um - uManB.xy) / uManB.zw;                                     // his picture: a square in the frame
+    vec4 mt = texture2D(tMan, clamp(uk, 0.0, 1.0)) * inside(uk) * inside(um);
+    img = mix(img, mt.rgb, mt.a);
     /* the blue spreads from him: the field rides on his plane */
     float fl = fm.x;
     vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
@@ -135,7 +136,9 @@ void main() {
 }`;
 
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
-export const PRISON = { w: 1672, h: 941, manX: 0.43 };
+export const PRISON = { w: 1536, h: 1024, manX: 0.623, manY: 0.63 };
+/* where his picture (a 1024 square at twice the frame's resolution) sits in the frame, as fractions */
+const MANBOX = [0.483073, 0.414062, 0.333333, 0.500000];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
@@ -164,10 +167,10 @@ export function coverPhoto(R) {
 export function placePrison(W, H) {
   const tall = W / H < 0.9;
   if (tall) {
-    const w = W * 2.05, h = (w * PRISON.h) / PRISON.w;
+    const w = W * 1.75, h = (w * PRISON.h) / PRISON.w;
     return { x: W * 0.5 - PRISON.manX * w, y: H - h * 0.97, w, h };
   }
-  const h = H * 1.02, w = (h * PRISON.w) / PRISON.h;
+  const h = H * 0.94, w = (h * PRISON.w) / PRISON.h;
   return { x: W * 0.665 - PRISON.manX * w, y: H - h, w, h };
 }
 
@@ -192,7 +195,7 @@ export function createStory(host, urls) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
+  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tPair', 'tOlive', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uPair', 'uOlive', 'uClip', 'uRad',
     'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
@@ -225,6 +228,15 @@ export function createStory(host, urls) {
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);            // the fields are data, not colour
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   });
+  /* a picture with its own transparency (him), mipmapped so it stays smooth when drawn small */
+  const picture = (url, unit, name) => image(url).then((img) => {
+    texture(unit, name);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.uniform4f(U.uManB, MANBOX[0], MANBOX[1], MANBOX[2], MANBOX[3]);
+  });
   /* vectors (SVG): drawn at the size they appear on screen, again whenever they grow past it, so their
      edges stay sharp at any width and zoom */
   const vectors = [];
@@ -249,7 +261,7 @@ export function createStory(host, urls) {
   const V = {};
   const ready = Promise.all([
     load(urls.room, 0, 'tRoom'), load(urls.prisonField, 3, 'tPrF', 'uPrFS'), load(urls.photo, 4, 'tPh'), load(urls.photoField, 5, 'tPhF', 'uPhFS'),
-    vector(urls.man, 1, 'tMan').then((v) => { V.man = v; }), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
+    picture(urls.man, 1, 'tMan'), vector(urls.bars, 2, 'tBars').then((v) => { V.bars = v; }),
     vector(urls.pair, 6, 'tPair').then((v) => { V.pair = v; }), vector(urls.olive, 7, 'tOlive').then((v) => { V.olive = v; }),
   ]);
 
@@ -268,7 +280,7 @@ export function createStory(host, urls) {
   const frame = (s) => {
     const r4 = (k, R) => gl.uniform4f(U[k], R.x * dpr, R.y * dpr, R.w * dpr, R.h * dpr);
     gl.uniform2f(U.uRes, W, H);
-    const P = s.prison, c1 = { ...s.cam1, fx: P.x + 0.44 * P.w, fy: P.y + 0.6 * P.h };
+    const P = s.prison, c1 = { ...s.cam1, fx: P.x + PRISON.manX * P.w, fy: P.y + PRISON.manY * P.h };
     /* while the blue spreads it climbs the bars and runs over the floor: its field rides on his plane, so the
        room and the bars come to his depth as it does, and its tongues stay on the bars the camera moves */
     const f = Math.min(1, Math.max(0, s.flood / 0.08)), j = f * f * (3 - 2 * f);
@@ -277,7 +289,7 @@ export function createStory(host, urls) {
     const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
     const pair = plane(pairBox, 1, c3), olive = plane(sub(Ph, OLIVE), 0.55, c3);
     r4('uPh', plane(Ph, 0.8, c3)); r4('uPair', pair); r4('uOlive', olive); r4('uClip', s.clip);
-    if (s.mode < 0.5) { paint(V.man, man.w * dpr); paint(V.bars, bars.w * dpr); } else { paint(V.pair, pair.w * dpr); paint(V.olive, olive.w * dpr); }
+    if (s.mode < 0.5) { paint(V.bars, bars.w * dpr); } else { paint(V.pair, pair.w * dpr); paint(V.olive, olive.w * dpr); }
     gl.uniform1f(U.uRad, s.rad * dpr);
     ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
