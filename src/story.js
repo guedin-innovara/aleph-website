@@ -93,7 +93,7 @@ void main() {
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
     vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
     vec2 fm = fieldPr(um);                                                     // y: his shadow on the floor, baked from his outline
-    img = mix(img, img * vec3(0.45, 0.55, 0.7), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
+    img = mix(img, img * vec3(0.10, 0.16, 0.29), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
     vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
     float top = smoothstep(0.0, 0.34 * uRes.y, f.y);                           // their tops fade to the paper, clear of the nav
     img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars) * top);         // the bars let go first
@@ -138,7 +138,7 @@ void main() {
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
 export const PRISON = { w: 1536, h: 1024, manX: 0.623, manY: 0.63 };
 /* where his picture (a 1024 square at twice the frame's resolution) sits in the frame, as fractions */
-const MANBOX = [0.483073, 0.414062, 0.333333, 0.500000];
+const MANBOX = [0.483073, 0.413086, 0.333333, 0.500000];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
