@@ -98,7 +98,7 @@ ${hero}
             ${PLACES.map((p, i) => `<span class="t3-trace__place${i === 0 ? ' is-on' : ''}">${p.word}</span>`).join('\n            ')}
           </h2>
           <p class="t3-trace__mission">For over 40 years, Aleph has been a constant presence in courtrooms, prisons, military bases and kitchen tables.</p>
-          <a class="t3-link" href="/about/">Read our story ${arrow}</a>
+          <a class="t3-link" href="/about/our-story/">Read our story ${arrow}</a>
           <p class="t3-trace__count" aria-hidden="true"><span data-trace-count>01</span> / 0${PLACES.length}</p>
         </div>
         <figure class="t3-trace__frame" aria-hidden="true">
