@@ -37,7 +37,7 @@ uniform vec4 uPh, uWc;            // the photograph, and the watercolour of the 
 uniform vec4 uClip;                // the frame it ends in: x, y, w, h
 uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
-const vec3 NAVY = vec3(0.051, 0.129, 0.282);
+const vec3 NAVY = vec3(0.133, 0.227, 0.369);   // the blue of the drawings themselves (his clothes, their shadows), softer than the brand navy
 const vec3 IVORY2PAPER = vec3(251.0 / 248.0, 250.0 / 247.0, 247.0 / 243.0);   // the watercolour's ivory is the page's paper
 
 float box(vec2 p, vec4 r, float rad) {
