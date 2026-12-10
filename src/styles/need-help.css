@@ -92,8 +92,8 @@ body:not(.page-home) .site-header { color: var(--color-text); }
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.75rem, 1.5rem + 5vw, 5.75rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: 0.98;
+  letter-spacing: var(--track-hero);
   max-width: 13ch;
 }
 .nh-hero__lede {
@@ -161,8 +161,8 @@ body:not(.page-home) .site-header { color: var(--color-text); }
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  line-height: var(--leading-display);
+  letter-spacing: var(--track-display);
 }
 .situation__intro { font-size: var(--text-xl); line-height: 1.35; color: var(--color-text-2); }
 
@@ -402,7 +402,7 @@ html:has(.drawer[open]) { overflow: hidden; }
   align-items: end;
   gap: var(--space-5) var(--space-7);
 }
-.help-band__title { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1.05; letter-spacing: -0.01em; max-width: 16ch; }
+.help-band__title { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: var(--leading-display); letter-spacing: var(--track-display); max-width: 16ch; }
 .help-band__text { font-size: var(--text-lg); line-height: 1.45; color: var(--color-text-2); max-width: 40ch; }
 .help-band__text strong { color: var(--color-text); font-weight: 500; }
 
@@ -465,7 +465,7 @@ html:has(.drawer[open]) { overflow: hidden; }
 /* Support heading on the editorial rail */
 .support__intro { margin-bottom: var(--space-7); }
 .support__intro .support__head { display: grid; justify-items: start; gap: var(--space-2); margin-bottom: 0; }
-.support__intro .support__title { font-size: var(--text-4xl); line-height: 1.05; letter-spacing: -0.01em; }
+.support__intro .support__title { font-size: var(--text-4xl); line-height: var(--leading-display); letter-spacing: var(--track-display); }
 
 /* Sliding ink under the active tab / filter (element added by main.js) */
 [data-ink] { position: relative; }
@@ -590,7 +590,7 @@ html:has(.drawer[open]) { overflow: hidden; }
 }
 .back-link:hover { color: var(--color-text); }
 .back-link .chev { width: 16px; height: 16px; }
-.help-page__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-3xl); line-height: 1.08; letter-spacing: -0.01em; }
+.help-page__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-3xl); line-height: var(--leading-display); letter-spacing: var(--track-display); }
 .help-page__lede { margin-top: var(--space-3); max-width: 36rem; font-size: var(--text-lg); line-height: 1.5; color: var(--color-text-2); }
 
 /* Call first, then callback, then the hours */
@@ -628,7 +628,7 @@ html:has(.drawer[open]) { overflow: hidden; }
 
 /* Situation page */
 .situation-page__top { display: grid; gap: var(--space-6); }
-.situation-page__photo { border-radius: 18px; overflow: hidden; height: 200px; }
+.situation-page__photo { border-radius: var(--radius-media); overflow: hidden; height: 200px; box-shadow: var(--shadow-media); }
 .situation-page__photo img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 721px) {
   .situation-page__top { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; gap: var(--space-7); }
@@ -700,7 +700,7 @@ html:has(.drawer[open]) { overflow: hidden; }
 .callback__done-title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); }
 .callback__done > p { margin-top: calc(var(--space-2) * -1); line-height: 1.55; color: var(--color-text-2); }
 .callback__wait { display: grid; gap: var(--space-1); width: 100%; padding: var(--space-4); border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-line); font-weight: 600; }
-.callback__wait span { font-family: var(--font-mono); font-weight: 400; font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-2); }
+.callback__wait span { font-family: var(--font-mono); font-weight: 400; font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-2); }
 .callback__wait .chev { display: none; }
 .callback__done .btn { --btn-h: 54px; width: 100%; padding-block: var(--space-2); white-space: normal; text-align: center; line-height: 1.25; }
 .callback__edit { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-brand-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

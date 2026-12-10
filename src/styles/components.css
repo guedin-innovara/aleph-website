@@ -218,7 +218,7 @@
 .nav-panel__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: var(--space-9); align-items: start; }
 .nav-panel__groups { display: grid; gap: var(--space-6); }
 .nav-panel__group { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); gap: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
-.nav-panel__label { padding-top: 0.6em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.nav-panel__label { padding-top: 0.6em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
 .nav-panel__group ul { display: grid; gap: var(--space-1); }
 /* Wide screens: the five groups flow into two columns (label above its links) so the whole menu
    fits a laptop screen without scrolling */
@@ -262,7 +262,7 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3);
   margin-top: var(--space-8); padding-block: var(--space-5);
   border-top: 1px solid var(--color-line);
-  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3);
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3);
 }
 .nav-panel__help { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
 .nav-panel__contact { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--color-text); }

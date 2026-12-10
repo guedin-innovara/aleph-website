@@ -11,7 +11,7 @@
 .page-head__inner > :nth-child(4) { animation-delay: 240ms; }
 .page-head__title {
   font-family: var(--font-display); font-weight: 400; font-size: var(--text-hero);
-  line-height: 1.04; letter-spacing: -0.015em; max-width: 14ch;
+  line-height: 0.98; letter-spacing: var(--track-hero); max-width: 14ch;
 }
 .page-head__lede { max-width: 40rem; font-size: var(--text-xl); line-height: 1.4; color: var(--color-text-2); }
 .page-head__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
@@ -32,7 +32,7 @@
 }
 .office.is-in::after { transform: scaleX(1); }
 .office:first-child { padding-top: 0; }
-.office__city { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.office__city { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
 .office h3 { margin-top: var(--space-2); font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); line-height: 1.15; }
 .office__teams { margin-top: var(--space-1); color: var(--color-text-2); }
 .office__address { display: grid; gap: var(--space-1); font-style: normal; line-height: 1.5; }
@@ -99,7 +99,7 @@
   transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-out); transition-delay: inherit;
 }
 .way.is-in::after { transform: scaleX(1); }
-.way__n { padding-top: 0.5em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-3); }
+.way__n { padding-top: 0.5em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); color: var(--color-text-3); }
 .way__text h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); line-height: 1.15; }
 .way__text p { margin-top: var(--space-2); max-width: 40ch; color: var(--color-text-2); }
 .way__text .way__note { font-size: var(--text-sm); }
@@ -107,7 +107,7 @@
 
 /* ---------- Give: details for a fund ---------- */
 .give-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
-.give-details dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.give-details dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
 .give-details dd { margin: var(--space-1) 0 0; display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lg); }
 .copy-btn {
   min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-full);
@@ -140,7 +140,7 @@
 .person__photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 500ms var(--ease-out); }
 .person__photo--initials { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-brand); }
 .person__name { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; }
-.person__name .obm, .bio__name .obm { font-family: var(--font-mono); font-size: 0.5em; letter-spacing: 0.06em; color: var(--color-text-3); vertical-align: 0.3em; }
+.person__name .obm, .bio__name .obm { font-family: var(--font-mono); font-size: 0.5em; letter-spacing: var(--track-label); color: var(--color-text-3); vertical-align: 0.3em; }
 .person__title { font-size: var(--text-sm); color: var(--color-text-2); }
 .person__more { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-brand); }
 .person__more .chev { width: 12px; height: 12px; transition: transform var(--dur-base) var(--ease-out); }
@@ -178,7 +178,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 /* ---------- Program pages (template A) ---------- */
 /* What we do: copy beside a portrait photo (most program photos are 522px wide, so they stay small) */
 .program-what { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: var(--space-8); align-items: start; }
-.program-what__photo { aspect-ratio: 4 / 5; border-radius: var(--radius-card); }
+.program-what__photo { aspect-ratio: 4 / 5; border-radius: var(--radius-media); box-shadow: var(--shadow-media); }
 .program-what__photo img { object-position: var(--pos, 50% 50%); }
 .program-intro { display: grid; gap: var(--space-4); max-width: 62ch; font-size: var(--text-lg); line-height: 1.55; color: var(--color-text-2); }
 .program-intro p:first-child { color: var(--color-text); }
@@ -195,7 +195,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
   transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-out); transition-delay: inherit;
 }
 .svc.is-in::after { transform: scaleX(1); }
-.svc__n { padding-top: 0.45em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-3); }
+.svc__n { padding-top: 0.45em; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); color: var(--color-text-3); }
 .svc h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); line-height: 1.2; }
 .svc p { margin-top: var(--space-1); max-width: 56ch; color: var(--color-text-2); }
 
@@ -224,7 +224,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 
 @media (max-width: 900px) {
   .program-what { grid-template-columns: 1fr; }
-  .program-what__photo { order: -1; aspect-ratio: 4 / 3; max-width: 520px; border-radius: var(--radius-sm); }
+  .program-what__photo { order: -1; aspect-ratio: 4 / 3; max-width: 520px; border-radius: var(--radius-media); }
 }
 @media (max-width: 720px) {
   .checklist { grid-template-columns: 1fr; }
@@ -236,7 +236,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 
 /* Situation panels (I Need Help): the programs that deliver this support */
 .situation__programs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--color-line); }
-.situation__programs span { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.situation__programs span { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
 .situation__programs a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-weight: 600; color: var(--color-brand); }
 .situation__programs a .chev { width: 12px; height: 12px; transition: transform var(--dur-base) var(--ease-out); }
 .situation__programs a:hover .chev { transform: translateX(3px); }
@@ -244,10 +244,10 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 /* ---------- Stories & News (template E) ---------- */
 .news__all { margin-top: var(--space-6); }
 .news-lead { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; color: var(--color-text); }
-.news-lead__media { aspect-ratio: 3 / 2; border-radius: var(--radius-card); }
+.news-lead__media { aspect-ratio: 3 / 2; border-radius: var(--radius-media); box-shadow: var(--shadow-media); }
 .news-lead__media img { transition: transform 600ms var(--ease-out); }
 .news-lead__text { display: grid; gap: var(--space-4); justify-items: start; }
-.news-lead__title { font-family: var(--font-display); font-size: var(--text-4xl); line-height: 1.08; letter-spacing: -0.01em; }
+.news-lead__title { font-family: var(--font-display); font-size: var(--text-4xl); line-height: 1.04; letter-spacing: var(--track-display); }
 .news-lead__excerpt { max-width: 46ch; font-size: var(--text-lg); line-height: 1.5; color: var(--color-text-2); }
 .news-lead__more { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--color-brand); }
 .news-lead__more .chev { width: 12px; height: 12px; transition: transform var(--dur-base) var(--ease-out); }
@@ -258,10 +258,10 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 }
 
 .article-head { padding-bottom: var(--space-7); }
-.article-head__date { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
-.article-head__title { max-width: 22ch; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1.08; letter-spacing: -0.01em; }
+.article-head__date { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
+.article-head__title { max-width: 22ch; font-family: var(--font-display); font-weight: 400; font-size: var(--text-4xl); line-height: 1.04; letter-spacing: var(--track-display); }
 .article-hero { padding-bottom: var(--space-8); }
-.article-hero__frame { max-width: 900px; aspect-ratio: 16 / 10; border-radius: var(--radius-card); }
+.article-hero__frame { max-width: 900px; aspect-ratio: 16 / 10; border-radius: var(--radius-media); box-shadow: var(--shadow-media); }
 /* Small source photos: shown at their own width and proportions, never stretched */
 .article-hero__frame--natural { max-width: min(var(--w), 100%); aspect-ratio: var(--ratio); }
 
@@ -280,6 +280,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 .prose li + li { margin-top: 0.4em; }
 .prose blockquote { padding-left: var(--space-5); border-left: 2px solid var(--color-coral); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.45; }
 .prose img { display: block; max-width: 100%; height: auto; margin: 1.4em 0; border-radius: var(--radius-media); }
+.prose picture, .article-hero__frame picture { display: block; width: 100%; max-width: 100%; height: auto; }   /* the AVIF/WebP wrapper (generate.mjs) must not widen the column */
 .prose iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius-media); }
 .prose figcaption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
 
@@ -289,19 +290,19 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 }
 @media (max-width: 720px) {
   .prose { font-size: var(--text-md); }
-  .article-hero__frame { border-radius: var(--radius-sm); }
+  .article-hero__frame { border-radius: var(--radius-media); }
 }
 @media (prefers-reduced-motion: reduce) {
   .news-lead__media img, .news-lead__more .chev { transition: none; }
 }
 
 /* ---------- Our story ---------- */
-.story-mission { max-width: 30ch; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.01em; }
+.story-mission { max-width: 30ch; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.12; letter-spacing: var(--track-display); }
 .story-p { max-width: 62ch; margin-top: var(--space-5); font-size: var(--text-lg); line-height: 1.6; color: var(--color-text-2); }
 .program-what__text > .story-p:first-child { margin-top: 0; }
-.story-p .obm { font-family: var(--font-mono); font-size: 0.6em; letter-spacing: 0.06em; color: var(--color-text-3); }
+.story-p .obm { font-family: var(--font-mono); font-size: 0.6em; letter-spacing: var(--track-label); color: var(--color-text-3); }
 .story-stats { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-9); margin-top: var(--space-7); }
-.story-stats dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-3); }
+.story-stats dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--color-text-3); }
 .story-stats dd { margin: var(--space-1) 0 0; font-family: var(--font-display); font-size: var(--text-4xl); line-height: 1; }
 .story-archive img { filter: grayscale(1); transform-origin: 55% 42%; }
 /* The archive scan has a painted vignette: crop into the clean centre, as on the home */
