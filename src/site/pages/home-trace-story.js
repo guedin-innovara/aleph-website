@@ -1,8 +1,9 @@
 import { chev } from '../layout.js';
 import { renderWith, pill } from './home-trace.js';
 
-/* PROTOTYPE of Option 3 (/opcion-3/historia/, Dec 9, 2026): cinematic scroll storytelling. Not linked from
-   the site; every other section is Option 3's own. Isolation → transition → connection → humanity → hope:
+/* THE HOMEPAGE (since Dec 10, 2026; first shown as the Option 3 prototype /opcion-3/historia/, which now
+   forwards here): cinematic scroll storytelling; every other section is Option 3's own. The homepage it
+   replaced is kept as a draft at /borradores/home-anterior/ (home.js). Isolation → transition → connection → humanity → hope:
    1 the hero as approved: words left, the man sitting alone behind bars right (public/img/story/prison.webp);
    2 the blue of his shadows spreads over the page, from the shapes of the drawing itself, the bars fade;
    3 the blue draws back to the watercolour of a father kneeling to hold his son, the olive beside them
@@ -14,7 +15,23 @@ import { renderWith, pill } from './home-trace.js';
    the fields it thresholds are made from the pictures themselves (public/img/story/*-field.png).
    Without WebGL or with reduced motion: the hero as a still picture, the photograph below it.
    Copy: the home's own. Styles: src/styles/home-trace.css (".t3-story"). */
-export const route = 'opcion-3/historia/index.html';
+const HOME = {
+  title: 'Aleph Institute — No one alone. No one forgotten.',
+  description: 'Since 1981, Aleph has provided free support to people in prison, in the military, in crisis, and to their families, regardless of background or faith.',
+};
+/* the prototype's old address forwards to the homepage (relative, so it works under any base path) */
+const FORWARD = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Aleph Institute</title>
+  <meta name="robots" content="noindex" />
+  <meta http-equiv="refresh" content="0; url=../../" />
+  <link rel="canonical" href="/" />
+</head>
+<body><p>This page has moved to the <a href="/">Aleph Institute homepage</a>.</p></body>
+</html>
+`;
 
 const HERO = `
     <!-- 1 HERO "HISTORIA": from a man alone to a father and son, scroll-driven -->
@@ -43,8 +60,12 @@ const HERO = `
 /* the photo the hero ends on is also the first figure of section 2 (in place of the courtroom photo),
    so the frame it settles into goes on to draw that same picture */
 const FIRST = 'src="/img/news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg" alt="" loading="lazy" width="800" height="600"';
-export const render = () => {
-  const html = renderWith(HERO, ' page-t3-story');
+const home = () => {
+  const html = renderWith(HERO, ' page-t3-story', HOME);
   if (!html.includes(FIRST)) throw new Error('home-trace-story: the first figure of section 2 has moved');
   return html.replace(FIRST, 'src="/img/hero-hug-photo.jpg" alt="" loading="lazy" width="1717" height="916"');
 };
+export const pages = () => [
+  { route: 'index.html', html: home() },
+  { route: 'opcion-3/historia/index.html', html: FORWARD },
+];

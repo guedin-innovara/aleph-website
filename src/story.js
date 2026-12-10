@@ -1,4 +1,4 @@
-/* Option 3 prototype "Historia" (/opcion-3/historia/, src/site/pages/home-trace-story.js): the hero's story
+/* The homepage hero, "Historia" (/, src/site/pages/home-trace-story.js; first the prototype /opcion-3/historia/): the hero's story
    in one WebGL canvas and one fragment shader, no library. Loaded only on that page (dynamic import from
    src/trace.js, storyHero), which drives it with the scroll.
 

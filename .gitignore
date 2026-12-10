@@ -33,3 +33,6 @@ dist
 /opcion-2/
 /opcion-3/
 /opcion-4/
+
+# The previous homepage, kept as a draft (src/site/pages/home.js)
+/borradores/

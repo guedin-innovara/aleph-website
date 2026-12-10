@@ -44,6 +44,8 @@ function pictureize(html) {
 
 // robots.txt + sitemap.xml in public/ (copied into the build). The sitemap needs absolute URLs,
 // so it is only written when SITE_URL is set; preview builds (NOINDEX) disallow crawling instead.
+// Drafts and design previews: built, but kept out of the sitemap and closed to crawlers
+const HIDDEN = /^(borradores|opcion-\d|preview)\//;
 async function writeSeoFiles(routes) {
   const site = (process.env.SITE_URL || '').replace(/\/$/, '');
   const pub = join(root, 'public');
@@ -53,10 +55,10 @@ async function writeSeoFiles(routes) {
     await rm(sitemap, { force: true });
     return;
   }
-  await writeFile(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${site}/sitemap.xml\n` : ''}`);
+  await writeFile(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /borradores/\nDisallow: /opcion-2/\nDisallow: /opcion-3/\n${site ? `\nSitemap: ${site}/sitemap.xml\n` : ''}`);
   if (!site) return rm(sitemap, { force: true });
   const urls = routes
-    .filter((r) => r.endsWith('index.html'))
+    .filter((r) => r.endsWith('index.html') && !HIDDEN.test(r))
     .map((r) => `  <url><loc>${site}/${r.replace(/index\.html$/, '')}</loc></url>`)
     .sort();
   await writeFile(sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
