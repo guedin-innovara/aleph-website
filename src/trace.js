@@ -628,7 +628,7 @@ if (page && !reduce.matches) {
       const base = poster.getAttribute('src');
       const at = (name) => base.replace('prison.webp', name);
       story = m.createStory(view, {
-        room: at('prison-room.webp'), man: at('prison-man.webp'), bars: at('prison-bars.svg'), prisonField: at('prison-field.webp'),
+        room: at('prison-room.webp'), man: at('prison-man.webp'), bars: at('prison-bars.webp'), prisonField: at('prison-field.webp'),
         photo: still.getAttribute('src'), photoField: at('people-field.webp'), hug: at('hug-scene.webp'), hugMasks: at('hug-masks.webp'),
       });
       lib = m;
