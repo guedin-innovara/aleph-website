@@ -268,8 +268,11 @@ export function createStory(host, urls) {
     const r4 = (k, R) => gl.uniform4f(U[k], R.x * dpr, R.y * dpr, R.w * dpr, R.h * dpr);
     gl.uniform2f(U.uRes, W, H);
     const P = s.prison, c1 = { ...s.cam1, fx: P.x + 0.44 * P.w, fy: P.y + 0.6 * P.h };
-    const man = plane(P, 1, c1), bars = plane(P, 0.62, c1);
-    r4('uRoom', plane(P, 0.3, c1)); r4('uBarsR', bars); r4('uMan', man);
+    /* while the blue spreads it climbs the bars and runs over the floor: its field rides on his plane, so the
+       room and the bars come to his depth as it does, and its tongues stay on the bars the camera moves */
+    const f = Math.min(1, Math.max(0, s.flood / 0.08)), j = f * f * (3 - 2 * f);
+    const man = plane(P, 1, c1), bars = plane(P, 0.62 + 0.38 * j, c1);
+    r4('uRoom', plane(P, 0.3 + 0.7 * j, c1)); r4('uBarsR', bars); r4('uMan', man);
     const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
     const pair = plane(pairBox, 1, c3), olive = plane(sub(Ph, OLIVE), 0.55, c3);
     r4('uPh', plane(Ph, 0.8, c3)); r4('uPair', pair); r4('uOlive', olive); r4('uClip', s.clip);
