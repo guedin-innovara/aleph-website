@@ -402,7 +402,7 @@ body.page-t3-desk .site-header:not(.is-solid) .header-help { color: var(--color-
   background: linear-gradient(90deg, rgb(251 250 247 / 0.94) 0%, rgb(251 250 247 / 0.75) 30%, rgb(251 250 247 / 0) 50%); }
 .t3-story__poster { --pw: min(100cqw, 177.68cqh); position: absolute; bottom: 0; left: calc(100cqw - var(--pw)); width: var(--pw); height: auto; max-width: none; display: block; }   /* as placePrison (src/story.js): one scale, floor on the bottom, right edge on the stage's */
 .t3-story__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
-@media (max-aspect-ratio: 9/10) { .t3-story__poster { --pw: min(210cqw, 92.39cqh); left: max(100cqw - var(--pw), 50cqw - 0.7411 * var(--pw)); } }   /* tall: the man centred, low, under the words */
+@media (max-aspect-ratio: 9/10) { .t3-story__poster { --pw: min(210cqw, 92.39cqh); left: max(100cqw - var(--pw), 50cqw - 0.7626 * var(--pw)); } }   /* tall: the man centred, low, under the words */
 .t3-story__view.is-live canvas { opacity: 1; }
 .t3-story__view.is-live .t3-story__poster { visibility: hidden; }
 .t3-story__text { position: relative; z-index: 2; display: grid; justify-items: start; gap: var(--space-5); max-width: 36rem; }

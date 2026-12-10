@@ -146,9 +146,9 @@ void main() {
 }`;
 
 export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
-export const PRISON = { w: 1672, h: 941, manX: 0.7411, manY: 0.6493 };
+export const PRISON = { w: 1672, h: 941, manX: 0.7626, manY: 0.6726 };
 /* where his picture (a 1024 square at the drawing's own resolution) sits in the frame, as fractions */
-const MANBOX = [816 / 1672, 211 / 941, 1024 / 1672, 1024 / 941];
+const MANBOX = [833 / 1672, 227 / 941, 1024 / 1672, 1024 / 941];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
 const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
