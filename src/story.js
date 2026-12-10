@@ -56,7 +56,7 @@ float noise(vec2 p) {
 /* the fields are stored at 16 bits, split over two channels, so their contours are smooth curves rather
    than steps of 1/256: read four texels as they are (NEAREST), decode, then interpolate */
 float dec(float hi, float lo) { return (hi * 65280.0 + lo * 255.0) / 65535.0; }
-vec2 fieldPr(vec2 uv) {             // x: how early the point turns navy; y: the bars' tone
+vec2 fieldPr(vec2 uv) {             // x: how early the point turns navy; y: his shadow
   vec2 p = clamp(uv, 0.0, 1.0) * uPrFS - 0.5, i = floor(p), t = p - i, a = (i + 0.5) / uPrFS, e = 1.0 / uPrFS;
   vec3 c00 = texture2D(tPrF, a).rgb, c10 = texture2D(tPrF, a + vec2(e.x, 0.0)).rgb;
   vec3 c01 = texture2D(tPrF, a + vec2(0.0, e.y)).rgb, c11 = texture2D(tPrF, a + e).rgb;
@@ -93,11 +93,13 @@ void main() {
     /* 1-2: the man alone, three planes: the room (soft light, a picture), the bars and him (vectors) */
     vec2 ur = uvOf(f, uRoom), ub = uvOf(f, uBarsR), um = uvOf(f, uMan);
     vec3 img = mix(PAPER, texture2D(tRoom, clamp(ur, 0.0, 1.0)).rgb, inside(ur));
+    vec2 fm = fieldPr(um);                                                     // y: his shadow on the floor, baked from his outline
+    img = mix(img, img * vec3(0.45, 0.55, 0.7), fm.y * inside(um));             //    it rides on his plane, so it never slides off him
     vec4 bar = texture2D(tBars, clamp(ub, 0.0, 1.0));                          // each bar carries its own fade (an SVG gradient)
     img = mix(img, bar.rgb, bar.a * inside(ub) * (1.0 - uBars));               // the bars let go first
     img = mix(img, MAN, mask(tMan, um));
     /* the blue spreads from him: the field rides on his plane */
-    float fl = fieldPr(um).x;
+    float fl = fm.x;
     vec2 o = max(max(-um, um - 1.0), 0.0) * uMan.zw / max(uMan.z, uMan.w);   // past the drawing's edge: paper the blue reaches last
     vec2 e2 = min(um, 1.0 - um) * uMan.zw / max(uMan.z, uMan.w);
     float edge = smoothstep(0.0, 0.12, min(e2.x, e2.y));                       // near the drawing's edge the field eases down to
