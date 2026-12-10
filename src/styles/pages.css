@@ -280,6 +280,7 @@ button.person:focus-visible { outline: 2px solid var(--color-brand); outline-off
 .prose li + li { margin-top: 0.4em; }
 .prose blockquote { padding-left: var(--space-5); border-left: 2px solid var(--color-coral); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.45; }
 .prose img { display: block; max-width: 100%; height: auto; margin: 1.4em 0; border-radius: var(--radius-media); }
+.prose p { overflow-wrap: anywhere; }   /* long unbroken strings in imported articles (one carries leftover page-builder code) wrap instead of widening the page */
 .prose picture, .article-hero__frame picture { display: block; width: 100%; max-width: 100%; height: auto; }   /* the AVIF/WebP wrapper (generate.mjs) must not widen the column */
 .prose iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius-media); }
 .prose figcaption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
