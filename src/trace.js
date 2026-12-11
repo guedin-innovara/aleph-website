@@ -407,9 +407,9 @@ if (page && !reduce.matches) {
         gl.bindTexture(gl.TEXTURE_2D, tx.t);
         gl.uniform1i(U.uTex, 0);
       }
-      if (wt) {                                                                 // the photo, then the paint spreading over it
-        gl.uniform1f(U.uPhoto, ease(lp / 0.12));
-        gl.uniform1f(U.uWash, clamp((lp - 0.22) / 0.7));
+      if (it.wc) {                                                              // the photo, then the paint spreading over it (lp: the scroll)
+        gl.uniform1f(U.uPhoto, 1);
+        gl.uniform1f(U.uWash, wt ? clamp((lp - 0.08) / 0.84) : 0);              // the photo alone until the paint has loaded
         gl.uniform1f(U.uDraw, 0);
         gl.uniform1f(U.uFill, 0);
       } else {
@@ -430,13 +430,14 @@ if (page && !reduce.matches) {
       let again = false;
       items.forEach((it) => {
         if (it.t0 < 0) return;
-        it.lp = clamp((now - it.t0) / (it.wc ? 3400 : 2600));
+        it.lp = clamp((now - it.t0) / 2600);
         render(it);
         if (it.lp < 1) again = true; else it.t0 = -1;
       });
       if (again) raf = requestAnimationFrame(loop);
     };
     const play = (it) => {
+      if (it.wc) return;                                                        // the watercolours follow the scroll (below)
       it.seen = true;
       it.lp = 0;
       it.t0 = performance.now();
@@ -453,8 +454,42 @@ if (page && !reduce.matches) {
       look.observe(it.el);
       render(it);                                                              // blank graph paper until it plays
     });
+    /* the departments' watercolours, tied to the scroll. Sliding (wide screens): each panel's paint spreads as
+       it glides in and settles, on the same measure as deptsScene (f: which panel, fractional; read unclamped
+       from the section's place, so the first starts as the section comes up and the last ends as it pins
+       out). Tabs (phones): as the sheet rises through the screen. */
+    const wcItems = items.filter((it) => it.wc);
+    const tabsEl = document.querySelector('[data-t3-tabs]');
+    const nPanels = tabsEl ? tabsEl.querySelectorAll('.t3-panel').length : 1;
+    wcItems.forEach((it) => { it.i = [...tabsEl.querySelectorAll('.t3-panel')].indexOf(it.el.closest('.t3-panel')); it.lp = -1; });
+    const follow = () => {
+      sraf = 0;
+      let f = 0;
+      if (depts.slide && tabsEl) {
+        const R = tabsEl.getBoundingClientRect();
+        f = (-R.top / Math.max(1, tabsEl.offsetHeight - innerHeight)) * 1.06 * (nPanels - 1);
+      }
+      const T = tabsEl.getBoundingClientRect();
+      const near = T.top < innerHeight * 2 && T.bottom > -innerHeight;
+      wcItems.forEach((it) => {
+        const r = it.el.getBoundingClientRect();
+        if (!r.width) { if (near && texOf(it.img)) texOf(it.wc); return; }      // a hidden tab: fetched ahead, drawn when it shows
+        if (r.bottom < -50 || r.top > innerHeight + 50 || r.right < -50 || r.left > innerWidth + 50) return;   // off screen: left as it is
+        const lp = depts.slide ? clamp((f - it.i + 0.35) / 0.6) : clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.55));
+        if (Math.abs(lp - it.lp) < 0.002) return;
+        it.lp = lp;
+        render(it);
+      });
+    };
+    let sraf = 0;
+    const kickF = () => { if (!sraf) sraf = requestAnimationFrame(follow); };
+    if (wcItems.length) {
+      addEventListener('scroll', kickF, { passive: true });
+      tabsEl.addEventListener('click', () => setTimeout(kickF, 60));             // a tab shows another sheet in place
+      kickF();
+    }
     let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => items.forEach((it) => { if (it.t0 < 0) render(it); }), 150); });
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { items.forEach((it) => { if (it.t0 < 0) render(it); }); wcItems.forEach((it) => { it.lp = -1; }); kickF(); }, 150); });
   };
   sheets();
 
