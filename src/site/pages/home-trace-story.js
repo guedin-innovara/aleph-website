@@ -54,14 +54,9 @@ const STORY = `
 `;
 const HERO = heroPhoto() + STORY;
 
-/* the photo the hero ends on is also the first figure of section 2 (in place of the courtroom photo),
-   so the frame it settles into goes on to draw that same picture */
-const FIRST = 'src="/img/news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg" alt="" loading="lazy" width="800" height="600"';
-const home = () => {
-  const html = renderWith(HERO, ' page-t3-story page-home', HOME);
-  if (!html.includes(FIRST)) throw new Error('home-trace-story: the first figure of section 2 has moved');
-  return html.replace(FIRST, 'src="/img/story/hug-photo.jpg" alt="" loading="lazy" width="1935" height="813"');
-};
+/* section 2 keeps its own first figure (the courtroom photo): the photograph of the father and son
+   closes "Our story" and is not repeated in the frame below it */
+const home = () => renderWith(HERO, ' page-t3-story page-home', HOME);
 export const pages = () => [
   { route: 'index.html', html: home() },
   { route: 'opcion-3/historia/index.html', html: FORWARD },
