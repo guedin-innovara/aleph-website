@@ -145,16 +145,18 @@ void main() {
   gl_FragColor = vec4(col * a, a);
 }`;
 
-export const PHOTO = { w: 1717, h: 916, pairX: 1160 / 1717 };
+/* the photograph (story/hug-photo.jpg), made to match the watercolour: its field is story/hug-photo-field.webp
+   (the earlier pair, hero-hug-photo.jpg with people-field.webp, is kept for the drafts) */
+export const PHOTO = { w: 1935, h: 813, pairX: 1305 / 1935 };
 export const PRISON = { w: 1672, h: 941, manX: 0.7626, manY: 0.6726 };
 /* where his picture (a 1024 square at the drawing's own resolution) sits in the frame, as fractions */
 const MANBOX = [833 / 1672, 227 / 941, 1024 / 1672, 1024 / 941];
 /* the silhouettes' boxes in the photograph's pixels: the pair fitted to the people at one uniform scale
    (as the 85% fit above), the olive where /opcion-3/hero-3d/ stands it by the wall */
-const PAIR = [955, 299, 1122 * 0.3335, 1402 * 0.3335];
+const PAIR = [1018, 144, 575, 584];               // the father and son's own box in the photograph
 /* the watercolour of the father and son (1933 × 814) on the photograph: one uniform scale, its pair on the
-   drawn silhouette above (83% of their outlines in common), its floor where the navy ground was (y 758) */
-const WC = [138, 215, 1933 * 0.77576, 814 * 0.77576];
+   real one (87% of their outlines in common) */
+const WC = [-96, -32, 1933 * 1.07, 814 * 1.07];
 
 /* a plane at depth k (0 far, 1 near) seen by a camera that moved in by zoom and across by pan, about F:
    near planes grow and travel more, which is all the depth the eye needs */

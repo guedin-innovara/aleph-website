@@ -48,7 +48,7 @@ const STORY = `
       </div>
       <!-- the end of the story, for reduced motion and no WebGL: the photograph, as a still -->
       <figure class="t3-story__still">
-        <img src="/img/hero-hug-photo.jpg" alt="A father kneels in a stone courtyard to hold his young son close" width="1717" height="916" loading="lazy" sizes="(max-width: 900px) 100vw, 80vw" />
+        <img src="/img/story/hug-photo.jpg" alt="At sunset, a father kneels under a tree and kisses his young son's forehead as they embrace" width="1935" height="813" loading="lazy" sizes="(max-width: 900px) 100vw, 80vw" />
       </figure>
     </section>
 `;
@@ -60,7 +60,7 @@ const FIRST = 'src="/img/news/nearly-200-judges-prosecutors-lawyers-and-practiti
 const home = () => {
   const html = renderWith(HERO, ' page-t3-story page-home', HOME);
   if (!html.includes(FIRST)) throw new Error('home-trace-story: the first figure of section 2 has moved');
-  return html.replace(FIRST, 'src="/img/hero-hug-photo.jpg" alt="" loading="lazy" width="1717" height="916"');
+  return html.replace(FIRST, 'src="/img/story/hug-photo.jpg" alt="" loading="lazy" width="1935" height="813"');
 };
 export const pages = () => [
   { route: 'index.html', html: home() },
