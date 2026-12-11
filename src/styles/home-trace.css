@@ -82,6 +82,10 @@ body.page-t3-story .t3-trace__ph .t3-trace__wc { display: block; object-fit: cov
 .t3-sheet__paper { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: var(--radius-media); overflow: hidden; background: var(--color-brand); box-shadow: 0 0 0 1px var(--color-line), 0 30px 60px -36px rgb(13 33 72 / 0.4); }
 .t3-sheet__paper img { display: block; width: 100%; height: 100%; filter: grayscale(1) contrast(1.25) brightness(1.08); mix-blend-mode: screen; }
 .t3-sheet__paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+/* the departments' watercolours: only the homepage uses them; static there, they lie over the photo (which
+   keeps its alt text underneath); drawn, src/trace.js turns the photo into them */
+.t3-sheet__paper .t3-sheet__wc { display: none; }
+body.page-t3-story .t3-sheet__paper .t3-sheet__wc { display: block; position: absolute; inset: 0; object-fit: cover; filter: none; mix-blend-mode: normal; }
 .has-sheets .t3-sheet__paper { background: var(--color-bg); }
 .has-sheets .t3-sheet__paper img { opacity: 0; }                               /* still read by screen readers */
 .has-sheets .t3-sheet__paper canvas { display: block; }

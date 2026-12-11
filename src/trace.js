@@ -342,14 +342,15 @@ if (page && !reduce.matches) {
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     const U = {};
-    ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto', 'uWater', 'uWc', 'uWash', 'uWcA', 'uWcB'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    gl.uniform1i(U.uWater, 1);
     const tex = new Map();
     const wait = new Set();
     const texOf = (img) => {
       if (tex.has(img)) return tex.get(img);
       if (!wait.has(img)) {                                                     // fetch the original once, then redraw
         wait.add(img);
-        original(img, (src) => { make(img, src); items.filter((it) => it.img === img && it.t0 < 0).forEach(render); });
+        original(img, (src) => { make(img, src); items.filter((it) => (it.img === img || it.wc === img) && it.t0 < 0).forEach(render); });
       }
       return null;
     };
@@ -364,7 +365,9 @@ if (page && !reduce.matches) {
       tex.set(img, { t, w: src.naturalWidth, h: src.naturalHeight });
     };
     document.documentElement.classList.add('has-sheets');
-    const items = els.map((el, k) => ({ el, k, img: el.querySelector('img'), cv: el.querySelector('canvas'), xy: el.querySelector('[data-sheet-xy]'), t0: -1, lp: 0, seen: false }));
+    /* on the homepage, a sheet with a watercolour (img.t3-sheet__wc) turns from the photo into it */
+    const wcOn = document.body.classList.contains('page-t3-story');
+    const items = els.map((el, k) => ({ el, k, img: el.querySelector('img:not(.t3-sheet__wc)'), wc: wcOn ? el.querySelector('.t3-sheet__wc') : null, cv: el.querySelector('canvas'), xy: el.querySelector('[data-sheet-xy]'), t0: -1, lp: 0, seen: false }));
 
     const render = (it) => {
       const r = it.cv.getBoundingClientRect();
@@ -375,25 +378,46 @@ if (page && !reduce.matches) {
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       gl.viewport(0, 0, W, H);
       const tx = texOf(it.img);
+      const wt = tx && it.wc ? texOf(it.wc) : null;                             // the watercolour sets the framing
       const lp = it.lp;
       const zoom = 1 + 0.08 * ease(lp);
       gl.uniform2f(U.uRes, W, H);
+      gl.uniform1f(U.uWc, wt ? 1 : 0);
       gl.uniform1f(U.uDpr, dpr * 0.8);
       gl.uniform1f(U.uHas, tx ? 1 : 0);
       if (tx) {
-        const ca = W / H, ia = tx.w / tx.h;
+        const fr = wt || tx;
+        const ca = W / H, ia = fr.w / fr.h;
         let sx = 1, sy = 1;
         if (ia > ca) sx = ca / ia; else sy = ia / ca;
         sx /= zoom; sy /= zoom;
         gl.uniform2f(U.uScale, sx, sy);
-        gl.uniform2f(U.uOff, (1 - sx) / 2, (1 - sy) / 2);
+        const [fx, fy] = wt ? (it.wc.dataset.focus || '0.5 0.5').split(' ').map(Number) : [0.5, 0.5];   // the crop's centre
+        gl.uniform2f(U.uOff, (1 - sx) * fx, (1 - sy) * fy);
+        if (wt) {
+          const [ax, ay, bx, by] = it.wc.dataset.map.split(' ').map(Number);
+          gl.uniform2f(U.uWcA, ax, ay);
+          gl.uniform2f(U.uWcB, bx, by);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, wt.t);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.uniform2f(U.uTexel, 1 / tx.w, 1 / tx.h);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tx.t);
         gl.uniform1i(U.uTex, 0);
       }
-      gl.uniform1f(U.uDraw, ease(lp / 0.45));
-      gl.uniform1f(U.uFill, ease((lp - 0.35) / 0.55));
+      if (wt) {                                                                 // the photo, then the paint spreading over it
+        gl.uniform1f(U.uPhoto, ease(lp / 0.12));
+        gl.uniform1f(U.uWash, clamp((lp - 0.22) / 0.7));
+        gl.uniform1f(U.uDraw, 0);
+        gl.uniform1f(U.uFill, 0);
+      } else {
+        gl.uniform1f(U.uPhoto, 0);
+        gl.uniform1f(U.uWash, 0);
+        gl.uniform1f(U.uDraw, ease(lp / 0.45));
+        gl.uniform1f(U.uFill, ease((lp - 0.35) / 0.55));
+      }
       gl.uniform1f(U.uErase, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       const ctx = it.ctx || (it.ctx = it.cv.getContext('2d'));
@@ -406,7 +430,7 @@ if (page && !reduce.matches) {
       let again = false;
       items.forEach((it) => {
         if (it.t0 < 0) return;
-        it.lp = clamp((now - it.t0) / 2600);
+        it.lp = clamp((now - it.t0) / (it.wc ? 3400 : 2600));
         render(it);
         if (it.lp < 1) again = true; else it.t0 = -1;
       });
@@ -516,7 +540,8 @@ if (page && !reduce.matches) {
       if (i === cur) return;
       cur = i;
       panels.forEach((q, j) => { q.classList.toggle('is-on', j === i); q.classList.toggle('is-new', j === i); });
-      panels[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));
+      const r = el.getBoundingClientRect();                                     // only once in view: off screen (on load), the sheet plays when it is first seen
+      if (r.top < innerHeight && r.bottom > 0) panels[i].querySelector('[data-sheet]')?.dispatchEvent(new Event('sheet:play'));
       depts.mark?.(i);
     } };
     depts.go = (i) => {                                                         // a button: scroll to that department

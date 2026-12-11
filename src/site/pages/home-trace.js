@@ -51,9 +51,24 @@ const STEPS = situations.find((s) => s.call && !s.call.some(([, t]) => t.include
 /* A sheet of graph paper with a folder tab (illoca): src/trace.js draws its photo in lines, then fills
    it in two tones, as it comes into view. Without WebGL or with reduced motion, the photo shows in two
    tones (CSS). fig: the figure number, continuing the drawn scene's 01–04 */
-const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '' }) => `<figure class="t3-sheet ${cls}" data-sheet>
+/* the departments' watercolours (the approved pictures, as supplied), for the homepage: the sheet turns
+   from the photo into its watercolour (src/trace.js). map: where the photo sits on the watercolour,
+   "ax ay bx by" (watercolour uv = b + photo uv * a), measured by matching the two pictures; focus: where the
+   sheet's crop centres on the watercolour (x y, 0–1), so the faces stay in the frame */
+const DEPT_WC = {
+  'Alternative Sentencing': { img: 'alternative-sentencing', w: 1254, h: 1254, map: '1.075 1.0188 -0.0437 -0.0187', focus: '0.5 0.4' },
+  'Advocacy Services': { img: 'advocacy-services', w: 1024, h: 1536, map: '0.9688 0.9792 0.0063 0.0042', focus: '0.5 0.32' },
+  'Prison Programs': { img: 'prison-programs', w: 1086, h: 1448, map: '1.1625 1.3099 -0.075 -0.1972', focus: '0.5 0.32' },
+  'Reentry Services': { img: 'reentry-services', w: 1024, h: 1536, map: '0.9938 1.0083 0.0063 -0.0083', focus: '0.5 0.36' },
+  'Family Services': { img: 'family-services', w: 1024, h: 1536, map: '0.9938 1.0042 0 -0.0042', focus: '0.5 0.45' },
+  'International Advocacy': { img: 'international-advocacy', w: 1024, h: 1536, map: '1.2688 0.8 -0.1437 0.0417', focus: '0.5 0.27' },
+  'The Angel Program': { img: 'the-angel-program', w: 2000, h: 667, map: '1.025 0.9057 -0.0125 0.0189', focus: '0.55 0.5' },
+};
+const wcImg = (wc) => (wc ? `<img class="t3-sheet__wc" src="/img/watercolor/departments/${wc.img}.webp" alt="" loading="lazy" width="${wc.w}" height="${wc.h}" data-map="${wc.map}" data-focus="${wc.focus}" style="object-position: ${wc.focus.split(' ').map((v) => `${v * 100}%`).join(' ')}" data-no-picture />` : '');
+
+const sheet = ({ img, alt = '', fig, name, w = 960, h = 640, sizes, cls = '', wc = null }) => `<figure class="t3-sheet ${cls}" data-sheet>
               ${name ? `<span class="t3-sheet__tab" aria-hidden="true">Fig. ${String(fig).padStart(2, '0')} — ${name}</span>` : ''}
-              <span class="t3-sheet__paper"><img src="/img/${img}" alt="${alt}" loading="lazy" width="${w}" height="${h}" sizes="${sizes}" /><canvas aria-hidden="true"></canvas></span>
+              <span class="t3-sheet__paper"><img src="/img/${img}" alt="${alt}" loading="lazy" width="${w}" height="${h}" sizes="${sizes}" />${wcImg(wc)}<canvas aria-hidden="true"></canvas></span>
               ${name ? '<span class="t3-sheet__xy" data-sheet-xy aria-hidden="true"></span>' : ''}
             </figure>`;
 
@@ -176,7 +191,7 @@ ${hero}
         </div>
         <div class="t3-panels">
           ${DEPTS.map((d, i) => `<article class="t3-panel" id="t3-panel-${i}" role="tabpanel" aria-labelledby="t3-tab-${i}">
-            ${sheet({ img: d.img, alt: d.alt, fig: 5 + i, name: d.name, sizes: '(max-width: 900px) 90vw, 50vw', cls: 't3-panel__sheet' })}
+            ${sheet({ img: d.img, alt: d.alt, fig: 5 + i, name: d.name, sizes: '(max-width: 900px) 90vw, 50vw', cls: 't3-panel__sheet', wc: DEPT_WC[d.name] })}
             <div class="t3-panel__text">
               <span class="t3-panel__n">0${i + 1} / 0${DEPTS.length}</span>
               <h3 class="t3-panel__name">${d.name}</h3>
