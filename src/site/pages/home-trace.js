@@ -31,12 +31,15 @@ export const route = 'opcion-3/index.html';
 const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
 const phone = '<svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>';
 
-/* 2: the places, each with a real photo; the photo is drawn and filled by src/trace.js */
+/* 2: the places, each with a real photo; the photo is drawn and filled by src/trace.js. wc: on the
+   homepage (page-t3-story) the photo turns into its watercolour instead (the approved pictures, as
+   supplied); map: where the photo sits on the watercolour, "ax ay bx by" (watercolour uv = b + photo uv * a),
+   measured by matching the two pictures */
 const PLACES = [
   { word: 'Courtrooms.', img: 'news/nearly-200-judges-prosecutors-lawyers-and-practitioners-attend-alephs-alternative-sentencing-summit-at-georgetown.jpg', w: 800, h: 600 },
-  { word: 'Prisons.', img: 'news/handcuffs-behind-my-fathers-back.jpg', w: 1600, h: 1131 },
-  { word: 'Military bases.', img: 'news/military-chaplaincy-training-program-and-shabbaton.jpg', w: 1600, h: 1068 },
-  { word: 'Kitchen tables.', img: 'story-2.jpg', w: 706, h: 1052 },
+  { word: 'Prisons.', img: 'news/handcuffs-behind-my-fathers-back.jpg', w: 1600, h: 1131, wc: { img: 'watercolor/prisons.webp', w: 1448, h: 1086, map: '1.025 0.9667 -0.0063 0.0167' } },
+  { word: 'Military bases.', img: 'news/military-chaplaincy-training-program-and-shabbaton.jpg', w: 1600, h: 1068, wc: { img: 'watercolor/military-bases.webp', w: 1536, h: 1024, map: '1.1 1.0935 -0.0563 -0.0748' } },
+  { word: 'Kitchen tables.', img: 'story-2.jpg', w: 706, h: 1052, wc: { img: 'watercolor/kitchen-tables.webp', w: 1463, h: 1075, map: '0.95 1.9153 0.0312 -0.4407' } },
 ];
 
 /* 3: the help page's promises (the one still waiting for Aleph's wording stays out) */
@@ -112,7 +115,7 @@ ${hero}
           <div class="t3-trace__sheet">
             <canvas class="t3-trace__canvas" data-trace></canvas>
             <div class="t3-trace__imgs">
-              ${PLACES.map((p) => `<span class="t3-trace__ph"><img src="/img/${p.img}" alt="" loading="lazy" width="${p.w}" height="${p.h}" sizes="(max-width: 900px) 90vw, 55vw" /></span>`).join('\n              ')}
+              ${PLACES.map((p) => `<span class="t3-trace__ph"><img src="/img/${p.img}" alt="" loading="lazy" width="${p.w}" height="${p.h}" sizes="(max-width: 900px) 90vw, 55vw" />${p.wc ? `<img class="t3-trace__wc" src="/img/${p.wc.img}" alt="" loading="lazy" width="${p.wc.w}" height="${p.wc.h}" data-map="${p.wc.map}" data-no-picture />` : ''}</span>`).join('\n              ')}
             </div>
           </div>
           <span class="t3-trace__xy" data-trace-xy>X 0.00 · Y 0.00</span>

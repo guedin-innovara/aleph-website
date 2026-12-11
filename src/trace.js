@@ -6,7 +6,10 @@
    The drawn scene (after illoca's illustrated desk): each place's real photo is read as a texture and
    drawn in a fragment shader on graph paper, in three moves tied to the scroll: blue lines trace its
    edges (a difference of Gaussians) across the sheet, then flat two-tone fills (navy, brand blue, paper) flood in
-   under them while the camera pushes in, then the sheet is wiped clean for the next place. */
+   under them while the camera pushes in, then the sheet is wiped clean for the next place. On the
+   homepage (page-t3-story) a place that has a watercolour (img.t3-trace__wc) turns from the photograph
+   into it instead: the paint spreads over the photo, with a darker wet edge, and the photo greys out
+   just ahead of it. */
 
 const page = document.querySelector('.page-t3');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -88,6 +91,7 @@ if (page && !reduce.matches) {
   const VS = `attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
   const FS = `precision mediump float;
     uniform sampler2D uTex; uniform vec2 uRes, uTexel, uScale, uOff; uniform float uDraw, uFill, uErase, uDpr, uHas, uPhoto;
+    uniform sampler2D uWater; uniform float uWc, uWash; uniform vec2 uWcA, uWcB;   // the watercolour, and where the photo sits on it
     varying vec2 vUv;
     const vec3 PAPER = vec3(0.984, 0.980, 0.969);
     const vec3 NAVY = vec3(0.051, 0.129, 0.282);
@@ -108,7 +112,9 @@ if (page && !reduce.matches) {
       vec3 sheet = mix(PAPER, mix(PAPER, BLUE, 0.13), max(g.x, g.y));        // graph paper
       vec3 col = sheet;
       if (uHas > 0.5) {
-        vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;
+        vec2 uv = vec2(vUv.x, 1.0 - vUv.y) * uScale + uOff;                  // with a watercolour, its uv
+        vec2 wuv = uv;
+        if (uWc > 0.5) uv = (wuv - uWcB) / uWcA;                                 // the photo's uv, under the same point
         vec2 st = max(uTexel, uScale / uRes);                                   // one step: a texel, or a screen pixel if larger
         float g1 = blur(uv, st);                                                // a fine and a coarse blur of the photo...
         float g2 = blur(uv, st * 2.6);
@@ -123,6 +129,17 @@ if (page && !reduce.matches) {
         float wipe = smoothstep(0.0, 0.06, uErase * 1.45 - vUv.x - nz * 0.3);
         float photoM = smoothstep(0.0, 0.1, uPhoto * 1.5 - (1.0 - vUv.x) * 0.6 - vUv.y * 0.4 - nz * 0.3);   // the photograph itself, first
         col = mix(col, texture2D(uTex, uv).rgb, photoM);
+        if (uWc > 0.5) {                                                        // photo to watercolour: the paint spreads from the lower left
+          float wn = noise(px / (110.0 * uDpr)) * 0.6 + noise(px / (30.0 * uDpr)) * 0.3 + noise(px / (9.0 * uDpr)) * 0.1;
+          float f = uWash * 1.9 - (vUv.y * 0.55 + vUv.x * 0.45) - wn * 0.75;
+          float washM = smoothstep(0.0, 0.12, f);
+          float rim = smoothstep(0.0, 0.04, f) * (1.0 - smoothstep(0.04, 0.2, f)) * (1.0 - smoothstep(0.85, 1.0, uWash));
+          float wet = smoothstep(-0.3, 0.0, f) * (1.0 - washM);                 // just ahead of the paint the photo greys out
+          col = mix(col, mix(PAPER, BLUE, 0.35) * (0.55 + 0.6 * lum(uv)), wet * 0.35);
+          vec3 wcol = texture2D(uWater, wuv + (wn - 0.5) * 0.012 * (1.0 - washM)).rgb;
+          col = mix(col, wcol, washM);
+          col = mix(col, col * vec3(0.72, 0.8, 0.94), rim * 0.7);              // the wet edge
+        }
         col = mix(col, tone, fillM);
         col = mix(col, NAVY, edge * drawM * (1.0 - fillM * 0.7));
         col = mix(col, sheet, wipe);
@@ -141,13 +158,14 @@ if (page && !reduce.matches) {
     const fig = el.querySelector('[data-trace-fig]');
     const name = el.querySelector('[data-trace-name]');
     const xy = el.querySelector('[data-trace-xy]');
-    const imgs = [...el.querySelectorAll('.t3-trace__imgs img')];
+    const imgs = [...el.querySelectorAll('.t3-trace__ph')].map((ph) => ph.querySelector('img:not(.t3-trace__wc)'));
     const n = places.length;
     const photoFirst = document.body.classList.contains('page-t3-story');
+    const wcs = photoFirst ? [...el.querySelectorAll('.t3-trace__ph')].map((ph) => ph.querySelector('.t3-trace__wc')) : [];
 
 
     let W = 1, H = 1, dpr = 1, curP = 0, last = -1, step = -1;
-    let prog, U = {}, textures = [];
+    let prog, U = {}, textures = [], waters = [];
     if (gl) {
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       prog = gl.createProgram();
@@ -165,21 +183,27 @@ if (page && !reduce.matches) {
       const a = gl.getAttribLocation(prog, 'aPos');
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+      ['uTex', 'uRes', 'uTexel', 'uScale', 'uOff', 'uDraw', 'uFill', 'uErase', 'uDpr', 'uHas', 'uPhoto', 'uWater', 'uWc', 'uWash', 'uWcA', 'uWcB'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+      gl.uniform1i(U.uWater, 1);
       /* the photos: loaded now (they sit hidden behind the canvas), uploaded once each */
+      const upload = (src) => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+        return { t, w: src.naturalWidth, h: src.naturalHeight };
+      };
       imgs.forEach((img, i) => {
         img.loading = 'eager';
-        original(img, (src) => {
-          const t = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, t);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
-          textures[i] = { t, w: src.naturalWidth, h: src.naturalHeight };
-          last = -1; draw(curP);
-        });
+        original(img, (src) => { textures[i] = upload(src); last = -1; draw(curP); });
+      });
+      wcs.forEach((img, i) => {                                                 // the watercolours, after the photos
+        if (!img) return;
+        const [ax, ay, bx, by] = img.dataset.map.split(' ').map(Number);
+        original(img, (src) => { waters[i] = { ...upload(src), a: [ax, ay], b: [bx, by] }; last = -1; draw(curP); });
       });
     }
 
@@ -208,11 +232,14 @@ if (page && !reduce.matches) {
       if (!gl || Math.abs(p - last) < 0.0004) return;
       last = p;
       const tx = textures[i];
+      const wc = tx && waters[i];                                                // the watercolour sets the framing
       gl.uniform2f(U.uRes, W, H);
+      gl.uniform1f(U.uWc, wc ? 1 : 0);
       gl.uniform1f(U.uDpr, dpr);
       gl.uniform1f(U.uHas, tx ? 1 : 0);
       if (tx) {
-        const ca = W / H, ia = tx.w / tx.h;
+        const fr = wc || tx;
+        const ca = W / H, ia = fr.w / fr.h;
         let sx = 1, sy = 1;                                                      // cover the sheet
         if (ia > ca) sx = ca / ia; else sy = ia / ca;
         sx /= zoom; sy /= zoom;
@@ -222,8 +249,21 @@ if (page && !reduce.matches) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tx.t);
         gl.uniform1i(U.uTex, 0);
+        if (wc) {
+          gl.uniform2f(U.uWcA, wc.a[0], wc.a[1]);
+          gl.uniform2f(U.uWcB, wc.b[0], wc.b[1]);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, wc.t);
+          gl.activeTexture(gl.TEXTURE0);
+        }
       }
-      if (photoFirst) {                                                        // historia: each place is the photograph, then its two tones
+      gl.uniform1f(U.uWash, 0);
+      if (wc) {                                                                // the photograph, then its watercolour
+        gl.uniform1f(U.uPhoto, ease(lp / 0.16));
+        gl.uniform1f(U.uWash, clamp((lp - 0.22) / 0.5));
+        gl.uniform1f(U.uDraw, 0);
+        gl.uniform1f(U.uFill, 0);
+      } else if (photoFirst) {                                                 // historia: each place is the photograph, then its two tones
         gl.uniform1f(U.uPhoto, i === 0 ? 1 : ease(lp / 0.16));                  //    the first arrives as a photo from the hero
         gl.uniform1f(U.uDraw, ease((lp - 0.24) / 0.3));
         gl.uniform1f(U.uFill, ease((lp - 0.3) / 0.36));
