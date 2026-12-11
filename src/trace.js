@@ -475,7 +475,7 @@ if (page && !reduce.matches) {
         const r = it.el.getBoundingClientRect();
         if (!r.width) { if (near && texOf(it.img)) texOf(it.wc); return; }      // a hidden tab: fetched ahead, drawn when it shows
         if (r.bottom < -50 || r.top > innerHeight + 50 || r.right < -50 || r.left > innerWidth + 50) return;   // off screen: left as it is
-        const lp = depts.slide ? clamp((f - it.i + 0.35) / 0.6) : clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.55));
+        const lp = depts.slide ? clamp((f - it.i + 0.75) / 1.1) : clamp((innerHeight * 1.0 - r.top) / (innerHeight * 0.85));
         if (Math.abs(lp - it.lp) < 0.002) return;
         it.lp = lp;
         render(it);

@@ -334,6 +334,8 @@ body.page-t3-story .t3-sheet__paper .t3-sheet__wc { display: block; position: ab
 /* 6, wide screens with motion: pinned, the scroll slides the departments sideways (src/trace.js,
    deptsScene); the bar marks the one in view and jumps to any of them */
 .has-t3 .t3-depts.is-slide { height: calc(var(--n) * 60svh + 100svh); padding-block: 0; }
+/* homepage: a longer stay per department, so the photo can be seen turning into its watercolour */
+.has-t3 body.page-home.page-t3-story .t3-depts.is-slide { height: calc(var(--n) * 115svh + 100svh); }
 .has-t3 .t3-depts.is-slide > .container { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); height: 100svh; padding-block: calc(var(--t3-top) - 12px) var(--space-6); }
 .has-t3 .t3-depts.is-slide .t3-head { gap: var(--space-2); margin-bottom: var(--space-4); }
 .has-t3 .t3-depts.is-slide .t3-pill::after { height: 14px; }
