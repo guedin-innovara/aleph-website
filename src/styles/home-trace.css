@@ -341,7 +341,7 @@ body.page-t3-story .t3-sheet__paper .t3-sheet__wc { display: block; position: ab
    deptsScene); the bar marks the one in view and jumps to any of them */
 .has-t3 .t3-depts.is-slide { height: calc(var(--n) * 60svh + 100svh); padding-block: 0; }
 /* homepage: a longer stay per department, so the photo can be seen turning into its watercolour */
-.has-t3 body.page-home.page-t3-story .t3-depts.is-slide { height: calc(var(--n) * 115svh + 100svh); }
+.has-t3 body.page-home.page-t3-story .t3-depts.is-slide { height: calc(var(--n) * 80svh + 100svh); }
 .has-t3 .t3-depts.is-slide > .container { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); height: 100svh; padding-block: calc(var(--t3-top) - 12px) var(--space-6); }
 .has-t3 .t3-depts.is-slide .t3-head { gap: var(--space-2); margin-bottom: var(--space-4); }
 .has-t3 .t3-depts.is-slide .t3-pill::after { height: 14px; }
@@ -554,4 +554,13 @@ body.page-home.page-t3-story .t3-stats.is-live .t3-stat dt { opacity: calc(0.25 
   body.page-home.page-t3-story .t3-stats__list { grid-template-columns: minmax(0, 1fr); }
   body.page-home.page-t3-story .t3-stat:first-child { grid-row: auto; padding-bottom: var(--space-6); }
   body.page-home.page-t3-story .t3-stat:not(:first-child) { gap: var(--space-4); padding-block: var(--space-4); }
+}
+
+/* ---------- Where we show up and the departments, homepage edit (Dec 11, 2026): no blank paper between
+   places (trace.js), the department texts at reading size, and on phones the place's name right under
+   its picture. The places keep their length: the first one is partly spent under the story above. */
+body.page-home.page-t3-story .t3-panel__desc { font-size: 1.125rem; line-height: 1.55; max-width: 32ch; color: var(--color-text); }
+@media (max-width: 900px) {
+  .has-t3 body.page-home.page-t3-story .t3-trace__stage { grid-template-rows: auto auto; align-content: center; gap: var(--space-5); }
+  .has-t3 body.page-home.page-t3-story .t3-trace__text { align-self: start; }
 }

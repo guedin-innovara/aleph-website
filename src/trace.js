@@ -260,8 +260,10 @@ if (page && !reduce.matches) {
       }
       gl.uniform1f(U.uWash, 0);
       if (wc) {                                                                // the photograph, then its watercolour
-        gl.uniform1f(U.uPhoto, ease(lp / 0.16));
-        gl.uniform1f(U.uWash, clamp((lp - 0.22) / 0.5));
+        /* the photo is there at once (the first one already from the story above), the paint takes most of
+           the place's scroll, and the page goes blank only for a moment between two places */
+        gl.uniform1f(U.uPhoto, i === 0 || !photoFirst ? 1 : ease(lp / 0.05));
+        gl.uniform1f(U.uWash, clamp((lp - 0.1) / 0.62));
         gl.uniform1f(U.uDraw, 0);
         gl.uniform1f(U.uFill, 0);
       } else if (photoFirst) {                                                 // historia: each place is the photograph, then its two tones
@@ -273,7 +275,7 @@ if (page && !reduce.matches) {
         gl.uniform1f(U.uDraw, ease(lp / 0.38));
         gl.uniform1f(U.uFill, ease((lp - 0.32) / 0.42));
       }
-      gl.uniform1f(U.uErase, i < n - 1 ? ease((lp - 0.86) / 0.14) : 0);
+      gl.uniform1f(U.uErase, i < n - 1 ? ease((lp - (wc ? 0.93 : 0.86)) / (wc ? 0.07 : 0.14)) : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     size();
