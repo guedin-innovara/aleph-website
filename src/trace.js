@@ -74,6 +74,7 @@ if (tabsRoot) {
 
 if (page && !reduce.matches) {
   document.documentElement.classList.add('has-t3');
+  const home = document.body.classList.contains('page-home') && document.body.classList.contains('page-t3-story');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   /* The drawings read the original photo (the full JPEG in the img's src), not the smaller, more
      compressed copy the browser picked from srcset: compression grain would turn into stray lines */
@@ -283,7 +284,7 @@ if (page && !reduce.matches) {
   /* ---------- 4: one figure at a time ---------- */
   const stats = () => {
     const el = document.querySelector('[data-t3-stats]');
-    if (!el) return null;
+    if (!el || home) return null;                                               // the homepage: statsHome below
     const items = [...el.querySelectorAll('.t3-stat')];
     const dots = [...el.querySelectorAll('.t3-stats__dots li')];
     const count = el.querySelector('[data-stats-count]');
@@ -519,7 +520,7 @@ if (page && !reduce.matches) {
       ol.style.setProperty('--ink-done', ink >= 1 ? 1 : 0);
       ol.style.setProperty('--fill', (fill * fill * (3 - 2 * fill)).toFixed(4));
       steps.forEach((s) => { s.el.classList.toggle('is-dry', s.node.getBoundingClientRect().top + s.node.offsetHeight / 2 > tip); });
-      card.classList.toggle('is-inked', fill > 0.42);
+      card.classList.toggle('is-inked', fill > 0.8);                  // white only once the ink is under all of the text
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(run); };
     addEventListener('scroll', kick, { passive: true });
@@ -527,6 +528,45 @@ if (page && !reduce.matches) {
     run();
   };
   callInk();
+
+  /* ---------- 4, homepage: the four figures on one screen (no pin). Each counts up with the scroll as
+     it rises into view, and its hairline draws. Screen readers get the final figure. ---------- */
+  const statsHome = () => {
+    const el = home && document.querySelector('[data-t3-stats]');
+    if (!el) return;
+    const fmt = (n) => n.toLocaleString('en-US');
+    const items = [...el.querySelectorAll('.t3-stat')].map((st) => {
+      const num = st.querySelector('.t3-stat__num');
+      const text = num.textContent.trim();
+      const m = text.match(/^([\d,]+)(.*)$/);
+      if (!m) return null;
+      const to = Number(m[1].replace(/,/g, '')), suffix = m[2];
+      num.setAttribute('aria-hidden', 'true');
+      num.insertAdjacentHTML('afterend', `<span class="visually-hidden">${text}</span>`);
+      num.style.minWidth = `${num.getBoundingClientRect().width}px`;         // the figure does not jostle as it counts
+      return { st, num, to, suffix, last: -1 };
+    }).filter(Boolean);
+    el.classList.add('is-live');
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      items.forEach((it) => {
+        const r = it.st.getBoundingClientRect();
+        const p = clamp((innerHeight * 0.96 - r.top) / (innerHeight * 0.5));
+        const k = 1 - Math.pow(1 - p, 3);
+        const v = Math.round(it.to * k);
+        it.st.style.setProperty('--p', k.toFixed(3));
+        if (v === it.last) return;
+        it.last = v;
+        it.num.textContent = fmt(v) + (p > 0 ? it.suffix : '');
+      });
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(run); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    run();
+  };
+  statsHome();
 
   /* ---------- 7: the initiative folders (Humble): the folder on top sets the index ---------- */
   const initsB = () => {

@@ -526,3 +526,32 @@ body.page-home.page-t3-story .t3-stair--call :is(.t3-stair__n, .t3-link, .t3-btn
   body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__title { font-size: var(--text-2xl); }
   body.page-home.page-t3-story .t3-stair--call { padding: var(--space-6); }
 }
+
+/* ---------- Impact, homepage only (Dec 11, 2026): the four figures on one screen instead of one per
+   screen (it was 380svh of scroll for four numbers). The founding figure leads; the other three stand
+   in a column under hairlines. They count up with the scroll (trace.js, statsHome); without script or
+   with reduced motion they are simply there. Same copy, same figures. */
+body.page-home.page-t3-story .t3-stats { height: auto; }
+body.page-home.page-t3-story .t3-stats__stage { position: static; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-8); max-width: var(--container); margin-inline: auto; padding: var(--space-section) var(--gutter); text-align: left; }
+body.page-home.page-t3-story .t3-stats__dots { display: none; }
+body.page-home.page-t3-story .t3-stats .t3-pill { justify-items: start; }
+body.page-home.page-t3-story .t3-stats__list { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: none; column-gap: clamp(2rem, 6vw, 7rem); row-gap: 0; align-items: stretch; align-self: auto; max-width: none; }
+body.page-home.page-t3-story .t3-stat { grid-area: auto; position: relative; display: flex; opacity: 1; gap: var(--space-3); }
+body.page-home.page-t3-story .t3-stat dd { display: block; transform: none; filter: none; transition: none; font-variant-numeric: lining-nums; }
+body.page-home.page-t3-story .t3-stat__num { display: inline-block; white-space: nowrap; }
+/* the lead: the founding figure, large, over the whole left column */
+body.page-home.page-t3-story .t3-stat:first-child { grid-row: 1 / span 3; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; padding-top: var(--space-5); }
+body.page-home.page-t3-story .t3-stat:first-child dd { font-size: clamp(4.5rem, 1.5rem + 8vw, 10rem); line-height: 0.9; }
+body.page-home.page-t3-story .t3-stat:first-child dt { font-size: var(--text-xl); color: var(--color-text); max-width: 22ch; }
+/* the other three: figure and words on one line, each under a hairline */
+body.page-home.page-t3-story .t3-stat:not(:first-child) { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--space-5); padding-block: var(--space-5); }
+body.page-home.page-t3-story .t3-stat:not(:first-child) dd { flex: none; min-width: 3.2ch; font-size: clamp(2.75rem, 1.5rem + 3vw, 4.5rem); line-height: 1; }
+body.page-home.page-t3-story .t3-stat:not(:first-child) dt { font-size: var(--text-md); color: var(--color-text-2); max-width: 26ch; }
+body.page-home.page-t3-story .t3-stat::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); transform-origin: 0 50%; transform: scaleX(var(--p, 1)); }
+body.page-home.page-t3-story .t3-stats.is-live .t3-stat dt { opacity: calc(0.25 + var(--p, 1) * 0.75); }
+@media (max-width: 900px) {
+  body.page-home.page-t3-story .t3-stats__stage { gap: var(--space-6); }
+  body.page-home.page-t3-story .t3-stats__list { grid-template-columns: minmax(0, 1fr); }
+  body.page-home.page-t3-story .t3-stat:first-child { grid-row: auto; padding-bottom: var(--space-6); }
+  body.page-home.page-t3-story .t3-stat:not(:first-child) { gap: var(--space-4); padding-block: var(--space-4); }
+}
