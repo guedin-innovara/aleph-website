@@ -576,7 +576,10 @@ if (page && !reduce.matches) {
   /* ---------- the homepage's section 2 "Our story" (first the hero of /opcion-3/historia/): the man alone becomes the father and son (src/story.js) ----------
      One canvas, one shader, five stages on the hero's progress p. Its last stretch overlaps the next
      section (body.page-t3-story .t3-trace, a negative margin): that section is already pinned under the
-     stage while the photograph settles into its frame, so nothing jumps and the photo exists once. */
+     stage. The photograph stays full bleed: once it is whole, the camera pushes in toward the embrace (a
+     focal point on the two of them, drawn toward the middle of the screen, never uncovering an edge), then
+     the photograph lifts away like a page, still moving in, and uncovers section 2 pinned beneath, whose
+     first sheet starts from the same photograph. Everything is a function of p, so scrolling up plays it back. */
   const storyHero = () => {
     const el = document.querySelector('[data-t3-story]');
     if (!el) return null;
@@ -585,7 +588,6 @@ if (page && !reduce.matches) {
     const text = el.querySelector('[data-story-text]');
     const poster = el.querySelector('[data-story-poster]');
     const next = document.querySelector('[data-t3-trace]');
-    const sheet = next?.querySelector('.t3-trace__sheet');
     const still = el.querySelector('.t3-story__still img');
     let G = null, story = null, lib = null, lastP = 0;
     /* parallax: on a mouse, the camera leans a little toward the pointer, so the planes slide past each other */
@@ -606,21 +608,25 @@ if (page && !reduce.matches) {
       stage.addEventListener('pointerleave', () => { look.tx = 0; look.ty = 0; if (!look.raf) look.raf = requestAnimationFrame(lean); });
     }
     const lerp = (a, b, t) => a + (b - a) * t;
-    const lerpR = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t) });
-    const centred = (c, R) => ({ ...c, x: R.x + (R.w - c.w) / 2 });            // in the frame, cropped as section 2 crops it (centred)
-    const dock = () => {                                                         // the frame of section 2, as it lays out now
-      if (!sheet || !G) return;
-      // across, from the canvas itself (section 2's stage is centred in a container, the canvas spans the window);
-      // down, from section 2's pinned stage, so the frame is where it will rest once both are pinned
-      const r = sheet.getBoundingClientRect(), ns = next.firstElementChild.getBoundingClientRect(), vs = stage.getBoundingClientRect();
-      G.dock = { x: r.left - vs.left, y: r.top - ns.top, w: r.width, h: r.height };
-      G.rad = parseFloat(getComputedStyle(sheet).borderTopLeftRadius) || 0;
+    /* 6: the push in. The focal point is the embrace (the two faces and the arms around them, in the
+       photograph's pixels); it drifts toward a point near the middle of the screen while the photograph
+       grows about it, and the photograph always covers the screen. Gentler on narrow screens, where the
+       crop is already close: the faces stay whole. */
+    const push = (base, z) => {
+      const narrow = G.W < 720, mid = G.W < 1100;
+      const F = narrow ? { x: 1268, y: 250 } : { x: 1285, y: 300 };
+      const zoom = 1 + (narrow ? 0.16 : mid ? 0.26 : 0.4) * z;
+      const fx = base.x + (F.x / lib.PHOTO.w) * base.w, fy = base.y + (F.y / lib.PHOTO.h) * base.h;
+      const tx = lerp(fx, G.W * (narrow ? 0.5 : 0.56), z), ty = lerp(fy, G.H * (narrow ? 0.46 : 0.44), z);
+      const w = base.w * zoom, h = base.h * zoom;
+      const x = Math.min(0, Math.max(G.W - w, tx - (F.x / lib.PHOTO.w) * w));
+      const y = Math.min(0, Math.max(G.H - h, ty - (F.y / lib.PHOTO.h) * h));
+      return { x, y, w, h };
     };
     const size = () => {
       const st = stage.getBoundingClientRect();
       const W = st.width, H = st.height;
-      G = { W, H, full: { x: 0, y: 0, w: W, h: H }, dock: null, rad: 0 };
-      dock();
+      G = { W, H, full: { x: 0, y: 0, w: W, h: H } };
       if (lib) {
         const P = lib.placePrison(W, H);
         Object.assign(poster.style, { left: `${P.x}px`, top: `${P.y}px`, width: `${P.w}px`, height: `${P.h}px` });
@@ -637,15 +643,18 @@ if (page && !reduce.matches) {
       view.style.setProperty('--veil', String(1 - out));
       if (!story || !lib) return;
       const sm = (a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
-      if (p > 0.74) dock();                                                     // measured live: fonts or the window may have moved it
-      const dockT = ease((p - 0.76) / 0.14);                                     // 5: into the frame of section 2
-      const D = G.dock || G.full;
+      const z = sm(0.72, 0.93);                                                  // 6: the camera pushes in toward the embrace,
+      const lift = ease((p - 0.87) / 0.13);                                      // 7: and the photograph lifts away, uncovering section 2
+      const photo = push(lib.coverPhoto(G.full), z);
+      const clip = { x: 0, y: -G.H * lift, w: G.W, h: G.H };
+      photo.y = Math.min(photo.y - G.H * lift * 0.82, clip.y);                    //    a touch slower than its edge (depth), never short of it
       const lx = look.x * 0.015 * G.W, ly = look.y * 0.01 * G.H;                 // the pointer's lean (none once the photograph is in place)
       story.frame({
         prison: lib.placePrison(G.W, G.H),
-        photo: lerpR(lib.coverPhoto(G.full), centred(lib.coverPhoto(D), D), dockT),
-        clip: lerpR(G.full, D, dockT),
-        rad: G.rad * dockT,
+        photo,
+        clip,
+        rad: 0,
+        feather: G.H * 0.38 * Math.min(1, lift * 3),                             //    its lower edge a soft wash, not a cut
         cam1: (() => { const t = sm(0, 0.3); return { zoom: 1 + 0.12 * t, px: -0.025 * G.W * t - lx, py: -0.012 * G.H * t - ly }; })(),   // 1-2: the camera moves in among the planes,
         cam3: (() => { const t = 1 - sm(0.3, 0.46); return { zoom: 1 + 0.08 * t, px: 0.02 * G.W * t - lx * t, py: -ly * t }; })(),             // 3: and settles back onto the photograph
         mode: p < 0.3 ? 0 : 1,
@@ -658,11 +667,11 @@ if (page && !reduce.matches) {
         ghost: sm(0.47, 0.6) * 0.45,                                             //    the courtyard already showing through,
         scene: sm(0.55, 0.71),                                                    //    then opening out around them
         out: p > 0.75 ? 1 : 0,
-        hand: sm(0.94, 1),                                                      // the section's own drawing takes over
+        hand: 0,
       });
       document.body.classList.toggle('is-story-navy', p > 0.275 && p < 0.335);  // the header turns navy with the page
-      next?.style.setProperty('--enter', String(ease((p - 0.78) / 0.12)));
-      next?.style.setProperty('--dock', String(ease((p - 0.86) / 0.07)));
+      next?.style.setProperty('--enter', String(ease((p - 0.92) / 0.08)));         // section 2's words rise as they are uncovered
+      next?.style.setProperty('--dock', String(ease((p - 0.9) / 0.08)));
     };
     import('./story.js').then((m) => {
       const base = poster.getAttribute('src');

@@ -35,6 +35,7 @@ uniform vec2 uRes;
 uniform vec4 uRoom, uBarsR, uMan, uManB;  // the three planes of the drawing, each where the camera puts it (device px, top left)
 uniform vec4 uPh, uWc;            // the photograph, and the watercolour of the father and son fitted onto it
 uniform vec4 uClip;                // the frame it ends in: x, y, w, h
+uniform float uFeather;            // a soft lower edge for the frame (the photograph lifting away)
 uniform float uRad, uMode, uFlood, uBars, uRecede, uMorph, uSkin, uGhost, uScene, uOut, uHand, uOliveOn;
 const vec3 PAPER = vec3(0.984, 0.980, 0.969);
 const vec3 NAVY = vec3(0.133, 0.227, 0.369);   // the blue of the drawings themselves (his clothes, their shadows), softer than the brand navy
@@ -139,6 +140,7 @@ void main() {
     /* 5: into the frame of section 2; outside it the canvas clears to show that section */
     float d = box(f, uClip, uRad);
     float inFrame = 1.0 - smoothstep(-0.75, 0.75, d);
+    inFrame *= 1.0 - smoothstep(uClip.y + uClip.w - uFeather - 0.75, uClip.y + uClip.w + 0.75, f.y);
     col = mix(PAPER, c, mix(1.0, inFrame, uOut));
     a = mix(1.0, inFrame, uOut) * (1.0 - uHand * inFrame);
   }
@@ -211,7 +213,7 @@ export function createStory(host, urls) {
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tWc', 'tWcM', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uWc', 'uClip', 'uRad',
+  ['tRoom', 'tMan', 'tBars', 'tPrF', 'tPh', 'tPhF', 'tWc', 'tWcM', 'uRes', 'uRoom', 'uBarsR', 'uMan', 'uManB', 'uPh', 'uWc', 'uClip', 'uRad', 'uFeather',
     'uMode', 'uFlood', 'uBars', 'uRecede', 'uMorph', 'uSkin', 'uGhost', 'uScene', 'uOut', 'uHand', 'uOliveOn', 'uPrFS', 'uPhFS']
     .forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
@@ -285,6 +287,7 @@ export function createStory(host, urls) {
     const Ph = s.photo, pairBox = sub(Ph, PAIR), c3 = { ...s.cam3, fx: pairBox.x + pairBox.w / 2, fy: pairBox.y + pairBox.h };
     r4('uPh', plane(Ph, 0.8, c3)); r4('uWc', plane(sub(Ph, WC), 0.8, c3)); r4('uClip', s.clip);   // on the photograph's plane: they stay on it
     gl.uniform1f(U.uRad, s.rad * dpr);
+    gl.uniform1f(U.uFeather, (s.feather || 0) * dpr);
     ['mode', 'flood', 'bars', 'recede', 'morph', 'skin', 'ghost', 'scene', 'out', 'hand', 'oliveOn'].forEach((k) => {
       gl.uniform1f(U[`u${k[0].toUpperCase()}${k.slice(1)}`], s[k]);
     });
