@@ -172,9 +172,11 @@ ${hero}
           ${pill('Talk to us')}
           <h2 class="t3-h2" id="t3-call-title" data-in="up">What happens <span class="t3-soft">when you call</span></h2>
         </div>
+        <svg class="t3-ink-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="t3-ink-edge" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="7" /><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="t3-ink-line" x="-300%" y="-5%" width="700%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.012" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
         <ol class="t3-stairs" role="list" data-in-group="140">
-          ${STEPS.map(([title, text], i) => `<li class="t3-stair" data-in="up" style="--i: ${i}"><span class="t3-stair__rule" aria-hidden="true"></span><span class="t3-stair__n">Step ${i + 1}</span><p class="t3-stair__title">${title}</p><p class="t3-stair__text">${text}</p></li>`).join('\n          ')}
-          <li class="t3-stair t3-stair--call" data-in="up" style="--i: ${STEPS.length}"><span class="t3-stair__n">Free and confidential</span><p class="t3-stair__title">Call us</p><a class="btn t3-btn-light" href="${TEL}">${phone} ${PHONE}</a><a class="t3-link t3-link--light" href="/i-need-help/">${picker.title} ${arrow}</a></li>
+          <li class="t3-stairs__rail" aria-hidden="true" role="presentation"><span class="t3-stairs__ink"></span></li>
+          ${STEPS.map(([title, text], i) => `<li class="t3-stair" data-in="up" style="--i: ${i}"><span class="t3-stair__rule" aria-hidden="true"></span><span class="t3-stair__node" aria-hidden="true">${i + 1}</span><span class="t3-stair__n">Step ${i + 1}</span><p class="t3-stair__title">${title}</p><p class="t3-stair__text">${text}</p></li>`).join('\n          ')}
+          <li class="t3-stair t3-stair--call" data-in="up" style="--i: ${STEPS.length}"><span class="t3-stair__ink" aria-hidden="true"></span><span class="t3-stair__n">Free and confidential</span><p class="t3-stair__title">Call us</p><a class="btn t3-btn-light" href="${TEL}">${phone} ${PHONE}</a><a class="t3-link t3-link--light" href="/i-need-help/">${picker.title} ${arrow}</a></li>
         </ol>
       </div>
     </section>

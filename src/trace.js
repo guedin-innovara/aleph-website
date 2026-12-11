@@ -493,6 +493,41 @@ if (page && !reduce.matches) {
   };
   sheets();
 
+  /* ---------- 5, homepage: what happens when you call. Ink runs down the thread as the page scrolls
+     (its tip at 62% of the screen), wets each step's node as it passes, then spreads through the call
+     card from where the thread enters it. Scrolling back up dries it again. ---------- */
+  const callInk = () => {
+    const ol = document.querySelector('body.page-home.page-t3-story .t3-stairs');
+    const rail = ol && ol.querySelector('.t3-stairs__rail');
+    const card = ol && ol.querySelector('.t3-stair--call');
+    if (!rail || !card) return;
+    const steps = [...ol.querySelectorAll('.t3-stair:not(.t3-stair--call)')].map((el) => ({ el, node: el.querySelector('.t3-stair__node') }));
+    ol.classList.add('ink-live');
+    let raf = 0, last = '';
+    const run = () => {
+      raf = 0;
+      const R = rail.getBoundingClientRect(), C = card.getBoundingClientRect();
+      if (R.top > innerHeight * 1.5 || C.bottom < -innerHeight * 0.5) return;
+      const tip = innerHeight * 0.62;
+      const end = C.top - R.top + 2;                                            // the thread's length down to the card
+      const ink = clamp((tip - R.top) / Math.max(1, end));
+      const fill = clamp((tip - C.top) / (Math.max(C.height, innerHeight * 0.3) * 0.95));
+      const key = `${ink.toFixed(3)} ${fill.toFixed(3)}`;
+      if (key === last) return;
+      last = key;
+      ol.style.setProperty('--ink', (ink * end / Math.max(1, R.height)).toFixed(4));
+      ol.style.setProperty('--ink-done', ink >= 1 ? 1 : 0);
+      ol.style.setProperty('--fill', (fill * fill * (3 - 2 * fill)).toFixed(4));
+      steps.forEach((s) => { s.el.classList.toggle('is-dry', s.node.getBoundingClientRect().top + s.node.offsetHeight / 2 > tip); });
+      card.classList.toggle('is-inked', fill > 0.42);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(run); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', () => { last = ''; kick(); });
+    run();
+  };
+  callInk();
+
   /* ---------- 7: the initiative folders (Humble): the folder on top sets the index ---------- */
   const initsB = () => {
     const el = document.querySelector('[data-t3-ib]');

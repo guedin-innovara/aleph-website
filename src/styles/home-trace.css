@@ -484,3 +484,37 @@ body.page-t3.page-home { --track-hero: -0.035em; --track-display: -0.03em; --tra
 .t3-story--chapter .t3-story__text { gap: var(--space-4); max-width: 40rem; }
 .has-t3 .t3-story--chapter .t3-story__text > * { animation: none; }
 @media (max-width: 720px) { .t3-story__title--chapter { font-size: var(--text-3xl); } }
+
+/* ---------- What happens when you call, homepage only (Dec 11, 2026): the steps hang on one vertical
+   thread that ends in the call (after the "what's next" timeline of Hers, via Refero). Ink follows the
+   scroll down the thread, wets each step as it reaches it and spreads through the call card (trace.js,
+   callInk). Without script or with reduced motion: all of it inked, still. Other pages: unchanged. */
+.t3-stairs__rail, .t3-stair__node, .t3-stair__ink { display: none; }
+.t3-ink-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+body.page-home.page-t3-story .t3-stairs { --node: 44px; --gap: var(--space-5); position: relative; display: block; max-width: 46rem; margin-inline: auto; padding: 0; }
+body.page-home.page-t3-story .t3-stairs__rail { display: block; position: absolute; left: calc(var(--node) / 2 - 0.5px); top: calc(var(--node) / 2); bottom: var(--space-8); width: 1px; background: var(--color-line); list-style: none; }
+body.page-home.page-t3-story .t3-stairs__ink { position: absolute; left: -1px; top: 0; width: 3px; height: calc(var(--ink, 1) * 100%); border-radius: 2px; background: var(--color-brand-dark); filter: url(#t3-ink-line); }
+body.page-home.page-t3-story .t3-stairs__ink::after { content: ""; position: absolute; left: -3px; bottom: -4px; width: 9px; height: 9px; border-radius: 50%; background: inherit; opacity: calc(1 - var(--ink-done, 1)); }
+body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) { display: grid; grid-template-columns: var(--node) minmax(0, 1fr); column-gap: var(--gap); row-gap: var(--space-2); align-content: start; min-height: 0; margin: 0; padding: 0 0 var(--space-12); background: none; box-shadow: none; border-radius: 0; }
+body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) > :not(.t3-stair__node) { grid-column: 2; }
+body.page-home.page-t3-story .t3-stair__node { display: grid; place-items: center; grid-column: 1; grid-row: 1 / span 3; align-self: start; position: relative; z-index: 1; width: var(--node); height: var(--node); border-radius: 50%; font-family: var(--font-mono); font-size: var(--text-sm); background: var(--color-brand-dark); color: #fff; box-shadow: 0 0 0 6px var(--color-bg); transition: background-color 0.5s var(--ease-out, ease), color 0.5s var(--ease-out, ease), box-shadow 0.5s var(--ease-out, ease); }
+body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__n { padding-top: 0.75rem; }
+body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__title { font-size: var(--text-3xl); }
+body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__text { font-size: var(--text-base); max-width: 34rem; transition: color 0.5s; }
+body.page-home.page-t3-story .t3-stairs.ink-live .t3-stair.is-dry .t3-stair__node { background: var(--color-bg); color: var(--color-text-2); box-shadow: 0 0 0 6px var(--color-bg), inset 0 0 0 1px var(--color-line); }
+/* the call: the thread runs into it; the ink spreads from where it enters (top left, over the node line) */
+body.page-home.page-t3-story .t3-stair--call { position: relative; z-index: 1; isolation: isolate; min-height: 0; margin: 0; padding: var(--space-8); gap: var(--space-4); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: inset 0 0 0 1px var(--color-line); overflow: hidden; transition: color 0.45s; }
+body.page-home.page-t3-story .t3-stair__ink { display: block; position: absolute; inset: -30px; z-index: -1; filter: url(#t3-ink-edge); pointer-events: none; }
+body.page-home.page-t3-story .t3-stair__ink::before { content: ""; position: absolute; inset: 0; background: var(--color-brand-dark); clip-path: circle(calc(var(--fill, 1) * 150%) at calc(var(--node) / 2 + 30px) 30px); }
+body.page-home.page-t3-story .t3-stairs.ink-live .t3-stair--call:not(.is-inked) { color: var(--color-brand-dark); }
+body.page-home.page-t3-story .t3-stairs.ink-live .t3-stair--call:not(.is-inked) .t3-stair__n { color: var(--color-text-2); }
+body.page-home.page-t3-story .t3-stairs.ink-live .t3-stair--call:not(.is-inked) .t3-link--light { color: var(--color-brand-dark); }
+body.page-home.page-t3-story .t3-stairs.ink-live .t3-stair--call:not(.is-inked) .t3-btn-light { box-shadow: inset 0 0 0 1px var(--color-line); }
+body.page-home.page-t3-story .t3-stair--call :is(.t3-stair__n, .t3-link, .t3-btn-light) { transition: color 0.45s, box-shadow 0.45s, background-color 0.2s; }
+@media (max-width: 900px) {
+  body.page-home.page-t3-story .t3-stairs { --node: 36px; --gap: var(--space-4); }
+  body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) { padding-bottom: var(--space-8); }
+  body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__n { padding-top: 0.5rem; }
+  body.page-home.page-t3-story .t3-stair:not(.t3-stair--call) .t3-stair__title { font-size: var(--text-2xl); }
+  body.page-home.page-t3-story .t3-stair--call { padding: var(--space-6); }
+}
